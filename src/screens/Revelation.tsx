@@ -1,0 +1,380 @@
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
+import FondXP from '../components/FondXP'
+import StatusLegal from '../components/StatusLegal'
+import { VOILE } from './Tirage'
+import { INK, titleStyle, useChrono } from '../components/chrono'
+import { betInfo, type Pari } from '../pari'
+import { cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
+
+/** Révélation A (le joueur mise dans le panier) — 4 présentations du board Figma Last-Call :
+ *  « Liste » 29:21908 (recommandée) · « Ticket holographique » C3 57:23398 / 67:23685 (cas max)
+ *  · « Tuiles » 47:22534 · « Ticket simple » 48:22804.
+ *  Jusqu'à 4 chevaux : avec la musique ; au-delà : version compacte sans musique (comme le cas max du board). */
+export type FormatA = 'lignes' | 'C3' | 'tuiles' | 'ticket'
+const C = '/figma/config/'
+const R = '/figma/revelation/'
+const betclic = "font-['Betclic'] font-extrabold italic leading-[normal]"
+const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
+
+// géométrie du ticket (repère écran)
+const TOP = 175           // haut du fond ticket
+const HAUT_TETE = 84      // tête 54 + filet + en-tête colonnes 28 + filet
+const BAS = 75            // perforation 20 + récap 55
+
+/** Rectangle arrondi échancré à gauche et à droite (cercles de centre cx∓, rayon nr, à la hauteur cy). */
+function encoche(w: number, h: number, r: number, cy: number, dx: number, nr: number) {
+  // dx : distance du centre du cercle au bord du rectangle (vers l'extérieur) ; dy : demi-hauteur de l'échancrure
+  const dy = Math.sqrt(nr * nr - dx * dx)
+  return `M${r},0 H${w - r} A${r},${r} 0 0 1 ${w},${r} V${cy - dy} A${nr},${nr} 0 0 0 ${w},${cy + dy} V${h - r} A${r},${r} 0 0 1 ${w - r},${h} H${r} A${r},${r} 0 0 1 0,${h - r} V${cy + dy} A${nr},${nr} 0 0 0 0,${cy - dy} V${r} A${r},${r} 0 0 1 ${r},0 Z`
+}
+
+const clamp = (x: number) => Math.min(1, Math.max(0, x))
+const HOLO = 'conic-gradient(from var(--holo, 90deg), #fff 0%, #a9c2ff 14%, #8f9eff 28%, #b88cff 42%, #e3ecff 56%, #8fb2ff 70%, #b88cff 84%, #fff 100%)'
+
+function Tag({ v }: { v: string }) {
+  const c = v === '1p' ? ['#018c54', '#fff'] : v === '2p' || v === '3p' ? ['#e6f5ef', '#018c54'] : ['#eff0f1', '#555b69']
+  return <span className={`${sf} flex h-[20px] w-[22px] items-center justify-center rounded-[4px] text-[12px] font-medium leading-[16px]`} style={{ background: c[0], color: c[1] }}>{v}</span>
+}
+
+/** Entrée des lignes : délai de départ et pas entre deux lignes (1re arrivée puis relance : 80 ms). */
+const Entree = createContext({ base: .25, pas: .07 })
+const entree = (i: number, base: number, pas: number) => ({ animationDelay: `${base + i * pas}s`, '--d': `${base + i * pas}s` } as CSSProperties)
+
+/** Nom, jockey · entraîneur et musique (5 dernières courses) — commun aux deux présentations. */
+function Infos({ p, musique }: { p: Partant; musique: boolean }) {
+  return (
+    <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
+      <p className={`${betclic} truncate text-[17px] leading-[20px] text-white`}>{p.nom}</p>
+      <div className={`${sf} flex h-[14px] items-center gap-[4px] whitespace-nowrap text-[12px] leading-[14px]`}>
+        <img alt="" src={R + 'jockey.png'} className="block size-[12px] max-w-none" />
+        <span className="font-bold text-white">{p.jockey}</span>
+        <span className="font-medium text-white/60">·</span>
+        <span className="font-medium text-white/80">Entr. {p.entr}</span>
+      </div>
+      {musique && <div className="flex gap-[3px]">{p.musique.map((m, j) => <Tag key={j} v={m} />)}</div>}
+    </div>
+  )
+}
+
+const Cote = ({ c }: { c: number }) => (
+  <div className="lc-in flex h-[40px] w-[72px] shrink-0 flex-col items-center justify-center rounded-[8px] border border-solid border-[rgba(117,132,158,0.1)] bg-[#ffcc00] shadow-[0px_1px_2px_0px_rgba(5,5,18,0.1)]" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
+    <p className={`${sf} text-[10px] font-medium leading-[12px] text-[#050512]`}>Cote</p>
+    <p className={`${sf} text-[18px] font-black italic leading-[20px] text-[#050512]`}>{cote(c)}</p>
+  </div>
+)
+
+/** Ligne du ticket C3 (57:23398). */
+function Ligne({ p, haute, i, simple }: { p: Partant; haute: boolean; i: number; simple: boolean }) {
+  const { base, pas } = useContext(Entree)
+  return (
+    <div className="lc-in flex items-center py-[12px]" style={{ height: haute ? 80 : 56, gap: simple ? 12 : 8, paddingLeft: simple ? 16 : 12, paddingRight: simple ? 16 : 12, ...entree(i, base, pas) }}>
+      <div className="flex shrink-0 items-center" style={{ width: simple ? 66 : 64, gap: simple ? 10 : 8 }}>
+        <div className="flex size-[26px] items-center justify-center rounded-[7px] bg-white" style={{ boxShadow: `0 2px 0 ${INK}` }}>
+          <p className={`${betclic} text-[15px] text-[#2a0a6b]`}>{p.num}</p>
+        </div>
+        <img alt="" src={`${R}casaque-${p.num}.png`} className="block h-[34px] w-[30px] max-w-none" />
+      </div>
+      <Infos p={p} musique={haute} />
+      <Cote c={p.cote} />
+    </div>
+  )
+}
+
+/** Carte verre de la présentation « Liste » (29:21908) : n° en tuile dans le coin, casaque dessous. */
+function Carte({ p, haute, i }: { p: Partant; haute: boolean; i: number }) {
+  const { base, pas } = useContext(Entree)
+  return (
+    <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" style={{ height: haute ? 80 : 56, ...entree(i, base - .15, pas + .01) }}>
+      <div className="lc-verre lc-verre-fin absolute left-0 top-0 flex w-[40px] items-center justify-center rounded-br-[14.5px] rounded-tl-[16px]" style={{ height: haute ? 38 : 56, ...(haute ? {} : { borderBottomLeftRadius: 16, borderBottomRightRadius: 0, borderTopRightRadius: 0 }) }}>
+        <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="block h-[38px] w-[40px] max-w-none" />
+      </div>
+      {haute
+        ? <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[6px] top-[40px] block h-[32px] w-[28px] max-w-none" />
+        : <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[48px] top-[12px] block h-[32px] w-[28px] max-w-none" />}
+      <div className="flex min-w-0 flex-1 items-center gap-[12px] pr-[12px]" style={{ paddingLeft: haute ? 52 : 86 }}>
+        <Infos p={p} musique={haute} />
+        <Cote c={p.cote} />
+      </div>
+    </div>
+  )
+}
+
+const Filet = ({ m = 12 }: { m?: number }) => <div className="h-px shrink-0 bg-white/[.18]" style={{ marginLeft: m, marginRight: m }} />
+
+/** Relance (storyboard 82:26127 → 81:25859), 1,5 s, sur place :
+ *  0 → 0,4 s les lignes s'estompent, un reflet balaie la sélection une fois, « L'IA cherche une autre sélection… », boutons inactifs ;
+ *  0,4 → 1,2 s les nouvelles lignes entrent une à une (80 ms, fondu + 8 px), cotes puis rapport en dernier ; 1,5 s fin. */
+const RELANCE = 1.5
+function useRelance(actif: boolean, onFin: () => void, setV: (f: (x: number) => number) => void) {
+  const fige = new URLSearchParams(location.search).get('rt')
+  const [r, setR] = useState<number | null>(fige ? Number(fige) : null)
+  const enCours = useRef(false)
+  useEffect(() => {
+    if (!actif || fige || enCours.current) return
+    enCours.current = true
+    navigator.vibrate?.(10) // retour haptique léger
+    const t0 = performance.now()
+    let raf = 0, change = false
+    const tick = () => {
+      const s = (performance.now() - t0) / 1000
+      if (!change && s >= .4) { change = true; setV(x => x + 1) }
+      if (s >= RELANCE) { setR(null); enCours.current = false; onFin(); return }
+      setR(s); raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => { cancelAnimationFrame(raf); enCours.current = false }
+  }, [actif])
+  return { r }
+}
+
+export default function Revelation({ format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, onClose, onRelance, onRelanceFin, onAjouter }: {
+  /** arrivée depuis le tirage : l'écran sort du voile clair sur lequel finit l'animation de la boule */
+  intro?: boolean
+  format: FormatA; pari: Pari; nChevaux: number; tirage: number; setTirage: (f: (x: number) => number) => void; relance?: boolean
+  onClose: () => void; onRelance: () => void; onRelanceFin: () => void; onAjouter: () => void
+}) {
+  const chrono = useChrono()
+  const t = betInfo(pari.type)
+  const fige = new URLSearchParams(location.search).get('rt')
+  const v = fige && Number(fige) >= .4 ? 1 : tirage               // n° du tirage affiché
+  const { r } = useRelance(relance, onRelanceFin, setTirage)
+  const rel = r !== null
+  const chevaux = selection(nChevaux, v)
+  const sortie = rel && r < .4 ? 1 - .65 * clamp(r / .3) : 1           // anciennes lignes estompées
+  const actifs = !rel || r > 1.35                                      // boutons inactifs pendant la relance
+  const rapportTxt = rel && r < 1.2 ? '…' : rapport(pari.type, chevaux)
+  const entreeCtx = v > 0 ? { base: 0, pas: .08 } : { base: .25, pas: .07 }
+  const lien = rel && r < .4 ? 0 : 1                                    // lien « Pourquoi » masqué pendant la sortie
+  const anim = { sortie, lien, v }
+  const n = chevaux.length
+  const haute = n <= 4
+  const hLignes = haute ? n * 81 + 34 : n * 57 - 1     // lignes + filets (+ légende musique)
+  const H = HAUT_TETE + hLignes + BAS                  // 517 (4 chevaux) · 500 (6 chevaux)
+  const cy = H - BAS + 10                              // centre de la perforation (repère ticket)
+  const simple = format === 'ticket'                   // ticket simple 48:22804 : pleine largeur, bord dégradé, sans aura
+  const X = simple ? 16 : 24, W = simple ? 361 : 345, P = simple ? 16 : 12
+  const bas = TOP + H + (simple ? 0 : 8)
+  const zone = format === 'lignes' ? { left: 16, top: TOP, width: 361, height: n * (haute ? 88 : 62) - (haute ? 8 : 6), r: 16 }
+    : format === 'tuiles' ? (() => { const c = haute ? 2 : 3, rg = Math.ceil(n / c); return { left: 16, top: TOP, width: 361, height: rg * (haute ? 223 : 176) - (haute ? 9 : 8), r: 16 } })()
+    : { left: X, top: TOP, width: W, height: H, r: 20 }
+  const lienTop = Math.round(simple ? Math.min(bas + 17, 710) : Math.min((bas + 754) / 2 - 17, bas + 17)) // sous le ticket, centré s'il reste peu de place
+
+  return (
+    <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={{ lignes: '29:21908', tuiles: '47:22534', ticket: '48:22804', C3: haute ? '57:23398' : '67:23685' }[format]}>
+      <FondXP />
+
+      <button type="button" onClick={onClose} aria-label="Fermer"
+        className="absolute left-[16px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
+        <img alt="" src={C + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
+      </button>
+      <button type="button" aria-label="Comment jouer"
+        className="absolute left-[341px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
+        <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>
+      </button>
+
+      <div className="absolute left-1/2 top-[93px] flex h-[26px] -translate-x-1/2 items-center rounded-[99px] border border-solid border-[rgba(255,255,255,0.8)] px-[12px]" style={{ background: 'linear-gradient(90deg,#5c9cff,#9500ff)' }}>
+        <p className={`${betclic} whitespace-nowrap text-[13px] text-white`}>✦ SÉLECTION IA</p>
+      </div>
+      <p className={`${betclic} absolute left-0 top-[135px] w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
+        {t.label} · {n} chevaux
+      </p>
+
+      <Entree.Provider value={entreeCtx}>
+      {format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> :
+       format === 'tuiles' ? <Tuiles chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> : <>
+      <div className="lc-ticket pointer-events-none absolute left-0 top-0 h-full w-full" style={{ transformOrigin: `196.5px ${TOP + H / 2}px` }}>
+        {simple ? <>
+          {/* ticket simple : fond image échancré, bord dégradé 4 px, lueur bleue + ombre dure */}
+          <div className="absolute left-[16px]" style={{ top: TOP, width: W, height: H, filter: 'drop-shadow(0 6px 0 #3a3fc9) drop-shadow(0 0 7px rgba(143,178,255,.6))' }}>
+            <div className="size-full" style={{ clipPath: `path('${encoche(W, H, 20, cy, 0, 11)}')`, background: `url(${R}fond-ticket.webp) center/cover` }}>
+              <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 8px rgba(42,10,107,.35)' }} />
+            </div>
+          </div>
+          <svg className="pointer-events-none absolute left-[16px] overflow-visible" style={{ top: TOP }} width={W} height={H}>
+            <defs>
+              <linearGradient id="lcBord" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff" /><stop offset=".35" stopColor="#a8c2ff" /><stop offset=".7" stopColor="#8f9eff" /><stop offset="1" stopColor="#b88cff" /></linearGradient>
+              <clipPath id="lcFondS"><path d={encoche(W, H, 20, cy, 0, 11)} /></clipPath>
+            </defs>
+            <path d={encoche(W, H, 20, cy, 0, 11)} fill="none" stroke="url(#lcBord)" strokeWidth={8} clipPath="url(#lcFondS)" />
+          </svg>
+        </> : <>
+        {/* ticket holographique : aura, cadre irisé échancré, fond, filets */}
+        <div className="absolute left-[4px] rounded-[40px] opacity-[.28]" style={{ top: TOP - 20, width: 385, height: H + 40, background: HOLO, filter: 'blur(32px)' }} />
+        <div className="absolute left-[16px]" style={{ top: TOP - 8, width: 361, height: H + 16, filter: 'drop-shadow(0 12px 11px rgba(42,10,107,.35))' }}>
+          <div className="size-full" style={{ background: HOLO, clipPath: `path('${encoche(361, H + 16, 28, cy + 8, 0, 11)}')` }} />
+        </div>
+        <div className="absolute left-[24px]" style={{ top: TOP, width: W, height: H, clipPath: `path('${encoche(W, H, 20, cy, 8, 11)}')`, background: `url(${R}fond-ticket.webp) center/cover` }}>
+          <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 8px rgba(42,10,107,.3)' }} />
+        </div>
+        <svg className="pointer-events-none absolute left-[24px] overflow-visible" style={{ top: TOP }} width={W} height={H}>
+          <path d={encoche(W, H, 20, cy, 8, 11)} fill="none" stroke={INK} strokeOpacity={.85} strokeWidth={2.4} clipPath="url(#lcFond)" />
+          <clipPath id="lcFond"><path d={encoche(W, H, 20, cy, 8, 11)} /></clipPath>
+          <path d={encoche(335, H - 10, 15, cy - 5, 13, 16)} transform="translate(5 5)" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={1} />
+        </svg>
+        </>}
+
+        {/* contenu du ticket */}
+        <div className="absolute flex flex-col" style={{ left: X, top: TOP, width: W, height: H }}>
+          <div className="relative h-[54px] shrink-0">
+            <img alt="Last Call" src={C + '3c94f561fbb7725219b5e9915ce59583e8c73b29.svg'} className="absolute top-[12px] h-[32px] w-[57.33px] max-w-none" style={{ left: P }} />
+            <div className={`${sf} absolute top-[13.5px] text-right`} style={{ right: P }}>
+              <p className="text-[12px] font-bold leading-[14px] text-white">R1C4 · Prix Allez France</p>
+              <p className="mt-[2px] text-[11px] font-medium leading-[13px] text-white/75">Saint-Cloud · Départ 14:25</p>
+            </div>
+          </div>
+          <Filet m={P} />
+          <div className={`${sf} relative h-[28px] shrink-0 text-[10px] font-bold uppercase leading-[12px] tracking-[0.08em] text-white/80`}>
+            <p className="absolute top-[8px]" style={{ left: P }}>N°</p>
+            <p className="absolute top-[8px]" style={{ left: simple ? 94 : 82 }}>Cheval · jockey · entr.</p>
+            <p className="absolute top-[8px] w-[72px] text-center" style={{ left: W - P - 72 }}>Cote</p>
+          </div>
+          <Filet m={P} />
+          <div className="flex shrink-0 flex-col" style={{ opacity: sortie }}>
+            {chevaux.map((p, i) => <div key={v + '-' + p.num}>{i > 0 && <Filet m={P} />}<Ligne p={p} haute={haute} i={i} simple={simple} /></div>)}
+          </div>
+          {haute && <>
+            <Filet m={P} />
+            <p className={`${sf} h-[34px] shrink-0 pt-[8px] text-[11px] font-medium leading-[14px] text-white`} style={{ paddingLeft: P }}>Musique : 5 dernières courses (1p = 1er, 2p = 2e…)</p>
+          </>}
+          <div className="relative h-[20px] shrink-0">
+            <svg className="absolute top-[9px]" style={{ left: simple ? 18 : 12 }} width={W - (simple ? 36 : 24)} height="2"><line x1="0" y1="1" x2={W - (simple ? 36 : 24)} y2="1" stroke="rgba(255,255,255,.55)" strokeWidth="2" strokeDasharray="6 6" /></svg>
+          </div>
+          <div className={`${sf} relative h-[55px] shrink-0`}>
+            <div className="absolute top-[8px]" style={{ left: P }}>
+              <p className="text-[11px] font-medium leading-[13px] text-white/80">Départ dans</p>
+              <p className={`${betclic} mt-px text-[16px]`} style={{ color: simple ? '#ffcc00' : '#fff' }}>{chrono}</p>
+            </div>
+            <div className="absolute top-[8px] w-[75px] text-center" style={{ left: simple ? 115.5 : 107.5 }}>
+              <p className="text-[11px] font-medium leading-[13px] text-white/80">Combinaisons</p>
+              <p className={`${betclic} mt-px text-[16px] text-white`}>{nbCombinaisons(pari.type, n)}</p>
+            </div>
+            <div className="absolute top-[8px] text-right" style={{ right: P }}>
+              <p className="text-[11px] font-medium leading-[13px] text-white/80">Rapport probable (1 €)</p>
+              <p className={`${betclic} mt-px text-[16px] text-white`}>{rapportTxt}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" className="absolute left-1/2 flex h-[34px] -translate-x-1/2 cursor-pointer items-center gap-[6px] rounded-[999px] border border-solid border-[rgba(255,255,255,0.35)] bg-[rgba(255,255,255,0.14)] px-[14px] transition-opacity duration-200" style={{ top: lienTop, opacity: lien }}>
+        <p className={`${sf} whitespace-nowrap text-[13px] font-bold leading-[16px] text-white`}>✦ Pourquoi cette sélection ?</p>
+      </button>
+      </>}
+      </Entree.Provider>
+
+      {/* relance : reflet holographique qui balaie la sélection une fois + message */}
+      {rel && r < .6 && <div className="pointer-events-none absolute overflow-hidden" style={{ left: zone.left, top: zone.top, width: zone.width, height: zone.height, borderRadius: zone.r }}>
+        <div className="absolute inset-y-0" style={{ left: 0, width: zone.width * 2, transform: `translateX(${-zone.width * 1.6 + zone.width * 2.2 * clamp((r - .04) / .45)}px)`, background: 'linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(214,226,255,.25) 45%, rgba(255,255,255,.6) 50%, rgba(220,200,255,.25) 55%, rgba(255,255,255,0) 62%)' }} />
+      </div>}
+      {rel && r < .55 && <div className="pointer-events-none absolute left-1/2 flex h-[34px] items-center rounded-[999px] border border-solid border-[rgba(255,255,255,0.35)] bg-[rgba(255,255,255,0.14)] px-[14px] backdrop-blur-[8px]"
+        style={{ top: zone.top + Math.min(zone.height * .42, 217), opacity: Math.min(clamp(r / .12), clamp((.55 - r) / .15)), transform: `translateX(-50%) scale(${.94 + .06 * clamp(r / .15)})` }}>
+        <p className={`${sf} whitespace-nowrap text-[13px] font-bold leading-[16px] text-white`}>✦ L’IA cherche une autre sélection…</p>
+      </div>}
+
+      <button type="button" onClick={onRelance} disabled={!actifs}
+        className="absolute left-[16px] top-[754px] flex h-[44px] w-[128px] cursor-pointer items-center justify-center gap-[4px] rounded-[8px] bg-white transition-[transform,opacity] duration-200 active:scale-[0.97]" style={{ opacity: actifs ? 1 : .45 }}>
+        <img alt="" src={R + 'relancer.png'} className="block size-[20px] max-w-none" />
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-[#050512]`}>Relancer</p>
+      </button>
+      <button type="button" onClick={onAjouter} disabled={!actifs}
+        className="absolute left-[152px] top-[754px] flex h-[44px] w-[225px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] transition-[transform,filter,opacity] duration-200 active:scale-[0.98] active:brightness-90" style={{ opacity: actifs ? 1 : .45 }}>
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>Ajouter au panier</p>
+      </button>
+
+      <div className="absolute left-0 top-[818px] flex w-[393px] flex-col items-center pb-[8px] pt-[9px]">
+        <div className="h-[12px] w-[354px]" />
+        <div className="h-[5px] w-[134px] rounded-[8px] bg-white" />
+      </div>
+      {intro && <div className="lc-dissipe pointer-events-none absolute inset-0" style={{ background: VOILE }} />}
+      <StatusLegal />
+    </div>
+  )
+}
+
+/** Présentation « Liste » (29:21908) : cartes verre, encart « Pourquoi », récap en bas. */
+type Anim = { sortie: number; lien: number; v: number }
+function Liste({ chevaux, haute, combis, rapport, chrono, sortie, lien, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
+  const gap = haute ? 8 : 6
+  const fin = TOP + chevaux.length * ((haute ? 80 : 56) + gap) - gap
+  return <>
+    <div className="absolute left-[16px] flex flex-col" style={{ top: TOP, gap, opacity: sortie }}>
+      {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} />)}
+    </div>
+    <div className="absolute inset-0 transition-opacity duration-200" style={{ opacity: lien }}>
+    <div className="lc-in lc-verre absolute left-[16px] flex w-[361px] flex-col gap-[4px] rounded-[14px] px-[14px] pb-[12px] pt-[10px]" style={{ top: fin + 16, animationDelay: `${.1 + chevaux.length * .08}s` }}>
+      <p className={`${betclic} text-[14px] text-white`}>✦ Pourquoi cette sélection ?</p>
+      <p className={`${sf} text-[12px] font-medium leading-[16px] text-white/90`}>{"L'IA croise la forme récente (musique), les cotes et les résultats du jockey et de l'entraîneur."}</p>
+    </div>
+    </div>
+    <Recap combis={combis} rapport={rapport} chrono={chrono} />
+  </>
+}
+
+/** Bandeau récap en bas (Liste, Tuiles). */
+const Recap = ({ combis, rapport, chrono }: { combis: number; rapport: string; chrono: string }) => (
+  <div className={`${sf} absolute left-[16px] top-[696px] h-[49px] w-[361px] rounded-[14px] bg-black/45`}>
+    <div className="absolute left-[12px] top-[8px]">
+      <p className="text-[11px] font-medium leading-[13px] text-white/80">Départ dans</p>
+      <p className={`${betclic} mt-px text-[16px] text-[#ffcc00]`}>{chrono}</p>
+    </div>
+    <div className="absolute left-[115.5px] top-[8px] w-[75px] text-center">
+      <p className="text-[11px] font-medium leading-[13px] text-white/80">Combinaisons</p>
+      <p className={`${betclic} mt-px text-[16px] text-white`}>{combis}</p>
+    </div>
+    <div className="absolute right-[12px] top-[8px] text-right">
+      <p className="text-[11px] font-medium leading-[13px] text-white/80">Rapport probable (1 €)</p>
+      <p className={`${betclic} mt-px text-[16px] text-white`}>{rapport}</p>
+    </div>
+  </div>
+)
+
+const LienPourquoi = ({ top }: { top: number }) => (
+  <button type="button" className="absolute left-1/2 flex h-[34px] -translate-x-1/2 cursor-pointer items-center gap-[6px] rounded-[999px] border border-solid border-[rgba(255,255,255,0.35)] bg-[rgba(255,255,255,0.14)] px-[14px]" style={{ top }}>
+    <p className={`${sf} whitespace-nowrap text-[13px] font-bold leading-[16px] text-white`}>✦ Pourquoi cette sélection ?</p>
+  </button>
+)
+
+/** Tuile verre (47:22534) : n° dans le coin, casaque sur halo, nom, jockey, entraîneur, musique, cote pleine largeur.
+ *  Version compacte (3 colonnes, au-delà de 4 chevaux) : sans entraîneur ni musique. */
+function Tuile({ p, haute, i, w }: { p: Partant; haute: boolean; i: number; w: number }) {
+  const { base, pas } = useContext(Entree)
+  return (
+    <div className="lc-in lc-verre relative flex shrink-0 flex-col items-center gap-[8px] rounded-[16px] p-[12px]" style={{ width: w, height: haute ? 214 : 168, ...entree(i, base - .15, pas + .01) }}>
+      <div className="lc-verre lc-verre-fin absolute left-0 top-0 flex h-[38px] w-[40px] items-center justify-center rounded-br-[14.5px] rounded-tl-[16px]">
+        <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="block h-[38px] w-[40px] max-w-none" />
+      </div>
+      <div className="relative mt-px h-[48px] w-full shrink-0">
+        <div className="absolute left-1/2 top-0 size-[48px] -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(255,255,255,.3), rgba(255,255,255,0))' }} />
+        <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-1/2 top-[4px] block h-[41px] w-[36px] max-w-none -translate-x-1/2" />
+      </div>
+      <div className="flex w-full flex-col items-center gap-[4px]">
+        <p className={`${betclic} w-full truncate text-center leading-[20px] text-white`} style={{ fontSize: haute ? 17 : 15 }}>{p.nom}</p>
+        <div className={`${sf} flex h-[14px] items-center justify-center gap-[4px] whitespace-nowrap text-[12px] leading-[14px]`}>
+          <img alt="" src={R + 'jockey.png'} className="block size-[12px] max-w-none" />
+          <span className="font-bold text-white">{p.jockey}</span>
+        </div>
+        {haute && <p className={`${sf} text-[12px] font-medium leading-[14px] text-white/80`}>Entr. {p.entr}</p>}
+      </div>
+      {haute && <div className="flex gap-[3px]">{p.musique.map((m, j) => <Tag key={j} v={m} />)}</div>}
+      <div className="lc-in mt-auto flex h-[40px] w-full shrink-0 flex-col items-center justify-center rounded-[8px] border border-solid border-[rgba(117,132,158,0.1)] bg-[#ffcc00] shadow-[0px_1px_2px_0px_rgba(5,5,18,0.1)]" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
+        <p className={`${sf} text-[10px] font-medium leading-[12px] text-[#050512]`}>Cote</p>
+        <p className={`${sf} text-[18px] font-black italic leading-[20px] text-[#050512]`}>{cote(p.cote)}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Présentation « Tuiles 2×2 » (47:22534) ; 3 colonnes au-delà de 4 chevaux. */
+function Tuiles({ chevaux, haute, combis, rapport, chrono, sortie, lien, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
+  const cols = haute ? 2 : 3, gx = haute ? 9 : 8, gy = haute ? 9 : 8
+  const w = (361 - gx * (cols - 1)) / cols
+  const rangs = Math.ceil(chevaux.length / cols)
+  const fin = TOP + rangs * (haute ? 214 : 168) + (rangs - 1) * gy
+  return <>
+    <div className="absolute left-[16px] flex w-[361px] flex-wrap justify-center" style={{ top: TOP, columnGap: gx, rowGap: gy, opacity: sortie }}>
+      {chevaux.map((p, i) => <Tuile key={v + '-' + p.num} p={p} haute={haute} i={i} w={w} />)}
+    </div>
+    <div className="absolute inset-0 transition-opacity duration-200" style={{ opacity: lien }}><LienPourquoi top={Math.round(Math.min((fin + 696) / 2 - 17, fin + 25))} /></div>
+    <Recap combis={combis} rapport={rapport} chrono={chrono} />
+  </>
+}

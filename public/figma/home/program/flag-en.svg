@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 12">
+<circle id="Oval" cx="8" cy="8" r="8" fill="#F0F0F0"/>
+<mask id="mask0_0_11818" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="16" height="16">
+<circle id="Oval_2" cx="8" cy="8" r="8" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_11818)">
+<path id="Shape" d="M15.933 6.95641H9.0439V0.0669594C8.35108 -0.0223198 7.64967 -0.0223198 6.95685 0.0669594V6.95641H0.067709C-0.0225696 7.64919 -0.0225696 8.35076 0.067709 9.04354H6.95685V15.933C7.64967 16.0223 8.35109 16.0223 9.0439 15.933V9.04354H15.933C16.0223 8.3507 16.0223 7.64926 15.933 6.95641V6.95641Z" fill="#EC0017"/>
+</g>
+</g>
+</svg>

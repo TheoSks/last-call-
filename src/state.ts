@@ -1,0 +1,44 @@
+import { useEffect, useState } from 'react'
+
+/** Les itérations du board Figma « Last-Call » (section v2), pilotées par le panneau de contrôle. */
+export type Options = {
+  entree: 'E1' | 'E2'                       // point d'entrée : carte carrousel / type de pari
+  config: 'A' | 'B'                         // A : type de pari seul · B : type + nombre de chevaux
+  chevaux: 4 | 6                            // cas dessinés : 4 chevaux, cas max 6
+  cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
+  formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'
+}
+
+export const RECOMMANDE: Options = { entree: 'E2', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes' }
+
+export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'panier' | 'valide' | 'mesparis'
+
+/** Parcours selon les options : le panier n'existe qu'en CTA A. */
+export function parcours(o: Options): { id: StepId; label: string }[] {
+  return [
+    { id: 'home', label: 'Accueil Turf' },
+    { id: 'course', label: 'Page de la course' },
+    { id: 'config', label: 'Choix du pari' },
+    { id: 'tirage', label: "L'IA choisit les chevaux" },
+    { id: 'revelation', label: 'Découverte de la sélection' },
+    { id: 'relance', label: 'Relancer une autre sélection' },
+    { id: 'panier', label: 'Panier' },
+    { id: 'valide', label: 'Pari validé' },
+    { id: 'mesparis', label: 'Mes paris' },
+  ]
+}
+
+const KEY = 'lc-demo-options'
+export function useOptions(): [Options, (p: Partial<Options>) => void, (o: Options) => void] {
+  const [o, setO] = useState<Options>(() => {
+    // les paramètres d'URL (ex. ?entree=E1&formatA=C3) priment : liens directs et captures
+    const q = Object.fromEntries([...new URLSearchParams(location.search)].filter(([k]) => k in RECOMMANDE).map(([k, v]) => [k, k === 'chevaux' ? Number(v) : v]))
+    let saved = {}
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { /* rien */ }
+    const o = { ...RECOMMANDE, ...saved, ...q } as Options
+    // on ne garde que les options actuelles (anciennes sauvegardes : cta « tout de suite », formatB…)
+    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A' }
+  })
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(o)) }, [o])
+  return [o, (p) => setO(x => ({ ...x, ...p })), setO]
+}

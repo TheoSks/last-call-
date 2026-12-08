@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+/* Polices Betclic (marque) */
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-Regular.ttf"); font-weight: 400; }
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-Medium.ttf"); font-weight: 500; }
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-MediumItalic.ttf"); font-weight: 500; font-style: italic; }
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-Bold.ttf"); font-weight: 700; }
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-ExtraBold.ttf"); font-weight: 800; }
+@font-face { font-family: "Betclic"; src: url("/fonts/Betclic-ExtraBoldItalic.ttf"); font-weight: 800; font-style: italic; }
+@font-face { font-family: "Betclic Condensed"; src: url("/fonts/Betclic-CondensedBoldItalic.ttf"); font-weight: 700; font-style: italic; }
+@font-face { font-family: "Betclic Condensed"; src: url("/fonts/Betclic-CondensedExtraBoldItalic.ttf"); font-weight: 800; font-style: italic; }
+
+/* Tokens Tactics utilisés par le code généré depuis Figma.
+   Les couleurs/espacements ont leurs valeurs de repli dans les classes ;
+   seules les familles et graisses doivent être résolues ici. */
+:root {
+  --font\/family\/bodytext: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font\/family\/bodyText: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --font\/family\/heading: "Betclic", "SF Pro Text", -apple-system, sans-serif;
+  --font\/weight\/regular: 400;
+  --font\/weight\/medium: 500;
+  --font\/weight\/semibold: 600;
+  --font\/weight\/bold: 700;
+  --font\/weight\/extrabold: 800;
+}
+
+html, body, #root { height: 100%; margin: 0; }
+body { background: #0f0d17; -webkit-font-smoothing: antialiased; overflow: hidden; }
+* { -webkit-tap-highlight-color: transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* apparition douce (choix du pari) */
+@keyframes lc-pop { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+.lc-pop { animation: lc-pop .28s cubic-bezier(.2,.9,.3,1.2) both; }
+
+/* Révélation : le ticket arrive, les lignes se posent une à une, le cadre irisé tourne doucement */
+@property --holo { syntax: '<angle>'; inherits: true; initial-value: 90deg; }
+@keyframes lc-ticket { from { opacity: 0; transform: translateY(18px) scale(.94); } to { opacity: 1; transform: none; } }
+.lc-ticket { animation: lc-ticket .5s cubic-bezier(.2,.9,.3,1.1) both, lc-holo 8s linear infinite; }
+@keyframes lc-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.lc-in { animation: lc-in .4s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes lc-holo { to { --holo: 450deg; } }
+.lc-capture .lc-ticket, .lc-capture .lc-in { animation: none; }
+
+/* Verre Last Call (cartes « Liste » 29:21908) : fond blanc 16 %, flou, bord dégradé blanc, reflet haut, ombre encre */
+.lc-verre { background: rgba(255,255,255,.16); backdrop-filter: blur(12px); box-shadow: inset 0 1.5px 2px rgba(255,255,255,.45), 0 4px 10px rgba(42,10,107,.3); }
+.lc-verre::before { content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.15));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.lc-verre-fin { background: rgba(255,255,255,.2); backdrop-filter: blur(8.8px); box-shadow: inset 0 .94px 1.25px rgba(255,255,255,.55); }
+.lc-verre-fin::before { background: linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.2)); }
+
+/* Pari validé : voile, sheet qui monte, coche qui saute, bandeau Lets go qui arrive */
+@keyframes lc-voile { from { opacity: 0; } }
+/* révélation : le voile clair de fin de tirage se dissipe, les résultats apparaissent dessous */
+@keyframes lc-dissipe { from { opacity: .9; } to { opacity: 0; visibility: hidden; } }
+.lc-dissipe { animation: lc-dissipe .55s cubic-bezier(.3,.6,.3,1) both; }
+.lc-capture .lc-dissipe { display: none; }
+.lc-voile { animation: lc-voile .25s ease-out both; }
+@keyframes lc-sheet { from { transform: translateY(100%); } }
+.lc-sheet { animation: lc-sheet .42s cubic-bezier(.2,.9,.25,1) both; }
+@keyframes lc-confirm { 0% { opacity: 0; transform: scale(.3) rotate(-12deg); } 60% { opacity: 1; transform: scale(1.15) rotate(4deg); } 100% { transform: none; } }
+.lc-confirm { animation: lc-confirm .55s cubic-bezier(.3,1.4,.5,1) .3s both; }
+@keyframes lc-letsgo { 0% { opacity: 0; transform: scale(.8); } 70% { opacity: 1; transform: scale(1.05); } 100% { transform: none; } }
+.lc-letsgo { animation: lc-letsgo .45s cubic-bezier(.3,1.3,.5,1) .5s both; }
+.lc-capture .lc-voile, .lc-capture .lc-sheet, .lc-capture .lc-confirm, .lc-capture .lc-letsgo { animation: none; }
+
+/* présentation du panneau */
+@keyframes lc-tour-bulle { from { opacity: 0; transform: translateY(6px) scale(.97); } }
+.lc-tour-bulle { animation: lc-tour-bulle .3s cubic-bezier(.2,.8,.3,1) both; }

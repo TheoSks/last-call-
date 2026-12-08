@@ -1,0 +1,80 @@
+import Header from '../figma/course/Header'
+import { betInfo, type Pari } from '../pari'
+import { nbCombinaisons } from '../partants'
+
+/** Panier (A) · pari Last Call · saisie de la mise — Figma 80:28462 (DS Turf / Betslip).
+ *  La mise de base (compteur) est multipliée par le nombre de combinaisons. */
+const K = '/figma/panier/'
+const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
+export const eur = (x: number) => x.toFixed(2).replace('.', ',') + ' €'
+
+/** Tag Last Call du panier — Figma 80:28463 (fond Last Call étoilé + logo), export 4× pour rester net. */
+export function TagLC({ className = '' }: { className?: string }) {
+  return <img alt="Last Call" src="/figma/panier/tag-lc.png" className={`block h-[20px] w-[52px] max-w-none rounded-[6px] ${className}`} />
+}
+
+export default function Panier({ pari, nChevaux, mise, setMise, onBack, onParier }: {
+  pari: Pari; nChevaux: number; mise: number; setMise: (n: number) => void; onBack: () => void; onParier: () => void
+}) {
+  const t = betInfo(pari.type)
+  const combis = nbCombinaisons(pari.type, nChevaux)
+  const total = mise * combis
+  return (
+    <div className="absolute inset-0 bg-[#eff0f1]" data-node-id="80:28462">
+      <div className="absolute left-0 top-0 z-10 h-[137px] w-[393px]"><Header onBack={onBack} plus /></div>
+      {/* titre du panier */}
+      <div className={`${sf} absolute left-0 top-[137px] h-[36px] w-[393px] bg-white`}>
+        <p className="absolute left-[12px] top-[8px] whitespace-nowrap text-[14px] leading-[20px]">
+          <span className="font-bold text-[#050512]">Panier</span> <span className="font-medium text-[#6a7488]">(1 sélection)</span>
+        </p>
+        <button type="button" onClick={onBack} aria-label="Vider le panier" className="absolute left-[361px] top-[8px] flex size-[20px] cursor-pointer items-center justify-center">
+          <img alt="" src={K + 'corbeille.svg'} className="block size-[15px] max-w-none" />
+        </button>
+      </div>
+
+      {/* carte du pari */}
+      <div className={`${sf} lc-in absolute left-[12px] top-[189px] h-[132px] w-[369px] rounded-[16px] border border-solid border-[#eff0f1] bg-white`}>
+        <p className="absolute left-[11px] top-[11px] whitespace-nowrap text-[14px] font-bold leading-[20px] text-[#050512]">R1C4 • Prix Allez France (14h25)</p>
+        <TagLC className="absolute left-[268px] top-[11px]" />
+        <button type="button" onClick={onBack} aria-label="Retirer" className="absolute left-[336px] top-[11px] flex size-[20px] cursor-pointer items-center justify-center">
+          <img alt="" src={K + 'fermer-gris.png'} className="block size-[20px] max-w-none" />
+        </button>
+        <div className="absolute left-[11px] top-[39px] flex h-[20px] items-center gap-[4px] whitespace-nowrap">
+          <img alt="" src={K + 'duo.png'} className="block size-[20px] max-w-none" />
+          <p className="text-[16px] font-bold leading-[20px] text-[#00c2ff]">{t.label} :</p>
+          <span className="flex size-[20px] items-center justify-center rounded-[4px] bg-[#eff0f1] text-[14px] font-medium leading-[20px] text-[#050512]">{nChevaux}</span>
+          <p className="text-[14px] font-medium leading-[20px] text-[#050512]">chevaux · Sélection IA</p>
+        </div>
+        <div className="absolute left-0 top-[71px] h-px w-full bg-[#eff0f1]" />
+        {/* compteur de mise de base */}
+        <div className="absolute left-[11px] top-[79px] flex h-[44px] w-[250px] items-center rounded-[8px] bg-[rgba(117,132,158,0.1)] px-[8px]">
+          <button type="button" aria-label="Moins" onClick={() => setMise(Math.max(1, mise - 1))} className="flex size-[32px] cursor-pointer items-center justify-center rounded-[8px] active:bg-black/5">
+            <img alt="" src={K + 'moins.png'} className="block size-[32px] max-w-none" />
+          </button>
+          <p className="ml-[16px] flex-1 text-[14px] font-medium leading-[20px] text-[#050512]">{mise}</p>
+          <button type="button" aria-label="Plus" onClick={() => setMise(mise + 1)} className="flex size-[32px] cursor-pointer items-center justify-center rounded-[8px] active:bg-black/5">
+            <img alt="" src={K + 'plus.png'} className="block size-[32px] max-w-none" />
+          </button>
+        </div>
+        <div className="absolute left-[281px] top-[79px] w-[75px] text-[14px] leading-[20px] text-[#050512]">
+          <p className="font-medium">Mise totale</p>
+          <p className="font-bold">{eur(total)}</p>
+        </div>
+      </div>
+
+      {/* bas du panier */}
+      <div className={`${sf} absolute left-0 top-[694px] h-[158px] w-[393px] bg-white text-[#050512]`}>
+        <div className="absolute left-[12px] top-[12px] flex w-[369px] justify-between text-[14px] font-medium leading-[20px]"><p>Combinaisons</p><p>{combis}</p></div>
+        <div className="absolute left-[12px] top-[36px] flex w-[369px] justify-between text-[16px] leading-[20px]"><p className="font-medium">Mise totale</p><p className="font-bold">{eur(total)}</p></div>
+        <button type="button" onClick={onParier}
+          className="absolute left-[12px] top-[68px] flex h-[44px] w-[369px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] transition-[transform,filter] duration-150 active:scale-[0.98] active:brightness-90">
+          <p className="whitespace-nowrap text-[16px] font-bold leading-[20px] text-white">Parier · {eur(total)}</p>
+        </button>
+        <div className="absolute left-0 top-[124px] flex w-[393px] flex-col items-center pb-[8px] pt-[9px]">
+          <div className="h-[12px] w-[354px]" />
+          <div className="h-[5px] w-[134px] rounded-[8px] bg-black" />
+        </div>
+      </div>
+    </div>
+  )
+}

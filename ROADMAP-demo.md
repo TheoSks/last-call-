@@ -1,0 +1,29 @@
+# Last Call · démo des itérations — roadmap
+
+Prototype recodé à la main, ISO au board Figma « Last-Call » (section v2 `21:17957`, page « Design itération »).
+Téléphone au centre, panneau de contrôle à droite pour basculer entre les itérations.
+Projet séparé du prototype `../prototype/` (qui reste « écran seul », déployable tel quel).
+
+**Règle :** un écran à la fois. Pour chaque écran, comparaison Figma | build, puis validation avant de passer au suivant.
+
+Lancer : `npm run dev` puis http://localhost:5174 (`?capture` = écran seul en 393×852).
+
+| Étape | Écran(s) | Node(s) Figma | État |
+|---|---|---|---|
+| 0 | Environnement + cadre (téléphone, panneau, parcours) | — | ✅ validé le 8 déc. |
+| 0b | Home + page course reprises du prototype v1 (sans le sticker flottant) | v1 `1344:150985`, `1351:161005` | ⏳ à valider |
+| 1 | E1 · carte Last Call en tête du carrousel de la page course | `21:18794` | ✅ validé |
+| 2 | E2 · chip Last Call dans « Choisis ton pari » + encart | `21:21423` | ✅ validé |
+| 3 | Choix du pari A (le type de pari seul) | `27:21692` | ✅ validé |
+| 4 | Choix du pari B (type de pari + 2 à 6 chevaux) | `27:21893` | ✅ validé |
+| 5 | Tirage IA · boule de cristal, 3,9 s (séquence Rive « tirage » rendue image par image → `public/figma/tirage/cristal/` + éclat de révélation fluide) | `103:26738` → `103:27548` | ⏳ à valider — 8 déc. : rebonds en crescendo (le dernier très court), éclat centré sur la boule au sommet du dernier rebond, fin dans un voile clair d'où sortent les résultats |
+| 6 | Révélation A · C3 ticket holographique, 2 à 6 chevaux (lignes avec musique jusqu'à 4, compactes au-delà) | `57:23398`, `67:23685` | ✅ validé |
+| 7a | Révélation A · « Liste » (cartes verre) — piste qui intéresse Alexis, 2 à 6 chevaux | `29:21908` | ✅ validé · recommandé |
+| 7b | Révélation A · tuiles (3 colonnes au-delà de 4 chevaux) / ticket simple | `47:22534`, `48:22804` | ✅ validé |
+| 8 | Révélation B · ticket compact + clavier, 4 et 6 chevaux | `62:23345`, `67:24176` | ✂️ retiré (option « tout de suite » enlevée le 8 déc.) |
+| 9 | Révélation B · panneaux, 4 et 6 chevaux | `65:23515`, `68:24083` | ✂️ retiré (option « tout de suite » enlevée) |
+| 10 | Relance ≤ 1,5 s (animation native) | `82:26127` → `81:25859` | ✅ validé (sur place, dans les 4 présentations) |
+| 11 | Panier + Pari validé (sheet P7) — mise de base × combinaisons, chevaux du dernier tirage | `80:28462`, `74:25145` | ⏳ construit, à valider |
+| 12 | Pari validé B (ticket) | `70:24275` | ✂️ retiré (option « tout de suite » enlevée) |
+| 13 | Mes paris — 1re carte = le pari Last Call joué (type, nb de chevaux, mise), « Annuler ce pari » la retire | `74:26001` | ⏳ construit, à valider |
+| 14 | Recette complète du panneau (toutes les combinaisons) + décision de mise en ligne | — | à faire |
