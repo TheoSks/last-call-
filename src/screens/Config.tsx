@@ -40,8 +40,8 @@ const Grille = ({ type, set }: { type: BetType; set: (k: BetType) => void }) => 
   </div>
 )
 
-export default function Config({ variante, pari, setPari, onClose, onLaunch }: {
-  variante: 'A' | 'B'; pari: Pari; setPari: (p: Partial<Pari>) => void; onClose: () => void; onLaunch: () => void
+export default function Config({ variante, bouton = 'decouvrir', pari, setPari, onClose, onLaunch }: {
+  variante: 'A' | 'B'; bouton?: 'decouvrir' | 'parti'; pari: Pari; setPari: (p: Partial<Pari>) => void; onClose: () => void; onLaunch: () => void
 }) {
   const t = betInfo(pari.type)
   const nb = combinaisons(pari.type, pari.n)
@@ -129,7 +129,7 @@ export default function Config({ variante, pari, setPari, onClose, onLaunch }: {
       <button type="button" onClick={onLaunch}
         className="absolute left-[16px] top-[740px] flex h-[44px] w-[361px] cursor-pointer items-center justify-center overflow-clip rounded-[8px] bg-[#e81e2b] transition-[transform,filter] duration-150 active:scale-[0.98] active:brightness-90">
         <p className="whitespace-nowrap text-center font-[family-name:var(--font\/family\/bodytext)] text-[16px] font-bold leading-[20px] text-white" style={{ fontFeatureSettings: '"lnum" 1, "tnum" 1' }}>
-          Lancer le tirage{variante === 'B' ? ` · ${pari.n} chevaux` : ''}
+          {bouton === 'parti' ? 'C\'est parti' : 'Découvrir ma sélection'}{variante === 'B' ? ` · ${pari.n} chevaux` : ''}
         </p>
       </button>
 

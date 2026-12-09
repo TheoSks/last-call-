@@ -47,7 +47,7 @@ export default function App() {
   const screen =
     step === 'home' ? <Home onOpenRace={() => setStep('course')} /> :
     step === 'course' ? <Course key={o.entree} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} /> :
-    step === 'config' ? <Config key={o.config} variante={o.config} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
+    step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setIntro(true); setStep('revelation') }} /> :
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} onAjouter={() => setStep('panier')} /> :
     step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide')} /> :

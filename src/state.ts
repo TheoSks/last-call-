@@ -7,9 +7,10 @@ export type Options = {
   chevaux: 4 | 6                            // cas dessinés : 4 chevaux, cas max 6
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'
+  bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'panier' | 'valide' | 'mesparis'
 

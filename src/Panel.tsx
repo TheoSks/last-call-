@@ -86,12 +86,12 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 }
 
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 1, revelation: 2, relance: 2 }
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 2, revelation: 2, relance: 2 }
 
 export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
   const steps = parcours(o)
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['entree', 'config', 'formatA'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['entree', 'config', 'formatA', 'bouton'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const nav = (d: number) => { const s = steps[i + d]; if (s) goStep(s.id) }
   const fleche = (d: number, txt: string) => (
     <button onClick={() => nav(d)} disabled={!steps[i + d]} style={{ width: 34, height: 34, flex: 'none', borderRadius: 10, border: '1px solid rgba(255,255,255,.14)', background: 'rgba(255,255,255,.06)', color: '#fff', cursor: steps[i + d] ? 'pointer' : 'default', opacity: steps[i + d] ? 1 : .3, font: `600 15px/1 ${SF}` }}>{txt}</button>
@@ -105,13 +105,17 @@ export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Opt
           { v: 'E1', tag: 'E1', label: 'Une carte dans le carrousel', desc: 'En haut de la page course, avec les autres offres.', reco: true },
           { v: 'E2', tag: 'E2', label: 'Un type de pari', desc: 'En premier dans « Choisis ton pari ».' }]} />
       </Question>
-    ) : step === 'config' ? (
+    ) : step === 'config' ? (<>
       <Question titre="Ce que le joueur choisit">
         <Seg value={o.config} onChange={v => set({ config: v })} items={[
           { v: 'A', tag: 'A', label: 'Le type de pari', desc: 'L\'IA prend le nombre de chevaux du pari (2 en Duo).' },
           { v: 'B', tag: 'B', label: 'Le type de pari + le nombre de chevaux', desc: 'De 2 à 6 chevaux. Plus de chevaux = plus de combinaisons.', reco: true }]} />
       </Question>
-    ) : (step === 'revelation' || step === 'relance') ? (<>
+      <Question titre="Texte du bouton">
+        <Seg cols={2} value={o.bouton} onChange={v => set({ bouton: v })} items={[
+          { v: 'decouvrir', label: 'Découvrir ma sélection', reco: true }, { v: 'parti', label: 'C\'est parti' }]} />
+      </Question>
+    </>) : (step === 'revelation' || step === 'relance') ? (<>
       <Question titre="Présentation de la sélection">
         <Seg cols={2} value={o.formatA} onChange={v => set({ formatA: v })} items={[
           { v: 'lignes', label: 'Liste', reco: true }, { v: 'C3', label: 'Ticket holo' },
