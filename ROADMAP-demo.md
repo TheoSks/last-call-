@@ -26,8 +26,8 @@ Lancer : `npm run dev` puis http://localhost:5174 (`?capture` = écran seul en 3
 | 11 | Panier + Pari validé (sheet P7) — mise de base × combinaisons, chevaux du dernier tirage | `80:28462`, `74:25145` | ⏳ construit, à valider |
 | 12 | Pari validé B (ticket) | `70:24275` | ✂️ retiré (option « tout de suite » enlevée) |
 | 13 | Mes paris — 1re carte = le pari Last Call joué (type, nb de chevaux, mise), « Annuler ce pari » la retire | `74:26001` | ⏳ construit, à valider |
-| 15 | Mise dans l'XP · « Choisis ta mise » (4 montants rapides + « Autre », montant à glisser, mise totale, gains, Freerace) · révélation → « Choisir ma mise » | `198:40238` (flow `199:39931`) | ⏳ construit, à valider (9 déc.) |
-| 16 | Mise dans l'XP · tap « Autre » → clavier DS (montant libre) | `198:40353` (flow `199:39979`) | à faire après validation de 15 |
+| 15 | Mise dans l'XP · « Choisis ta mise » (4 montants rapides + « Autre », montant à glisser, mise totale, gains, Freerace) · révélation → « Choisir ma mise » | `198:40238` (flow `199:39931`) | ✅ validé (9 déc.) |
+| 16 | Mise dans l'XP · tap « Autre » → clavier DS (montant libre) | `198:40353` (flow `199:39979`) | ⏳ construit, à valider (9 déc.) |
 | 17 | Pari validé plein écran (« PARI VALIDÉ ! », logique Goal Booster) | `195:40260` (flow `199:40028`) | à faire |
 | 18 | Panneau : où le joueur mise (dans Last Call / panier) + Mes paris aligné sur la mise | — | à faire |
 | 14 | Recette complète du panneau (toutes les combinaisons) + décision de mise en ligne | — | à faire |

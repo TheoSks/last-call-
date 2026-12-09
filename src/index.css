@@ -70,3 +70,6 @@ body { background: #0f0d17; -webkit-font-smoothing: antialiased; overflow: hidde
 /* présentation du panneau */
 @keyframes lc-tour-bulle { from { opacity: 0; transform: translateY(6px) scale(.97); } }
 .lc-tour-bulle { animation: lc-tour-bulle .3s cubic-bezier(.2,.8,.3,1) both; }
+
+@keyframes lc-curseur { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
+.lc-curseur { animation: lc-curseur 1.05s steps(1) infinite; }
