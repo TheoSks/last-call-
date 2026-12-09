@@ -52,7 +52,7 @@ export default function App() {
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} onAjouter={() => setStep('panier')} /> :
     step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide')} /> :
     step === 'valide' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
-    step === 'mesparis' ? <MesParis pari={pari} nChevaux={nChevaux} mise={mise} onClose={() => setStep('home')} /> :
+    step === 'mesparis' ? <MesParis pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
   if (new URLSearchParams(location.search).has('capture'))
     return <div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{screen}</div>

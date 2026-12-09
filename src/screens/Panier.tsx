@@ -8,13 +8,15 @@ const K = '/figma/panier/'
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
 export const eur = (x: number) => x.toFixed(2).replace('.', ',') + ' €'
 
-/** Tag Last Call du panier — Figma 80:28463 (fond Last Call étoilé + logo), export 4× pour rester net. */
+/** Tag Last Call du panier — Figma 80:28463 (fond Last Call étoilé + logo), export 4× pour rester net.
+ *  Contour intérieur 0,5 px en dégradé #C3D7FF → #A5C2FF et ombre 0 1 0 #A6C2FE (174:51372). */
 export function TagLC({ className = '' }: { className?: string }) {
-  return <img alt="Last Call" src="/figma/panier/tag-lc.png" className={`block h-[20px] w-[52px] max-w-none rounded-[6px] ${className}`} />
+  return <img alt="Last Call" src="/figma/panier/tag-lc.png" className={`box-border block h-[20px] w-[52px] max-w-none rounded-[6px] p-[.5px] ${className}`}
+    style={{ background: 'linear-gradient(90deg, #c3d7ff, #a5c2ff)', boxShadow: '0 1px 0 #a6c2fe' }} />
 }
 
 /** Nom de marché DS (« Market name ») : couleur + fer à cheval par type de pari (exports Figma, Turf / Betslip). */
-const MARCHE: Record<BetType, { c: string; icon: string }> = {
+export const MARCHE: Record<BetType, { c: string; icon: string }> = {
   duo: { c: '#e38110', icon: 'm-duo' }, duop: { c: '#e38110', icon: 'm-duo' }, duoo: { c: '#e38110', icon: 'm-duoo' },
   duo4: { c: '#34ae7d', icon: 'm-duo4' }, ter: { c: '#e81e2b', icon: 'm-ter' }, tero: { c: '#e81e2b', icon: 'm-tero' },
   qua: { c: '#ff0195', icon: 'm-qua' }, quao: { c: '#ff0195', icon: 'm-quao' },

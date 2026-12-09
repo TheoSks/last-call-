@@ -21,7 +21,7 @@ function Separator() {
 
 export function NumTag({ n }: { n: number }) {
   return (
-    <div className="bg-[#eff0f1] content-stretch flex items-center justify-center min-h-[20px] px-[2px] relative rounded-[4px] shrink-0 w-[20px]" data-name="Tag">
+    <div className="bg-[#eff0f1] content-stretch flex items-center justify-center min-h-[20px] px-[2px] relative rounded-[4px] shrink-0 min-w-[20px]" data-name="Tag">
       <div className="content-stretch flex items-center justify-center overflow-clip px-[2px] relative shrink-0" data-name="Label-padding">
         <p className={`[word-break:break-word] ${body} font-[var(--font\\/weight\\/bold)] leading-[20px] min-w-[12px] relative shrink-0 text-[#555b69] text-[14px] tracking-[0.15px] text-center whitespace-nowrap`} style={FF}>
           {n}
@@ -45,10 +45,13 @@ export type BetCardProps = {
   tag?: ReactNode
   /** Remplace la liste de chevaux (ex. pari Last Call : « [4] chevaux · Sélection IA »). */
   selectionNode?: ReactNode
+  /** nom de marché DS par type de pari (couleur + fer à cheval) ; défaut : Duo placé bleu */
+  marketColor?: string
+  marketIcon?: string
   reference?: string
 }
 
-export default function BetCard({ nodeId, course, race, time = 'Aujourd’hui 13h10', market, selection, stake, combinations = 1, tag, onCancel, selectionNode, reference = 'Réf 61f11bd65e2e7e2f89794bb7 - 26/04/22 10:15' }: BetCardProps) {
+export default function BetCard({ nodeId, course, race, time = 'Aujourd’hui 13h10', market, selection, stake, combinations = 1, tag, onCancel, selectionNode, marketColor, marketIcon, reference = 'Réf 61f11bd65e2e7e2f89794bb7 - 26/04/22 10:15' }: BetCardProps) {
   return (
     <div className="bg-white content-stretch flex flex-col items-start relative rounded-[16px] shrink-0 w-full" data-node-id={nodeId} data-name="Simple">
       <div className="content-stretch flex gap-[8px] items-center p-[12px] relative shrink-0 w-full" data-name="title">
@@ -73,9 +76,9 @@ export default function BetCard({ nodeId, course, race, time = 'Aujourd’hui 13
           <div className="content-stretch flex flex-[1_0_0] gap-[4px] items-start min-w-px relative" data-name="selection_label">
             <div className="content-stretch flex gap-[4px] items-center relative shrink-0" data-name="Market name">
               <div className="overflow-clip relative shrink-0 size-[20px]" data-name="Markets">
-                <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMarkets} />
+                <img alt="" className="absolute block inset-0 max-w-none size-full" src={marketIcon ?? imgMarkets} />
               </div>
-              <p className={`[word-break:break-word] ${body} font-[var(--font\\/weight\\/bold)] leading-[20px] relative shrink-0 text-[#00c2ff] text-[16px] tracking-[0.3px] text-center whitespace-nowrap`} style={FF}>
+              <p className={`[word-break:break-word] ${body} font-[var(--font\\/weight\\/bold)] leading-[20px] relative shrink-0 text-[#00c2ff] text-[16px] tracking-[0.3px] text-center whitespace-nowrap`} style={{ ...FF, ...(marketColor ? { color: marketColor } : {}) }}>
                 {market} :
               </p>
             </div>
