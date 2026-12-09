@@ -63,6 +63,18 @@ const Cote = ({ c }: { c: number }) => (
   </div>
 )
 
+/** Cote de la présentation « Liste » : simple information (pas de fond ni de bord), pour ne pas ressembler
+ *  à un bouton de cote cliquable — fin séparateur, libellé discret, valeur en blanc (lisible sur tout le dégradé). */
+const CoteInfo = ({ c }: { c: number }) => (
+  <div className="lc-in flex h-[40px] shrink-0 items-center gap-[12px]" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
+    <div className="h-[32px] w-px bg-white/25" />
+    <div className="flex w-[44px] flex-col items-end">
+      <p className={`${sf} text-[10px] font-semibold uppercase leading-[12px] tracking-[.06em] text-white/70`}>Cote</p>
+      <p className={`${betclic} text-[22px] leading-[24px] text-white`} style={{ textShadow: '0 1.5px 0 rgba(42,10,107,.6)', WebkitTextStroke: '.6px rgba(42,10,107,.5)' }}>{cote(c)}</p>
+    </div>
+  </div>
+)
+
 /** Ligne du ticket C3 (57:23398). */
 function Ligne({ p, haute, i, simple }: { p: Partant; haute: boolean; i: number; simple: boolean }) {
   const { base, pas } = useContext(Entree)
@@ -97,7 +109,7 @@ function Carte({ p, haute, i }: { p: Partant; haute: boolean; i: number }) {
       <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2 }} />
       <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[44px] pr-[12px]">
         <Infos p={p} musique />
-        <Cote c={p.cote} />
+        <CoteInfo c={p.cote} />
       </div>
     </div>
   )
