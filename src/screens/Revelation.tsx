@@ -83,13 +83,16 @@ function Ligne({ p, haute, i, simple }: { p: Partant; haute: boolean; i: number;
 /** Carte verre de la présentation « Liste » (29:21908) : n° en tuile dans le coin, casaque dessous.
  *  Cas chargé (5-6 chevaux, pas de maquette Figma) : même carte resserrée à 72 px, la musique reste affichée. */
 const H_CARTE = (haute: boolean) => (haute ? 80 : 72)
+/** Recalage horizontal de chaque chiffre dans sa tuile : le corps du chiffre (sans son ombre portée) est centré
+ *  dans la tuile 36×30 — mesuré sur les exports num-N.png. */
+const NUM_DX: Record<number, number> = { 1: .45, 2: 0, 4: .3, 7: .15, 9: 0, 11: .6 }
 function Carte({ p, haute, i }: { p: Partant; haute: boolean; i: number }) {
   const { base, pas } = useContext(Entree)
   return (
     <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" style={{ height: H_CARTE(haute), ...entree(i, base - .15, pas + .01) }}>
       {/* tuile du n° resserrée (36×30) : le chiffre (≈ 21 px) y est centré, la casaque garde sa place dessous */}
       <div className="lc-verre lc-verre-fin absolute left-0 top-0 h-[30px] w-[36px] overflow-hidden rounded-br-[12px] rounded-tl-[16px]">
-        <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="absolute left-0 top-[-6px] block h-[34.2px] w-[36px] max-w-none" />
+        <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="absolute block h-[34.2px] w-[36px] max-w-none" style={{ left: NUM_DX[p.num] ?? 0, top: -5.1 }} />
       </div>
       <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2 }} />
       <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[44px] pr-[12px]">
