@@ -65,13 +65,12 @@ const Cote = ({ c }: { c: number }) => (
 
 /** Cote de la présentation « Liste » : simple information (pas de fond ni de bord), pour ne pas ressembler
  *  à un bouton de cote cliquable — fin séparateur, libellé discret, valeur en blanc (lisible sur tout le dégradé). */
+/** Cote « information » (DS Turf « Cote selection / Results », mode Dark) : libellé au-dessus, valeur dessous, sans fond de bouton.
+ *  Libellé typo/textsmall/medium + foreground/secondary · valeur typo/h4/bold + foreground/primary. */
 const CoteInfo = ({ c }: { c: number }) => (
-  <div className="lc-in flex h-[40px] shrink-0 items-center gap-[12px]" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
-    <div className="h-[32px] w-px bg-white/25" />
-    <div className="flex w-[44px] flex-col items-end">
-      <p className={`${sf} text-[10px] font-semibold uppercase leading-[12px] tracking-[.06em] text-white/70`}>Cote</p>
-      <p className={`${betclic} text-[22px] leading-[24px] text-white`} style={{ textShadow: '0 1.5px 0 rgba(42,10,107,.6)', WebkitTextStroke: '.6px rgba(42,10,107,.5)' }}>{cote(c)}</p>
-    </div>
+  <div className="lc-in flex h-[40px] shrink-0 flex-col items-end justify-center" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
+    <p className={`${sf} text-[12px] font-medium leading-[16px] text-[#eff0f1]`}>Cote</p>
+    <p className={`${sf} text-[16px] font-bold leading-[20px] text-white`}>{cote(c)}</p>
   </div>
 )
 
