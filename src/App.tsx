@@ -50,7 +50,7 @@ export default function App() {
     step === 'config' ? <Config key={o.config} variante={o.config} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setIntro(true); setStep('revelation') }} /> :
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} onAjouter={() => setStep('panier')} /> :
-    step === 'panier' ? <Panier pari={pari} nChevaux={nChevaux} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide')} /> :
+    step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide')} /> :
     step === 'valide' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
     step === 'mesparis' ? <MesParis pari={pari} nChevaux={nChevaux} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />

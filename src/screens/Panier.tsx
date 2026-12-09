@@ -1,5 +1,5 @@
 import Header from '../figma/course/Header'
-import { betInfo, type Pari } from '../pari'
+import { betInfo, type BetType, type Pari } from '../pari'
 import { nbCombinaisons } from '../partants'
 
 /** Panier (A) · pari Last Call · saisie de la mise — Figma 80:28462 (DS Turf / Betslip).
@@ -13,9 +13,20 @@ export function TagLC({ className = '' }: { className?: string }) {
   return <img alt="Last Call" src="/figma/panier/tag-lc.png" className={`block h-[20px] w-[52px] max-w-none rounded-[6px] ${className}`} />
 }
 
-export default function Panier({ pari, nChevaux, mise, setMise, onBack, onParier }: {
-  pari: Pari; nChevaux: number; mise: number; setMise: (n: number) => void; onBack: () => void; onParier: () => void
+/** Nom de marché DS (« Market name ») : couleur + fer à cheval par type de pari (exports Figma, Turf / Betslip). */
+const MARCHE: Record<BetType, { c: string; icon: string }> = {
+  duo: { c: '#e38110', icon: 'm-duo' }, duop: { c: '#e38110', icon: 'm-duo' }, duoo: { c: '#e38110', icon: 'm-duoo' },
+  duo4: { c: '#34ae7d', icon: 'm-duo4' }, ter: { c: '#e81e2b', icon: 'm-ter' }, tero: { c: '#e81e2b', icon: 'm-tero' },
+  qua: { c: '#ff0195', icon: 'm-qua' }, quao: { c: '#ff0195', icon: 'm-quao' },
+}
+
+/** Carte DS « Betting cards / Type=Multi » : comme un pari Turf classique, les n° des chevaux en tags,
+ *  puis « 6x » (combinaisons) devant la mise de base, et la mise totale. */
+export default function Panier({ pari, nums, mise, setMise, onBack, onParier }: {
+  pari: Pari; nums: number[]; mise: number; setMise: (n: number) => void; onBack: () => void; onParier: () => void
 }) {
+  const nChevaux = nums.length
+  const m = MARCHE[pari.type]
   const t = betInfo(pari.type)
   const combis = nbCombinaisons(pari.type, nChevaux)
   const total = mise * combis
@@ -39,15 +50,17 @@ export default function Panier({ pari, nChevaux, mise, setMise, onBack, onParier
         <button type="button" onClick={onBack} aria-label="Retirer" className="absolute left-[336px] top-[11px] flex size-[20px] cursor-pointer items-center justify-center">
           <img alt="" src={K + 'fermer-gris.png'} className="block size-[20px] max-w-none" />
         </button>
-        <div className="absolute left-[11px] top-[39px] flex h-[20px] items-center gap-[4px] whitespace-nowrap">
-          <img alt="" src={K + 'duo.png'} className="block size-[20px] max-w-none" />
-          <p className="text-[16px] font-bold leading-[20px] text-[#00c2ff]">{t.label} :</p>
-          <span className="flex size-[20px] items-center justify-center rounded-[4px] bg-[#eff0f1] text-[14px] font-medium leading-[20px] text-[#050512]">{nChevaux}</span>
-          <p className="text-[14px] font-medium leading-[20px] text-[#050512]">chevaux · Sélection IA</p>
+        <div className="absolute left-[11px] top-[39px] flex h-[20px] items-center whitespace-nowrap">
+          <img alt="" src={K + m.icon + '.png'} className="block size-[20px] max-w-none" />
+          <p className="ml-[4px] text-[16px] font-bold leading-[20px]" style={{ color: m.c }}>{t.label} :</p>
+          <div className="ml-[8px] flex gap-[8px]">
+            {nums.map(n => <span key={n} className="flex h-[20px] min-w-[20px] items-center justify-center rounded-[4px] bg-[#eff0f1] px-[4px] text-[14px] font-bold leading-[20px] text-[#555b69]">{n}</span>)}
+          </div>
         </div>
         <div className="absolute left-0 top-[71px] h-px w-full bg-[#eff0f1]" />
-        {/* compteur de mise de base */}
-        <div className="absolute left-[11px] top-[79px] flex h-[44px] w-[250px] items-center rounded-[8px] bg-[rgba(117,132,158,0.1)] px-[8px]">
+        {/* combinaisons × mise de base */}
+        <p className="absolute left-[11px] top-[91px] text-[14px] font-bold leading-[20px] text-[#050512]">{combis}x</p>
+        <div className="absolute left-[41px] top-[79px] flex h-[44px] w-[220px] items-center rounded-[8px] bg-[rgba(117,132,158,0.1)] px-[8px]">
           <button type="button" aria-label="Moins" onClick={() => setMise(Math.max(1, mise - 1))} className="flex size-[32px] cursor-pointer items-center justify-center rounded-[8px] active:bg-black/5">
             <img alt="" src={K + 'moins.png'} className="block size-[32px] max-w-none" />
           </button>
