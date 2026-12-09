@@ -23,8 +23,11 @@ export default function App() {
   const [tirage, setTirage] = useState(0)   // n° du tirage (0 = 1er, +1 à chaque relance)
   const [mise, setMise] = useState(1)
   // présentation du panneau : à la première visite, puis via « ? Présentation »
+  // règle : elle ne s'ouvre seule qu'une fois. Dès qu'elle s'affiche, elle est notée « vue » (même si on recharge
+  // ou ferme l'onglet en cours de route) ; ensuite elle ne revient que par le bouton « ? Présentation ».
   const [tour, setTour] = useState(() => !localStorage.getItem('lc-demo-tour'))
-  const finTour = () => { localStorage.setItem('lc-demo-tour', '1'); setTour(false) }
+  useEffect(() => { if (tour) localStorage.setItem('lc-demo-tour', '1') }, [tour])
+  const finTour = () => setTour(false)
   const [intro, setIntro] = useState(false) // révélation qui enchaîne directement sur le tirage       // mise de base du panier (× combinaisons)
   const [step, setStep] = useState<StepId>(() => { const h = location.hash.slice(2) as StepId; return ['home','course','config','tirage','revelation','relance','panier','valide','mesparis'].includes(h) ? h : 'home' })
   useEffect(() => { location.hash = '/' + step }, [step])
