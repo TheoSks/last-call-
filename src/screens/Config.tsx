@@ -102,7 +102,6 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
           <div className="flex items-center gap-[8px]">
             <Badge n={2} />
             <p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>NOMBRE DE CHEVAUX</p>
-            <p className={`${sfBold} whitespace-nowrap text-[12px] text-white opacity-70`}>6 max</p>
           </div>
           <div className="flex w-[331px] justify-between">
             {[2, 3, 4, 5, 6].map(v => {
