@@ -80,19 +80,19 @@ function Ligne({ p, haute, i, simple }: { p: Partant; haute: boolean; i: number;
   )
 }
 
-/** Carte verre de la présentation « Liste » (29:21908) : n° en tuile dans le coin, casaque dessous. */
+/** Carte verre de la présentation « Liste » (29:21908) : n° en tuile dans le coin, casaque dessous.
+ *  Cas chargé (5-6 chevaux, pas de maquette Figma) : même carte resserrée à 72 px, la musique reste affichée. */
+const H_CARTE = (haute: boolean) => (haute ? 80 : 72)
 function Carte({ p, haute, i }: { p: Partant; haute: boolean; i: number }) {
   const { base, pas } = useContext(Entree)
   return (
-    <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" style={{ height: haute ? 80 : 56, ...entree(i, base - .15, pas + .01) }}>
-      <div className="lc-verre lc-verre-fin absolute left-0 top-0 flex w-[40px] items-center justify-center rounded-br-[14.5px] rounded-tl-[16px]" style={{ height: haute ? 38 : 56, ...(haute ? {} : { borderBottomLeftRadius: 16, borderBottomRightRadius: 0, borderTopRightRadius: 0 }) }}>
+    <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" style={{ height: H_CARTE(haute), ...entree(i, base - .15, pas + .01) }}>
+      <div className="lc-verre lc-verre-fin absolute left-0 top-0 flex h-[38px] w-[40px] items-center justify-center rounded-br-[14.5px] rounded-tl-[16px]">
         <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="block h-[38px] w-[40px] max-w-none" />
       </div>
-      {haute
-        ? <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[6px] top-[40px] block h-[32px] w-[28px] max-w-none" />
-        : <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[48px] top-[12px] block h-[32px] w-[28px] max-w-none" />}
-      <div className="flex min-w-0 flex-1 items-center gap-[12px] pr-[12px]" style={{ paddingLeft: haute ? 52 : 86 }}>
-        <Infos p={p} musique={haute} />
+      <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[6px] block h-[32px] w-[28px] max-w-none" style={{ top: haute ? 40 : 37 }} />
+      <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[52px] pr-[12px]">
+        <Infos p={p} musique />
         <Cote c={p.cote} />
       </div>
     </div>
@@ -295,16 +295,19 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
 type Anim = { sortie: number; lien: number; v: number }
 function Liste({ chevaux, haute, combis, rapport, chrono, sortie, lien, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
   const gap = haute ? 8 : 6
-  const fin = TOP + chevaux.length * ((haute ? 80 : 56) + gap) - gap
+  const fin = TOP + chevaux.length * (H_CARTE(haute) + gap) - gap
   return <>
     <div className="absolute left-[16px] flex flex-col" style={{ top: TOP, gap, opacity: sortie }}>
       {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} />)}
     </div>
     <div className="absolute inset-0 transition-opacity duration-200" style={{ opacity: lien }}>
-    <div className="lc-in lc-verre absolute left-[16px] flex w-[361px] flex-col gap-[4px] rounded-[14px] px-[14px] pb-[12px] pt-[10px]" style={{ top: fin + 16, animationDelay: `${.1 + chevaux.length * .08}s` }}>
-      <p className={`${betclic} text-[14px] text-white`}>✦ Pourquoi cette sélection ?</p>
-      <p className={`${sf} text-[12px] font-medium leading-[16px] text-white/90`}>{"L'IA croise la forme récente (musique), les cotes et les résultats du jockey et de l'entraîneur."}</p>
-    </div>
+    {fin + 16 + 72 <= 690 /* l'encadré tient au-dessus du récap (2 à 5 chevaux) */
+      ? <div className="lc-in lc-verre absolute left-[16px] flex w-[361px] flex-col gap-[4px] rounded-[14px] px-[14px] pb-[12px] pt-[10px]" style={{ top: fin + 16, animationDelay: `${.1 + chevaux.length * .08}s` }}>
+          <p className={`${betclic} text-[14px] text-white`}>✦ Pourquoi cette sélection ?</p>
+          <p className={`${sf} text-[12px] font-medium leading-[16px] text-white/90`}>{"L'IA croise la forme récente (musique), les cotes et les résultats du jockey et de l'entraîneur."}</p>
+        </div>
+      // cas chargé : l'explication devient un lien compact (comme sur le ticket), centré entre la liste et le récap
+      : <div className="lc-in absolute inset-x-0" style={{ top: 0, animationDelay: `${.1 + chevaux.length * .08}s` }}><LienPourquoi top={Math.round((fin + 696) / 2 - 17)} /></div>}
     </div>
     <Recap combis={combis} rapport={rapport} chrono={chrono} />
   </>
