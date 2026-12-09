@@ -9,6 +9,7 @@ import Config from './screens/Config'
 import Tirage from './screens/Tirage'
 import Revelation from './screens/Revelation'
 import Panier from './screens/Panier'
+import ValideXP from './screens/ValideXP'
 import Mise from './screens/Mise'
 import Valide from './screens/Valide'
 import MesParis from './screens/MesParis'
@@ -52,8 +53,9 @@ export default function App() {
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setIntro(true); setStep('revelation') }} /> :
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} onAjouter={() => setStep('mise')} /> :
     step === 'mise' ? <Mise pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :
-    step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide')} /> :
-    step === 'valide' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
+    step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide-panier')} /> :
+    step === 'valide' ? <ValideXP pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
+    step === 'valide-panier' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
     step === 'mesparis' ? <MesParis pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
   if (new URLSearchParams(location.search).has('capture'))

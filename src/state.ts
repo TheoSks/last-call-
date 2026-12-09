@@ -12,7 +12,7 @@ export type Options = {
 
 export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir' }
 
-export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'mesparis'
+export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis'
 
 /** Parcours selon les options : le panier n'existe qu'en CTA A. */
 export function parcours(o: Options): { id: StepId; label: string }[] {
