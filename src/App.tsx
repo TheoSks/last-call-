@@ -9,6 +9,7 @@ import Config from './screens/Config'
 import Tirage from './screens/Tirage'
 import Revelation from './screens/Revelation'
 import Panier from './screens/Panier'
+import Mise from './screens/Mise'
 import Valide from './screens/Valide'
 import MesParis from './screens/MesParis'
 import { selection } from './partants'
@@ -29,7 +30,7 @@ export default function App() {
   useEffect(() => { if (tour) localStorage.setItem('lc-demo-tour', '1') }, [tour])
   const finTour = () => setTour(false)
   const [intro, setIntro] = useState(false) // révélation qui enchaîne directement sur le tirage       // mise de base du panier (× combinaisons)
-  const [step, setStep] = useState<StepId>(() => { const h = location.hash.slice(2) as StepId; return ['home','course','config','tirage','revelation','relance','panier','valide','mesparis'].includes(h) ? h : 'home' })
+  const [step, setStep] = useState<StepId>(() => { const h = location.hash.slice(2) as StepId; return ['home','course','config','tirage','revelation','relance','mise','panier','valide','mesparis'].includes(h) ? h : 'home' })
   useEffect(() => { location.hash = '/' + step }, [step])
   useEffect(() => { if (step !== 'revelation') setIntro(false) }, [step])
   const steps = parcours(o)
@@ -49,7 +50,8 @@ export default function App() {
     step === 'course' ? <Course key={o.entree} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} /> :
     step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setIntro(true); setStep('revelation') }} /> :
-    (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} onAjouter={() => setStep('panier')} /> :
+    (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} onAjouter={() => setStep('mise')} /> :
+    step === 'mise' ? <Mise pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :
     step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide')} /> :
     step === 'valide' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
     step === 'mesparis' ? <MesParis pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :

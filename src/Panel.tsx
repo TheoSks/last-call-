@@ -25,8 +25,9 @@ function lieu(id: StepId, o: Options): { zone: Zone; chemin: string[] } {
     case 'tirage': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'tirage de l\'IA'] }
     case 'revelation': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA'] }
     case 'relance': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA', 'Relancer'] }
+    case 'mise': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'choisis ta mise'] }
     case 'panier': return { zone: 'Panier', chemin: ['Panier', 'sélection Last Call'] }
-    case 'valide': return { zone: 'Panier', chemin: ['Panier', 'après « Parier »', 'confirmation du pari'] }
+    case 'valide': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'après « Valider »', 'confirmation du pari'] }
     case 'mesparis': return { zone: 'Mes paris', chemin: ['Mes paris', 'En cours'] }
   }
 }
@@ -126,10 +127,10 @@ export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Opt
         <Seg cols={2} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
           { v: 4, label: '4 chevaux' }, { v: 6, label: '6 chevaux', desc: 'Cas le plus chargé' }]} />
       </Question>
-    </>) : step === 'panier' ? (
+    </>) : step === 'mise' ? (
       <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: `400 12.5px/1.4 ${SF}`, color: 'rgba(255,255,255,.75)' }}>
         <span style={{ color: '#6fe3a1', fontWeight: 700 }}>✓</span>
-        <span>Déjà décidé : le joueur mise <b style={{ color: '#fff', fontWeight: 600 }}>dans le panier</b>. Il ajoute la sélection au panier, puis choisit sa mise.</span>
+        <span>Le joueur mise <b style={{ color: '#fff', fontWeight: 600 }}>dans Last Call</b>, sans panier : montant par combinaison (glisser ou 4 montants rapides), mise totale et gains possibles suivent. Montants 1 / 2 / 3 / 10 € provisoires.</span>
       </div>
     ) : (
       <div style={{ font: `400 12.5px/1.45 ${SF}`, color: 'rgba(255,255,255,.55)' }}>

@@ -12,7 +12,7 @@ export type Options = {
 
 export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir' }
 
-export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'panier' | 'valide' | 'mesparis'
+export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'mesparis'
 
 /** Parcours selon les options : le panier n'existe qu'en CTA A. */
 export function parcours(o: Options): { id: StepId; label: string }[] {
@@ -23,7 +23,7 @@ export function parcours(o: Options): { id: StepId; label: string }[] {
     { id: 'tirage', label: "L'IA choisit les chevaux" },
     { id: 'revelation', label: 'Découverte de la sélection' },
     { id: 'relance', label: 'Relancer une autre sélection' },
-    { id: 'panier', label: 'Panier' },
+    { id: 'mise', label: 'Choisis ta mise' },
     { id: 'valide', label: 'Pari validé' },
     { id: 'mesparis', label: 'Mes paris' },
   ]

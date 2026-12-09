@@ -6,7 +6,7 @@ import { INK, titleStyle, useChrono } from '../components/chrono'
 import { betInfo, type Pari } from '../pari'
 import { cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
 
-/** Révélation A (le joueur mise dans le panier) — 4 présentations du board Figma Last-Call :
+/** Révélation (le joueur choisit ensuite sa mise dans Last Call) — 4 présentations du board Figma Last-Call :
  *  « Liste » 29:21908 (recommandée) · « Ticket holographique » C3 57:23398 / 67:23685 (cas max)
  *  · « Tuiles » 47:22534 · « Ticket simple » 48:22804.
  *  Jusqu'à 4 chevaux : avec la musique ; au-delà : version compacte sans musique (comme le cas max du board). */
@@ -293,7 +293,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       </button>
       <button type="button" onClick={onAjouter} disabled={!actifs}
         className="absolute left-[152px] top-[754px] flex h-[44px] w-[225px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] transition-[transform,filter,opacity] duration-200 active:scale-[0.98] active:brightness-90" style={{ opacity: actifs ? 1 : .45 }}>
-        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>Ajouter au panier</p>
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>Choisir ma mise</p>
       </button>
 
       <div className="absolute left-0 top-[818px] flex w-[393px] flex-col items-center pb-[8px] pt-[9px]">
