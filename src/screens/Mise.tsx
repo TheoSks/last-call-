@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import FondXP from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { INK, titleStyle } from '../components/chrono'
@@ -18,9 +18,20 @@ const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
 export const RAPIDES = [1, 2, 3, 10]
 /** Paliers du montant glissé (le montant actif est au centre, le suivant dépasse à droite). */
 const PALIERS = [1, 2, 3, 5, 10, 20, 50, 100]
-const PAS = 210 // distance entre deux montants du carrousel (Figma : actif centré, suivant à x 330)
+const ECART = 44 // espace constant entre les bords de deux montants (évite qu'ils se collent quand ils grandissent)
+const POLICE = "italic 800 104px Betclic"
+let ctx: CanvasRenderingContext2D | null = null
+/** Largeur réelle du montant (contour 8 px compris) — mesurée dans la police Betclic. */
+function largeur(txt: string) {
+  ctx ??= document.createElement('canvas').getContext('2d')
+  if (!ctx) return txt.length * 60
+  ctx.font = POLICE
+  return ctx.measureText(txt).width + 16
+}
 
-export const eur = (x: number) => (Number.isInteger(x) ? String(x) : x.toFixed(2).replace('.', ',')) + ' €'
+/** Montant en euros, séparateur de milliers « 10 500 € ». */
+export const eur = (x: number) =>
+  x.toLocaleString('fr-FR', { minimumFractionDigits: Number.isInteger(x) ? 0 : 2, maximumFractionDigits: 2 }).replace(/\u202f|\u00a0/g, ' ') + ' €'
 /** Gains possibles = fourchette du rapport probable (pour 1 €) × mise par combinaison. */
 export function gains(r: string, mise: number) {
   const n = (s: string) => Number(s.replace(/\s/g, '').replace(',', '.'))
@@ -32,13 +43,14 @@ export function gains(r: string, mise: number) {
 
 const grand = (taille: number): CSSProperties => ({ color: '#fff', WebkitTextStroke: `${taille * 2}px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 ${taille + 1}px 0 ${INK}` })
 
-/** Tuile n° (verre) du rappel de la sélection — le « Numéro » des cartes Liste, à 80 %. */
-const NUM_DX: Record<number, number> = { 1: .45, 2: 0, 4: .3, 7: .15, 9: 0, 11: .6 }
+/** Tuile n° du rappel — ISO Figma 199:39947 : verre 32×31, blanc 20 %, contour dégradé, coins 12,8 / 0 / 11,6 / 0,
+ *  chiffre Betclic Condensed 20 px blanc, contour encre 0,7 px, ombre portée violette — centré dans la tuile. */
 function Num({ n, petit }: { n: number; petit: boolean }) {
-  const k = petit ? .75 : 1 // 5-6 chevaux : tuiles réduites pour laisser la place au libellé
+  const k = petit ? .8 : 1 // 5-6 chevaux : tuiles un peu réduites pour laisser la place au libellé
   return (
-    <div className="lc-verre lc-verre-fin relative shrink-0 overflow-hidden" style={{ width: 32 * k, height: 30 * k, borderRadius: 9 * k }}>
-      <img alt={String(n)} src={`${R}num-${n}.png`} className="absolute block max-w-none" style={{ width: 32 * k, height: 30.4 * k, left: (NUM_DX[n] ?? 0) * .9 * k, top: -4.5 * k }} />
+    <div className="lc-verre lc-verre-fin relative flex shrink-0 items-center justify-center overflow-hidden"
+      style={{ width: 32 * k, height: 31 * k, borderRadius: `${12.8 * k}px 0 ${11.6 * k}px 0` }}>
+      <img alt={String(n)} src={`${R}num-${n}.png`} className="block max-w-none" style={{ width: 30 * k, height: 28.5 * k }} />
     </div>
   )
 }
@@ -52,7 +64,11 @@ export default function Mise({ pari, chevaux, mise, setMise, onClose, onValider,
   const r = rapport(pari.type, chevaux)
   const [freerace, setFreerace] = useState(false)
 
-  // carrousel : position = index du palier (fractionnaire pendant le glisser)
+  // carrousel : les montants sont posés bout à bout selon leur largeur réelle + un écart constant
+  const [police, setPolice] = useState(0) // re-mesure une fois la police Betclic chargée
+  useEffect(() => { document.fonts?.load(POLICE).then(() => setPolice(1)) }, [])
+  const larg = useMemo(() => PALIERS.map(v => largeur(eur(v))), [police])
+  const centres = useMemo(() => larg.reduce<number[]>((c, w, j) => [...c, j ? c[j - 1] + larg[j - 1] / 2 + ECART + w / 2 : 0], []), [larg])
   const idx = Math.max(0, PALIERS.indexOf(mise))
   const [drag, setDrag] = useState<number | null>(null) // décalage en px pendant le glisser
   const x0 = useRef(0)
@@ -60,11 +76,16 @@ export default function Mise({ pari, chevaux, mise, setMise, onClose, onValider,
   const move = (e: PointerEvent) => { if (drag !== null) setDrag(e.clientX - x0.current) }
   const up = () => {
     if (drag === null) return
-    const saut = Math.abs(drag) > 40 ? -Math.sign(drag) * Math.max(1, Math.round(Math.abs(drag) / PAS)) : 0
-    const j = Math.min(PALIERS.length - 1, Math.max(0, idx + saut))
+    let j = idx
+    if (Math.abs(drag) > 40) { // palier le plus proche du centre, au moins un cran dans le sens du geste
+      const cible = centres[idx] - drag
+      j = centres.reduce((b, c, i) => (Math.abs(c - cible) < Math.abs(centres[b] - cible) ? i : b), 0)
+      if (j === idx) j = idx - Math.sign(drag)
+      j = Math.min(PALIERS.length - 1, Math.max(0, j))
+    }
     setDrag(null); if (PALIERS[j] !== mise) setMise(PALIERS[j])
   }
-  const pos = idx - (drag ?? 0) / PAS
+  const decal = 196.5 - centres[idx] + (drag ?? 0) // position de la bande
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id="198:40238">
@@ -97,11 +118,12 @@ export default function Mise({ pari, chevaux, mise, setMise, onClose, onValider,
       <div className="absolute left-0 top-[300px] h-[130px] w-[393px] cursor-grab touch-none select-none overflow-hidden active:cursor-grabbing"
         onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} role="slider" aria-label="Mise par combinaison" aria-valuetext={eur(mise)}>
         {PALIERS.map((v, j) => {
-          const d = j - pos
-          if (Math.abs(d) > 2) return null
+          const cx = centres[j] + decal
+          if (Math.abs(cx - 196.5) > 600) return null
+          const d = (cx - 196.5) / 230
           return (
-            <p key={v} className={`${betclic} pointer-events-none absolute top-[4px] w-[300px] text-center text-[104px] leading-[120px]`}
-              style={{ left: 196.5 - 150 + d * PAS, opacity: 1 - Math.min(1, Math.abs(d)) * .65, transition: drag === null ? 'left 320ms cubic-bezier(.32,.72,0,1), opacity 320ms' : 'none', ...grand(4) }}>
+            <p key={v} className={`${betclic} pointer-events-none absolute top-[4px] w-[400px] whitespace-nowrap text-center text-[104px] leading-[120px]`}
+              style={{ left: cx - 200, opacity: 1 - Math.min(1, Math.abs(d)) * .65, transition: drag === null ? 'left 320ms cubic-bezier(.32,.72,0,1), opacity 320ms' : 'none', ...grand(4) }}>
               {eur(v)}
             </p>
           )
