@@ -3,30 +3,79 @@ import { titleStyle, INK, useChrono } from './chrono'
 const A = '/figma/course/lastcall'
 
 /** Petites étoiles blanches à 4 branches (Figma « Star 15 », rayon intérieur 23 %), retirées des visuels exportés
- *  pour scintiller en douceur : respiration lente (taille + opacité + légère rotation), décalée d'une étoile à l'autre. */
-type Etoile = { x: number; y: number; s: number; d: number; t: number }
+ *  et animées façon jeu : chaque étoile « pop » à tour de rôle (grossit d'un coup avec rebond, quart de tour,
+ *  éclat lumineux + rayons en croix), puis se repose en scintillant. Des étincelles « bonus » apparaissent entre deux.
+ *  Le cycle est commun (2,4 s) et les étoiles sont décalées : elles s'allument l'une après l'autre, comme une guirlande. */
+type Etoile = { x: number; y: number; s: number; d: number; bonus?: boolean }
+const CYCLE = 2.4
+const PATH = 'M1 0 L1.1626 0.8374 L2 1 L1.1626 1.1626 L1 2 L0.8374 1.1626 L0 1 L0.8374 0.8374 Z'
 function Etoiles({ items }: { items: Etoile[] }) {
   return (<>
-    {items.map((e, i) => (
-      <svg key={i} viewBox="0 0 2 2" aria-hidden className="lc-etoile pointer-events-none absolute block"
-        style={{ left: e.x, top: e.y, width: e.s, height: e.s, animationDuration: `${e.t}s`, animationDelay: `${e.d}s` }}>
-        <path d="M1 0 L1.1626 0.8374 L2 1 L1.1626 1.1626 L1 2 L0.8374 1.1626 L0 1 L0.8374 0.8374 Z" fill="#fff" />
-      </svg>
-    ))}
+    {items.map((e, i) => {
+      const c = e.s * 3 // zone de l'éclat autour de l'étoile
+      return (
+        <span key={i} aria-hidden className="pointer-events-none absolute block"
+          style={{ left: e.x + e.s / 2 - c / 2, top: e.y + e.s / 2 - c / 2, width: c, height: c, ['--d' as string]: `${e.d}s` }}>
+          <span className="lc-eclat absolute inset-0 rounded-full" />
+          <span className="lc-rayons absolute inset-0" />
+          <svg viewBox="0 0 2 2" className={`${e.bonus ? 'lc-bonus' : 'lc-etoile'} absolute block`}
+            style={{ left: e.s, top: e.s, width: e.s, height: e.s }}>
+            <path d={PATH} fill="#fff" />
+          </svg>
+        </span>
+      )
+    })}
     <style>{`
-      .lc-etoile { transform-origin: 50% 50%; filter: drop-shadow(0 0 2px rgba(255,255,255,.75)); will-change: transform, opacity;
-        animation-name: lc-scintille; animation-iteration-count: infinite; animation-timing-function: cubic-bezier(.45,0,.55,1); animation-fill-mode: both; }
-      @keyframes lc-scintille {
-        0%, 100% { opacity: .45; transform: scale(.6) rotate(0deg); }
-        50%      { opacity: 1;   transform: scale(1.15) rotate(20deg); }
+      .lc-etoile, .lc-bonus, .lc-eclat, .lc-rayons { transform-origin: 50% 50%; will-change: transform, opacity;
+        animation-duration: ${CYCLE}s; animation-iteration-count: infinite; animation-delay: var(--d); animation-fill-mode: both; }
+      .lc-etoile { filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(170,200,255,.8)); animation-name: lc-pop; }
+      .lc-bonus  { filter: drop-shadow(0 0 3px rgba(255,255,255,.9)); animation-name: lc-bonus; }
+      .lc-eclat  { background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(190,215,255,.55) 35%, rgba(150,120,255,0) 70%); animation-name: lc-eclat; }
+      .lc-rayons { background:
+          linear-gradient(90deg, transparent 0%, rgba(255,255,255,.9) 50%, transparent 100%) center / 100% 1.5px no-repeat,
+          linear-gradient(0deg,  transparent 0%, rgba(255,255,255,.9) 50%, transparent 100%) center / 1.5px 100% no-repeat;
+        animation-name: lc-rayons; }
+      /* repos scintillant → pop avec rebond → retour, en un quart de tour (la forme revient identique) */
+      @keyframes lc-pop {
+        0%   { opacity: .7; transform: scale(.75) rotate(0deg); animation-timing-function: ease-in-out; }
+        20%  { opacity: .95; transform: scale(.95) rotate(0deg); animation-timing-function: ease-in-out; }
+        40%  { opacity: .7; transform: scale(.75) rotate(0deg); animation-timing-function: cubic-bezier(.2,.9,.3,1.4); }
+        52%  { opacity: 1;  transform: scale(2) rotate(45deg); animation-timing-function: cubic-bezier(.3,0,.2,1); }
+        68%  { opacity: 1;  transform: scale(1) rotate(90deg); animation-timing-function: ease-in-out; }
+        100% { opacity: .7; transform: scale(.75) rotate(90deg); }
       }
-      @media (prefers-reduced-motion: reduce) { .lc-etoile { animation: none; opacity: 1; } }
+      @keyframes lc-eclat {
+        0%, 42% { opacity: 0; transform: scale(.2); }
+        52%     { opacity: 1; transform: scale(1); animation-timing-function: ease-out; }
+        75%, 100% { opacity: 0; transform: scale(1.5); }
+      }
+      @keyframes lc-rayons {
+        0%, 44% { opacity: 0; transform: scale(.3) rotate(0deg); }
+        54%     { opacity: 1; transform: scale(1.6) rotate(0deg); animation-timing-function: ease-out; }
+        72%, 100% { opacity: 0; transform: scale(2) rotate(0deg); }
+      }
+      /* étincelle bonus : naît de rien, pop, disparaît en tournant */
+      @keyframes lc-bonus {
+        0%, 40% { opacity: 0; transform: scale(0) rotate(0deg); animation-timing-function: cubic-bezier(.2,.9,.3,1.5); }
+        52%     { opacity: 1; transform: scale(1.4) rotate(45deg); animation-timing-function: ease-in; }
+        72%, 100% { opacity: 0; transform: scale(0) rotate(180deg); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lc-etoile, .lc-bonus, .lc-eclat, .lc-rayons { animation: none; }
+        .lc-eclat, .lc-rayons, .lc-bonus { opacity: 0; }
+      }
     `}</style>
   </>)
 }
-// positions Figma (coin haut-gauche + taille) : carte 21:18755, encart 21:23875
-const ETOILES_CARTE: Etoile[] = [{ x: 126, y: 42, s: 7, d: 0, t: 3.2 }, { x: 9, y: 86, s: 5, d: -1.1, t: 2.8 }, { x: 128, y: 108, s: 4, d: -2.0, t: 3.6 }]
-const ETOILES_ENCART: Etoile[] = [{ x: 330, y: 24, s: 8, d: 0, t: 3.4 }, { x: 15, y: 68, s: 8, d: -1.3, t: 3 }, { x: 300, y: 150, s: 5, d: -2.2, t: 3.8 }]
+// positions Figma (coin haut-gauche + taille) : carte 21:18755, encart 21:23875 ; d = décalage dans le cycle (guirlande)
+const ETOILES_CARTE: Etoile[] = [
+  { x: 126, y: 42, s: 7, d: 0 }, { x: 9, y: 86, s: 5, d: 0.6 }, { x: 128, y: 108, s: 4, d: 1.2 },
+  { x: 16, y: 40, s: 6, d: 1.8, bonus: true },
+]
+const ETOILES_ENCART: Etoile[] = [
+  { x: 330, y: 24, s: 8, d: 0 }, { x: 15, y: 68, s: 8, d: 0.6 }, { x: 300, y: 150, s: 5, d: 1.2 },
+  { x: 352, y: 84, s: 7, d: 1.8, bonus: true }, { x: 122, y: 90, s: 5, d: 0.9, bonus: true },
+]
 
 /** E1 · « LC / Carte carrousel Last Call » — Figma 21:18755 (146×148).
  *  Visuel exporté @3x avec ses effets (image 166×168, carte à 10,10) ; chrono et promesse en texte réel. */
