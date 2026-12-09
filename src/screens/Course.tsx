@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Header from '../figma/course/Header'
 import Race from '../figma/course/Race'
 import MarketsSelection from '../figma/course/MarketsSelection'
@@ -12,10 +12,11 @@ import { EncartLC } from '../components/LastCallEntrees'
  *  - E1 (Figma 21:18794) : carte « LC / Carte carrousel Last Call » en tête du carrousel ;
  *  - E2 (Figma 21:21423) : chip « Last Call » en tête de « Choisis ton pari ». Au tap, l'encart Last Call
  *    s'ouvre sous les types de pari et la page défile de 96 px pour qu'il passe au-dessus de la tab bar
- *    (même position que sur la frame Figma). */
+ *    (même position que sur la frame Figma). En E2, la page s'ouvre directement avec l'encart déplié. */
 export default function Course({ entree, onBack, onOpenLC }: { entree: 'E1' | 'E2'; onBack: () => void; onOpenLC: () => void }) {
-  const [lcOn, setLcOn] = useState(false)
+  const [lcOn, setLcOn] = useState(entree === 'E2') // E2 : l'encart Last Call est déjà ouvert à l'arrivée
   const scroller = useRef<HTMLDivElement>(null)
+  useEffect(() => { if (entree === 'E2') scroller.current?.scrollTo({ top: 96 }) }, [entree])
   const toggle = (on: boolean) => {
     setLcOn(on)
     if (on) requestAnimationFrame(() => scroller.current?.scrollTo({ top: Math.max(scroller.current.scrollTop, 96), behavior: 'smooth' }))
