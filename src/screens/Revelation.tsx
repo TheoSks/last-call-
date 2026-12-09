@@ -87,11 +87,12 @@ function Carte({ p, haute, i }: { p: Partant; haute: boolean; i: number }) {
   const { base, pas } = useContext(Entree)
   return (
     <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" style={{ height: H_CARTE(haute), ...entree(i, base - .15, pas + .01) }}>
-      <div className="lc-verre lc-verre-fin absolute left-0 top-0 flex h-[38px] w-[40px] items-center justify-center rounded-br-[14.5px] rounded-tl-[16px]">
-        <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="block h-[38px] w-[40px] max-w-none" />
+      {/* tuile du n° resserrée (36×30) : le chiffre (≈ 21 px) y est centré, la casaque garde sa place dessous */}
+      <div className="lc-verre lc-verre-fin absolute left-0 top-0 h-[30px] w-[36px] overflow-hidden rounded-br-[12px] rounded-tl-[16px]">
+        <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="absolute left-0 top-[-6px] block h-[34.2px] w-[36px] max-w-none" />
       </div>
-      <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[6px] block h-[32px] w-[28px] max-w-none" style={{ top: haute ? 40 : 37 }} />
-      <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[52px] pr-[12px]">
+      <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2 }} />
+      <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[44px] pr-[12px]">
         <Infos p={p} musique />
         <Cote c={p.cote} />
       </div>
