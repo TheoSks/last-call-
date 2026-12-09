@@ -9,7 +9,7 @@ export type Options = {
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'
 }
 
-export const RECOMMANDE: Options = { entree: 'E2', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'panier' | 'valide' | 'mesparis'
 
@@ -28,7 +28,7 @@ export function parcours(o: Options): { id: StepId; label: string }[] {
   ]
 }
 
-const KEY = 'lc-demo-options'
+const KEY = 'lc-demo-options-e1' // clé changée le 9 déc. : E1 devient l'entrée par défaut pour tout le monde
 export function useOptions(): [Options, (p: Partial<Options>) => void, (o: Options) => void] {
   const [o, setO] = useState<Options>(() => {
     // les paramètres d'URL (ex. ?entree=E1&formatA=C3) priment : liens directs et captures

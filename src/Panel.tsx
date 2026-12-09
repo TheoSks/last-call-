@@ -102,8 +102,8 @@ export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Opt
     step === 'course' ? (
       <Question titre="Où le joueur trouve Last Call">
         <Seg value={o.entree} onChange={v => set({ entree: v })} items={[
-          { v: 'E1', tag: 'E1', label: 'Une carte dans le carrousel', desc: 'En haut de la page course, avec les autres offres.' },
-          { v: 'E2', tag: 'E2', label: 'Un type de pari', desc: 'En premier dans « Choisis ton pari ».', reco: true }]} />
+          { v: 'E1', tag: 'E1', label: 'Une carte dans le carrousel', desc: 'En haut de la page course, avec les autres offres.', reco: true },
+          { v: 'E2', tag: 'E2', label: 'Un type de pari', desc: 'En premier dans « Choisis ton pari ».' }]} />
       </Question>
     ) : step === 'config' ? (
       <Question titre="Ce que le joueur choisit">

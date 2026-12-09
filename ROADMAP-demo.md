@@ -12,7 +12,7 @@ Lancer : `npm run dev` puis http://localhost:5174 (`?capture` = écran seul en 3
 |---|---|---|---|
 | 0 | Environnement + cadre (téléphone, panneau, parcours) | — | ✅ validé le 8 déc. |
 | 0b | Home + page course reprises du prototype v1 (sans le sticker flottant) | v1 `1344:150985`, `1351:161005` | ⏳ à valider |
-| 1 | E1 · carte Last Call en tête du carrousel de la page course | `21:18794` | ✅ validé |
+| 1 | E1 · carte Last Call en tête du carrousel de la page course | `21:18794` | ✅ validé · entrée par défaut (9 déc.) |
 | 2 | E2 · chip Last Call dans « Choisis ton pari » + encart | `21:21423` | ✅ validé |
 | 3 | Choix du pari A (le type de pari seul) | `27:21692` | ✅ validé |
 | 4 | Choix du pari B (type de pari + 2 à 6 chevaux) | `27:21893` | ✅ validé |
