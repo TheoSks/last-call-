@@ -310,17 +310,19 @@ const BAS_LISTE = 746   // bas de la zone qui défile (au-dessus des boutons)
 function Liste({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
   const gap = haute ? 8 : 6
   const ref = useRef<HTMLDivElement>(null)
-  const [fondu, setFondu] = useState(false)
-  const maj = () => { const el = ref.current; if (el) setFondu(el.scrollHeight - el.scrollTop - el.clientHeight > 4) }
+  // fondus en transparence (masque) : la carte s'efface dans le vrai fond, pas de bord coupé net
+  const [fondu, setFondu] = useState({ haut: false, bas: false })
+  const maj = () => { const el = ref.current; if (el) setFondu({ haut: el.scrollTop > 4, bas: el.scrollHeight - el.scrollTop - el.clientHeight > 4 }) }
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); maj() }, [chevaux.length, v])
-  return <>
-    <div ref={ref} onScroll={maj} className="no-scrollbar absolute left-0 w-[393px] overflow-y-auto overscroll-contain" style={{ top: TOP, height: BAS_LISTE - TOP }}>
+  const masque = `linear-gradient(180deg, transparent 0, #000 ${fondu.haut ? 32 : 0}px, #000 calc(100% - ${fondu.bas ? 104 : 0}px), transparent calc(100% - ${fondu.bas ? 16 : 0}px))`
+  return (
+    <div ref={ref} onScroll={maj} className="no-scrollbar absolute left-0 w-[393px] overflow-y-auto overscroll-contain"
+      style={{ top: TOP, height: BAS_LISTE - TOP, WebkitMaskImage: masque, maskImage: masque }}>
       <div className="flex flex-col items-start px-[16px] pb-[24px]" style={{ gap, opacity: sortie }}>
         {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} />)}
       </div>
     </div>
-    <div className="pointer-events-none absolute left-0 w-[393px] transition-opacity duration-300" style={{ top: BAS_LISTE - 72, height: 72, opacity: fondu ? 1 : 0, background: 'linear-gradient(180deg, rgba(58,108,184,0), rgba(58,108,184,.95))' }} />
-  </>
+  )
 }
 
 /** Tuile verre (47:22534) : n° dans le coin, casaque sur halo, nom, jockey, entraîneur, musique, cote pleine largeur.
