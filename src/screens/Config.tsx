@@ -1,6 +1,6 @@
 import FondXP from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
-import { BET_TYPES, betInfo, choixChevaux, combinaisons, type BetType, type Pari } from '../pari'
+import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, type BetType, type Pari } from '../pari'
 
 /** « Choix du pari » — Figma Last-Call : Config A 27:21692 (type de pari seul)
  *  et Config B 27:21893 (type de pari + nombre de chevaux). Haut d'écran repris du prototype v1. */
@@ -36,7 +36,7 @@ function Badge({ n }: { n: number }) {
 
 const Grille = ({ type, set }: { type: BetType; set: (k: BetType) => void }) => (
   <div className="flex w-[331px] flex-wrap content-start items-start gap-[7px]">
-    {BET_TYPES.map(b => <Tile key={b.k} k={b.k} selected={type === b.k} onPick={() => set(b.k)} />)}
+    {BET_TYPES_GRILLE.map(b => <Tile key={b.k} k={b.k} selected={type === b.k} onPick={() => set(b.k)} />)}
   </div>
 )
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /** Le pari en cours de construction (type + nombre de chevaux), gardé dans le navigateur. */
-export type BetType = 'duo' | 'duop' | 'duoo' | 'duo4' | 'ter' | 'tero' | 'qua' | 'quao'
+export type BetType = 'duo' | 'duop' | 'duoo' | 'duo4' | 'ter' | 'tero' | 'qua' | 'quao' | 'qui'
 export type BetInfo = { k: BetType; a: string; b: string; label: string; rule: string; place: string; icon: string; n: number; ordered: boolean }
 
 // icônes : exports Figma (bet_duo, bet_duo_ordre…) dans public/figma/config/
@@ -14,7 +14,11 @@ export const BET_TYPES: BetInfo[] = [
   { k: 'tero', a: 'TERTIO', b: 'ordre', label: 'Tertio ordre', rule: 'les 3 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e et 3e, dans cet ordre.', icon: '0bd5bfdffb4ea957d3267166cad2ffae772e685b', n: 3, ordered: true },
   { k: 'qua', a: 'QUATRIO', b: '', label: 'Quatrio', rule: 'les 4 premiers, dans le désordre', place: "Ils doivent finir dans les 4 premiers, dans n'importe quel ordre.", icon: '2b2de7e2a706ec0fc3763ebcaee6b58a7a5fdc1a', n: 4, ordered: false },
   { k: 'quao', a: 'QUATRIO', b: 'ordre', label: 'Quatrio ordre', rule: 'les 4 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e, 3e et 4e, dans cet ordre.', icon: 'f4af7086b2a701a72c4940bfff9536768832d14b', n: 4, ordered: true },
+  // Quinté : seulement pour le cas max (7 chevaux) réglé depuis le panneau ; pas de tuile dans l'écran Choix du pari
+  { k: 'qui', a: 'QUINTÉ', b: '', label: 'Quinté', rule: 'les 5 premiers, dans le désordre', place: "Ils doivent finir dans les 5 premiers, dans n'importe quel ordre.", icon: '2b2de7e2a706ec0fc3763ebcaee6b58a7a5fdc1a', n: 5, ordered: false },
 ]
+/** Types de pari proposés dans l'écran Choix du pari (sans le Quinté du cas max). */
+export const BET_TYPES_GRILLE = BET_TYPES.filter(b => b.k !== 'qui')
 export const betInfo = (k: BetType) => BET_TYPES.find(b => b.k === k)!
 
 /** Nombre de combinaisons jouées avec n chevaux (désordre : groupes ; ordre : tous les ordres). */

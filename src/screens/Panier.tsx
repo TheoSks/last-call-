@@ -20,6 +20,7 @@ export const MARCHE: Record<BetType, { c: string; icon: string }> = {
   duo: { c: '#e38110', icon: 'm-duo' }, duop: { c: '#e38110', icon: 'm-duo' }, duoo: { c: '#e38110', icon: 'm-duoo' },
   duo4: { c: '#34ae7d', icon: 'm-duo4' }, ter: { c: '#e81e2b', icon: 'm-ter' }, tero: { c: '#e81e2b', icon: 'm-tero' },
   qua: { c: '#ff0195', icon: 'm-qua' }, quao: { c: '#ff0195', icon: 'm-quao' },
+  qui: { c: '#b54cff', icon: 'm-qui' },
 }
 
 /** Carte DS « Betting cards / Type=Multi » : comme un pari Turf classique, les n° des chevaux en tags,

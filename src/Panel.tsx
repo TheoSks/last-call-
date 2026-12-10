@@ -128,11 +128,12 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
       </Question>
     </>) : (step === 'revelation' || step === 'relance') ? (<>
       {prise}
-      <Question titre="Nombre de chevaux (cas de test)" aide="Un cas normal ou le cas le plus chargé."
-        inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.'
-          : kPari + 2 < 6 ? `En ${labelPari}, ${kPari + 2} chevaux maximum (2 de plus que le pari). Le cas à 6 chevaux existe en Quatrio.` : undefined}>
-        <Seg cols={2} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
-          { v: 4, label: '4 chevaux' }, { v: 6, label: '6 chevaux', desc: 'Cas le plus chargé' }]} />
+      <Question titre="Nombre de chevaux (cas de test)" aide="Un cas normal, un cas chargé ou le cas max (la liste défile)."
+        inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.' : undefined}>
+        <Seg cols={3} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
+          { v: 4, label: '4 chevaux', desc: labelPari === 'Quinté' ? 'Duo gagnant' : labelPari },
+          { v: 6, label: '6 chevaux', desc: kPari + 2 >= 6 && labelPari !== 'Quinté' ? labelPari : 'Quatrio' },
+          { v: 7, label: '7 chevaux', desc: 'Cas max · Quinté' }]} />
       </Question>
     </>) : (step === 'mise' || step === 'valide' || step === 'panier' || step === 'valide-panier') ? (<>
       {prise}

@@ -37,10 +37,17 @@ export default function App() {
   const steps = parcours(o)
   // nombre de chevaux montrés : celui du choix du pari (B : choisi par le joueur · A : imposé par le type)
   const nChevaux = o.config === 'B' ? pari.n : betInfo(pari.type).n
-  // panneau « Combien de chevaux l'IA montre » (4 / 6) → règle le nombre du pari B ; et inversement
+  // panneau « Nombre de chevaux » (4 / 6 / 7) → règle le pari B ; et inversement
   const premier = useRef(true)
-  useEffect(() => { if (premier.current) { premier.current = false; return } setPari({ n: o.chevaux }); if (o.config !== 'B') set({ config: 'B' }) }, [o.chevaux])
-  useEffect(() => { if ((pari.n === 4 || pari.n === 6) && pari.n !== o.chevaux) set({ chevaux: pari.n as 4 | 6 }) }, [pari.n])
+  // cas de test : 7 chevaux = Quinté (cas max) ; 6 chevaux passe en Quatrio si le pari ne le permet pas (k + 2) ; 4 quitte le Quinté
+  useEffect(() => {
+    if (premier.current) { premier.current = false; return }
+    const k = betInfo(pari.type).n
+    const type = o.chevaux === 7 ? 'qui' : o.chevaux === 6 && k + 2 < 6 ? 'qua' : o.chevaux === 4 && pari.type === 'qui' ? 'duo' : pari.type
+    setPari({ type, n: o.chevaux })
+    if (o.config !== 'B') set({ config: 'B' })
+  }, [o.chevaux])
+  useEffect(() => { if ((pari.n === 4 || pari.n === 6 || pari.n === 7) && pari.n !== o.chevaux) set({ chevaux: pari.n as 4 | 6 | 7 }) }, [pari.n])
   // si l'étape courante disparaît du parcours (ex. panier en prise A), on revient à la révélation
   useEffect(() => { if (!steps.some(s => s.id === step)) setStep('revelation') }, [o])
   const i = steps.findIndex(s => s.id === step)

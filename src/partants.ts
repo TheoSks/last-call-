@@ -10,17 +10,19 @@ export const PARTANTS: Partant[] = [
   { num: 7, nom: 'Sunly', jockey: 'Guyon', entr: 'Head', cote: 8.5, musique: ['2p', '3p', '2p', '3p', '4p'] },
   { num: 9, nom: "Mirage d'Or", jockey: 'Soumillon', entr: 'Ferland', cote: 11, musique: ['6p', '1p', '7p', '3p', '9p'] },
   { num: 11, nom: 'Tenessee John', jockey: 'Mendizabal', entr: 'Pantall', cote: 21, musique: ['6p', '1p', '7p', '3p', '9p'] },
+  // 7e cheval (cas max Quinté · 7 chevaux) : partant de la page course R1C4 (Figma 180:39915). Musique provisoire (la fiche est au trot).
+  { num: 3, nom: 'Super Zoom', jockey: 'Abrivard', entr: 'Duvaldestin', cote: 20, musique: ['2p', '1p', '5p', '3p', '1p'] },
 ]
 
 /** Ordres de préférence de l'IA, un par tirage : chaque relance passe au suivant.
  *  1er tirage à 4 chevaux = n° 1, 4, 7, 9 (57:23398) · relance = n° 2, 4, 9, 11 (81:25859).
- *  Seuls les 6 chevaux du board existent : à 6 chevaux, la relance remontre les mêmes. */
-const ORDRES = [[1, 4, 7, 9, 2, 11], [2, 4, 9, 11, 1, 7], [1, 7, 11, 2, 4, 9], [4, 7, 2, 11, 9, 1]]
+ *  Seuls 7 chevaux existent : à 7 chevaux, la relance remontre les mêmes. */
+const ORDRES = [[1, 4, 7, 9, 2, 11, 3], [2, 4, 9, 11, 1, 7, 3], [1, 7, 11, 2, 4, 9, 3], [4, 7, 2, 11, 9, 1, 3]]
 
 /** Les n chevaux choisis par l'IA au tirage v (0 = premier tirage), dans l'ordre des numéros. */
 export function selection(n: number, v = 0): Partant[] {
-  const ordre = ORDRES[v % ORDRES.length].slice(0, Math.max(2, Math.min(6, n)))
-  return PARTANTS.filter(p => ordre.includes(p.num))
+  const ordre = ORDRES[v % ORDRES.length].slice(0, Math.max(2, Math.min(7, n)))
+  return PARTANTS.filter(p => ordre.includes(p.num)).sort((a, b) => a.num - b.num)
 }
 
 export const cote = (c: number) => (Number.isInteger(c) && c < 10 ? c.toFixed(1) : String(c)).replace('.', ',')

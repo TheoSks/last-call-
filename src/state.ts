@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 export type Options = {
   entree: 'E1' | 'E2'                       // point d'entrée : carte carrousel / type de pari
   config: 'A' | 'B'                         // A : type de pari seul · B : type + nombre de chevaux
-  chevaux: 4 | 6                            // cas dessinés : 4 chevaux, cas max 6
+  chevaux: 4 | 6 | 7                        // cas de test : 4 chevaux, 6 (Quatrio), cas max 7 (Quinté)
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'  // 10 déc. : seule la Liste est gardée (les autres restent dans le code, hors panneau)
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari

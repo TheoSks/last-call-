@@ -38,7 +38,7 @@ export default function Valide({ pari, chevaux, mise, entree, onClose, onMesPari
         <div className="absolute left-[16px] top-[384px] grid w-[361px] grid-cols-3 text-center text-[16px] leading-[20px]">
           <div><p className="font-medium text-[#555b69]">Mise</p><p className="mt-[8px] font-bold text-[#050512]">{eur(total).replace(',00', '')}</p></div>
           <div><p className="font-medium text-[#555b69]">Combinaisons</p><p className="mt-[8px] font-bold text-[#050512]">{nbCombinaisons(pari.type, chevaux.length)}</p></div>
-          <div><p className="font-medium text-[#555b69]">Chevaux</p><p className={`mt-[4px] whitespace-nowrap font-bold text-[#050512] ${chevaux.length > 4 ? 'text-[14px]' : ''}`}>{nums}</p></div>
+          <div><p className="font-medium text-[#555b69]">Chevaux</p><p className={`mt-[4px] whitespace-nowrap font-bold text-[#050512] ${chevaux.length >= 7 ? 'text-[12px]' : chevaux.length > 4 ? 'text-[14px]' : ''}`}>{nums}</p></div>
         </div>
         <div className="absolute left-[16px] top-[448px] h-px w-[361px] bg-[#eff0f1]" />
 

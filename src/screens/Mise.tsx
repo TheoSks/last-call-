@@ -46,8 +46,8 @@ const grand = (taille: number): CSSProperties => ({ color: '#fff', WebkitTextStr
 
 /** Tuile n° du rappel — ISO Figma 199:39947 : verre 32×31, blanc 20 %, contour dégradé, coins 12,8 / 0 / 11,6 / 0,
  *  chiffre Betclic Condensed 20 px blanc, contour encre 0,7 px, ombre portée violette — centré dans la tuile. */
-function Num({ n, petit }: { n: number; petit: boolean }) {
-  const k = petit ? .8 : 1 // 5-6 chevaux : tuiles un peu réduites pour laisser la place au libellé
+function Num({ n, nb }: { n: number; nb: number }) {
+  const k = nb >= 7 ? .68 : nb > 4 ? .8 : 1 // 5-6 chevaux : tuiles réduites ; 7 (cas max) : encore un cran
   return (
     <div className="lc-verre lc-verre-fin relative flex shrink-0 items-center justify-center overflow-hidden"
       style={{ width: 32 * k, height: 31 * k, borderRadius: `${12.8 * k}px 0 ${11.6 * k}px 0` }}>
@@ -157,9 +157,9 @@ export default function Mise({ pari, chevaux, mise, setMise, onClose, onValider 
       <div className="lc-in absolute left-[16px] top-[216px] flex h-[57px] w-[361px] items-center gap-[6px] rounded-[14px] border border-solid border-[rgba(255,255,255,0.45)] bg-[rgba(255,255,255,0.16)] px-[12px]" style={{ animationDelay: '.06s' }}>
         <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
           <p className={`${betclic} whitespace-nowrap text-[16px] leading-[20px] text-white`}>{t.label}</p>
-          <p className={`${sf} whitespace-nowrap text-[12px] font-medium leading-[14px] text-white/80`}>Sélection IA · {combis} {combis > 1 ? 'combinaisons' : 'combinaison'}</p>
+          <p className={`${sf} whitespace-nowrap text-[12px] font-medium leading-[14px] text-white/80`}>{chevaux.length >= 7 ? '' : 'Sélection IA · '}{combis} {combis > 1 ? 'combinaisons' : 'combinaison'}</p>
         </div>
-        <div className="flex shrink-0" style={{ gap: chevaux.length > 4 ? 4 : 6 }}>{chevaux.map(p => <Num key={p.num} n={p.num} petit={chevaux.length > 4} />)}</div>
+        <div className="flex shrink-0" style={{ gap: chevaux.length >= 7 ? 2 : chevaux.length > 4 ? 4 : 6 }}>{chevaux.map(p => <Num key={p.num} n={p.num} nb={chevaux.length} />)}</div>
       </div>
 
       {/* montant en grand, à glisser */}
