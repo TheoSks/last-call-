@@ -89,7 +89,7 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
 const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 2, revelation: 2, relance: 2 }
 
-export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
+export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
   const steps = parcours(o)
   const i = steps.findIndex(s => s.id === step)
   const ecarts = (['entree', 'config', 'formatA', 'bouton'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
@@ -110,7 +110,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Opt
       <Question titre="Ce que le joueur choisit">
         <Seg value={o.config} onChange={v => set({ config: v })} items={[
           { v: 'A', tag: 'A', label: 'Le type de pari', desc: 'L\'IA prend le nombre de chevaux du pari (2 en Duo).' },
-          { v: 'B', tag: 'B', label: 'Le type de pari + le nombre de chevaux', desc: 'De 2 à 6 chevaux. Plus de chevaux = plus de combinaisons.', reco: true }]} />
+          { v: 'B', tag: 'B', label: 'Le type de pari + le nombre de chevaux', desc: 'Jusqu\'à 2 chevaux de plus que le pari (Duo : 2 à 4). Plus de chevaux = plus de combinaisons.', reco: true }]} />
       </Question>
       <Question titre="Texte du bouton">
         <Seg cols={2} value={o.bouton} onChange={v => set({ bouton: v })} items={[
@@ -123,7 +123,8 @@ export default function Panel({ o, set, setAll, step, goStep, onAide }: { o: Opt
           { v: 'tuiles', label: 'Tuiles' }, { v: 'ticket', label: 'Ticket simple' }]} />
       </Question>
       <Question titre="Nombre de chevaux (cas de test)" aide="Un cas normal ou le cas le plus chargé."
-        inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.' : undefined}>
+        inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.'
+          : kPari + 2 < 6 ? `En ${labelPari}, ${kPari + 2} chevaux maximum (2 de plus que le pari). Le cas à 6 chevaux existe en Quatrio.` : undefined}>
         <Seg cols={2} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
           { v: 4, label: '4 chevaux' }, { v: 6, label: '6 chevaux', desc: 'Cas le plus chargé' }]} />
       </Question>

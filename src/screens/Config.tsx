@@ -1,6 +1,6 @@
 import FondXP from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
-import { BET_TYPES, betInfo, combinaisons, type BetType, type Pari } from '../pari'
+import { BET_TYPES, betInfo, choixChevaux, combinaisons, type BetType, type Pari } from '../pari'
 
 /** « Choix du pari » — Figma Last-Call : Config A 27:21692 (type de pari seul)
  *  et Config B 27:21893 (type de pari + nombre de chevaux). Haut d'écran repris du prototype v1. */
@@ -104,11 +104,11 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
             <p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>NOMBRE DE CHEVAUX</p>
           </div>
           <div className="flex w-[331px] justify-between">
-            {[2, 3, 4, 5, 6].map(v => {
-              const on = pari.n === v, off = v < t.n
+            {choixChevaux(pari.type).map(v => {
+              const on = pari.n === v
               return (
-                <button key={v} type="button" disabled={off} onClick={() => setPari({ n: v })} aria-pressed={on} aria-label={`${v} chevaux`}
-                  className={`flex h-[44px] w-[60px] items-center justify-center rounded-[22px] transition-transform duration-150 ${off ? 'cursor-default opacity-30' : 'cursor-pointer active:scale-[0.95]'} ${on ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
+                <button key={v} type="button" onClick={() => setPari({ n: v })} aria-pressed={on} aria-label={`${v} chevaux`}
+                  className={`flex h-[44px] w-[105px] cursor-pointer items-center justify-center rounded-[22px] transition-transform duration-150 active:scale-[0.95] ${on ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
                   <p className={`${betclic} text-[17px] ${on ? 'text-black' : 'text-white'}`}>{v}</p>
                 </button>
               )
@@ -119,7 +119,7 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
             <p className={`${sfMed} text-[12px] leading-[14px]`}>
               {nb === 1 ? 'Un pari simple, sans combinaison.'
                 : t.ordered ? `En ${t.label}, chaque ordre possible compte.`
-                : `En ${t.label}, chaque ${t.n === 2 ? 'paire' : `groupe de ${t.n}`} de chevaux compte.`}
+                : `En ${t.label}, chaque ${t.n === 2 ? 'paire' : `groupe de ${t.n}`} chevaux compte.`}
             </p>
           </div>
         </div>

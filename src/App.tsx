@@ -67,7 +67,7 @@ export default function App() {
       <main data-tour="phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <Phone>{screen}</Phone>
       </main>
-      <Panel o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} />
+      <Panel kPari={betInfo(pari.type).n} labelPari={betInfo(pari.type).label} o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} />
       {tour && <Onboarding step={step} goStep={setStep} onFin={finTour} />}
     </div>
   )

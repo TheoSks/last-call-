@@ -27,6 +27,9 @@ export function combinaisons(k: BetType, n: number): number {
 }
 
 export type Pari = { type: BetType; n: number }
+/** Nombre de chevaux possible : de k (chevaux du pari) à k + 2 — ex. Duo 2 à 4, Quatrio 4 à 6. */
+export const choixChevaux = (k: BetType) => { const n = betInfo(k).n; return [n, n + 1, n + 2] }
+const borne = (k: BetType, n: number) => Math.min(betInfo(k).n + 2, Math.max(betInfo(k).n, n))
 const KEY = 'lc-demo-pari'
 export function usePari(): [Pari, (p: Partial<Pari>) => void] {
   const [p, setP] = useState<Pari>(() => {
@@ -34,13 +37,14 @@ export function usePari(): [Pari, (p: Partial<Pari>) => void] {
     const q = new URLSearchParams(location.search), u: Partial<Pari> = {}
     if (q.get('type')) u.type = q.get('type') as BetType
     if (q.get('n')) u.n = Number(q.get('n'))
-    try { return { type: 'duo', n: 4, ...JSON.parse(localStorage.getItem(KEY) || '{}'), ...u } } catch { return { type: 'duo', n: 4, ...u } }
+    let p: Pari
+    try { p = { type: 'duo', n: 4, ...JSON.parse(localStorage.getItem(KEY) || '{}'), ...u } } catch { p = { type: 'duo', n: 4, ...u } }
+    return { ...p, n: borne(p.type, p.n) }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(p)) }, [p])
   return [p, (x) => setP(old => {
     const next = { ...old, ...x }
-    // jamais moins de chevaux que le type n'en demande
-    next.n = Math.max(next.n, betInfo(next.type).n)
+    next.n = borne(next.type, next.n)
     return next
   })]
 }
