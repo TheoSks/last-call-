@@ -157,7 +157,7 @@ export default function Mise({ pari, chevaux, mise, setMise, onClose, onValider 
       <div className="lc-in absolute left-[16px] top-[216px] flex h-[57px] w-[361px] items-center gap-[6px] rounded-[14px] border border-solid border-[rgba(255,255,255,0.45)] bg-[rgba(255,255,255,0.16)] px-[12px]" style={{ animationDelay: '.06s' }}>
         <div className="flex min-w-0 flex-1 flex-col gap-[2px]">
           <p className={`${betclic} whitespace-nowrap text-[16px] leading-[20px] text-white`}>{t.label}</p>
-          <p className={`${sf} whitespace-nowrap text-[12px] font-medium leading-[14px] text-white/80`}>{chevaux.length >= 7 ? '' : 'Sélection IA · '}{combis} {combis > 1 ? 'combinaisons' : 'combinaison'}</p>
+          <p className={`${sf} whitespace-nowrap text-[12px] font-medium leading-[14px] text-white/80`}>{combis} {combis > 1 ? 'combinaisons' : 'combinaison'}</p>
         </div>
         <div className="flex shrink-0" style={{ gap: chevaux.length >= 7 ? 2 : chevaux.length > 4 ? 4 : 6 }}>{chevaux.map(p => <Num key={p.num} n={p.num} nb={chevaux.length} />)}</div>
       </div>
