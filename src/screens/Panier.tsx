@@ -8,11 +8,18 @@ const K = '/figma/panier/'
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
 export const eur = (x: number) => x.toFixed(2).replace('.', ',') + ' €'
 
-/** Tag Last Call du panier — Figma 80:28463 (fond Last Call étoilé + logo), export 4× pour rester net.
- *  Contour intérieur 0,5 px en dégradé #C3D7FF → #A5C2FF et ombre 0 1 0 #A6C2FE (174:51372). */
+/** Tag Last Call du panier — Figma 233:48710, construit comme dans Figma :
+ *  fond étoilé (remplissage image du frame, export 4×) + logo vectoriel « LC / Logo Last Call » (34×19 en 9 ; 0,5),
+ *  coins 6, contour intérieur 0,5 px en dégradé #C3D7FF → #A5C2FF, ombre 0 1 0 #A6C2FE. */
 export function TagLC({ className = '' }: { className?: string }) {
-  return <img alt="Last Call" src="/figma/panier/tag-lc.png" className={`box-border block h-[20px] w-[52px] max-w-none rounded-[6px] p-[.5px] ${className}`}
-    style={{ background: 'linear-gradient(90deg, #c3d7ff, #a5c2ff)', boxShadow: '0 1px 0 #a6c2fe' }} />
+  return (
+    <div role="img" aria-label="Last Call" className={`box-border h-[20px] w-[52px] shrink-0 rounded-[6px] p-[.5px] ${className}`}
+      style={{ background: 'linear-gradient(90deg, #c3d7ff, #a5c2ff)', boxShadow: '0 1px 0 #a6c2fe' }}>
+      <div className="relative size-full overflow-hidden rounded-[5.5px] bg-cover bg-center" style={{ backgroundImage: "url('/figma/panier/tag-lc-fond.png')" }}>
+        <img alt="" src="/figma/mesparis/lc-logo.svg" className="absolute block max-w-none" style={{ left: 8.5, top: 0.01, width: 34, height: 18.98 }} />
+      </div>
+    </div>
+  )
 }
 
 /** Nom de marché DS (« Market name ») : couleur + fer à cheval par type de pari (exports Figma, Turf / Betslip). */
