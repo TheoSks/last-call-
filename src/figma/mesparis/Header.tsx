@@ -1,5 +1,6 @@
 // Header « Mes paris » (status + bandeau ANJ, fermer, soldes, avatar) + filtres — Figma I1187:204955;1:13764
 const A = '/figma/mesparis'
+import { Freerace } from "../course/Header" // même solde « Freerace » que sur les autres écrans
 const imgModeLight = `${A}/balance.svg`
 const imgModeLight1 = `${A}/freebet.svg`
 const imgModeLight2 = `${A}/token.svg`
@@ -184,7 +185,7 @@ export default function Header({ onClose, tab, onTab }: { onClose: () => void; t
                 <div className="col-2 content-stretch flex flex-col h-[32px] items-center justify-center justify-self-stretch min-w-[172px] p-[var(--space\/100,4px)] relative row-1 self-center shrink-0" data-node-id="I1187:204955;1:13765;51552:15598;43806:5462" data-name="mid">
                   <div className="content-stretch flex gap-[4px] items-center justify-center relative shrink-0 w-full" data-node-id="I1187:204955;1:13765;51552:15598;43479:4193" data-name="balance">
                     <div className="bg-[var(--background\/bonus,rgba(255,255,255,0.8))] content-stretch flex gap-[var(--space\/50,2px)] items-center pl-[var(--space\/50,2px)] pr-[var(--space\/100,4px)] py-[var(--space\/50,2px)] relative rounded-[var(--radius\/1000,40px)] shrink-0" data-node-id="I1187:204955;1:13765;51552:15598;54639:9596" data-name="bonus">
-                      <Freebet className="relative shrink-0 size-[20px]" />
+                      <Freerace className="overflow-clip relative shrink-0 size-[20px]" />
                       <p className="[word-break:break-word] font-[family-name:var(--font\/family\/bodytext)] font-[var(--font\/weight\/bold)] leading-[var(--font\/line-height\/large,20px)] relative shrink-0 text-[color:#050512] text-[length:var(--font\/size\/xsmall,14px)] text-right whitespace-nowrap" data-node-id="I1187:204955;1:13765;51552:15598;54639:9598" style={{ fontFeatureSettings: '"lnum" 1, "tnum" 1' }}>
                         10 €
                       </p>

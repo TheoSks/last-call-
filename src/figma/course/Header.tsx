@@ -33,7 +33,7 @@ function Balance1({ className, balanceAmount = '120 €' }: { className?: string
   )
 }
 
-function Freerace({ className }: { className?: string }) {
+export function Freerace({ className }: { className?: string }) {
   return (
     <div className={className || 'overflow-clip relative size-[20px]'} data-node-id="931:56378">
       <div className="absolute bg-[#922cce] border border-[rgba(5,5,18,0.1)] border-solid content-stretch drop-shadow-[0px_1px_1px_var(--shadow\/dropshadow,rgba(5,5,18,0.1))] flex inset-0 items-center justify-center p-[4px] rounded-[23px]" data-node-id="931:56379" data-name="Vector">
