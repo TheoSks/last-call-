@@ -189,7 +189,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
 
       {/* timer « Départ dans » à la place de la pastille « Sélection IA » (Figma 246:50058) */}
       <TimerDepart />
-      <p className={`${betclic} absolute left-0 top-[158px] w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
+      <p className={`${betclic} pointer-events-none absolute left-0 top-[158px] z-10 w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
         {t.label} · {n} chevaux
       </p>
 
@@ -307,25 +307,40 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
  *  fondu en bas tant qu'il reste des chevaux à voir, il disparaît en fin de liste. */
 type Anim = { sortie: number; lien: number; v: number }
 const BAS_LISTE = 746   // bas de la zone qui défile (au-dessus des boutons)
+const HAUT_LISTE = 85   // la liste remonte jusque sous le bandeau légal : les cartes passent sous le titre et le timer
+const ZONE_FLOU = 127   // hauteur du flou progressif sous le bandeau (jusqu'au-dessus des cartes au repos)
+/** Flou progressif façon Apple Music : couches de backdrop-filter de plus en plus fortes vers le haut,
+ *  chacune masquée en dégradé, + léger voile de la couleur du fond. Apparaît avec le défilement. */
+function FlouHaut({ force }: { force: number }) {
+  const couches = [[2, 100], [4, 94], [8, 87], [16, 78], [24, 68]] // [blur px, % de la zone couverte] : fort sous tout l'en-tête, transition juste au-dessus des cartes
+  return (
+    <div className="pointer-events-none absolute left-0 z-[5] w-[393px]" style={{ top: HAUT_LISTE, height: ZONE_FLOU, opacity: force }}>
+      {couches.map(([px, pc]) => {
+        const m = `linear-gradient(180deg, #000 0, #000 ${pc - 12}%, transparent ${pc}%)`
+        return <div key={px} className="absolute inset-0" style={{ backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)`, maskImage: m, WebkitMaskImage: m }} />
+      })}
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(97,86,210,.6), rgba(97,86,210,.45) 60%, rgba(97,86,210,0))' }} />
+    </div>
+  )
+}
 function Liste({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
   const gap = haute ? 8 : 6
   const ref = useRef<HTMLDivElement>(null)
-  // fondus en transparence (masque) : la carte s'efface dans le vrai fond, pas de bord coupé net
-  // fondus progressifs : leur hauteur suit le défilement (0 → max), courbe adoucie, pas d'apparition brutale
-  const [fondu, setFondu] = useState({ haut: 0, bas: 0 })
-  const maj = () => { const el = ref.current; if (el) setFondu({ haut: Math.min(72, el.scrollTop), bas: Math.min(104, el.scrollHeight - el.scrollTop - el.clientHeight) }) }
+  // haut : flou progressif sous l'en-tête (Apple Music) ; bas : fondu progressif au-dessus des boutons
+  const [etat, setEtat] = useState({ haut: 0, bas: 0 })
+  const maj = () => { const el = ref.current; if (el) setEtat({ haut: Math.min(1, el.scrollTop / 32), bas: Math.min(104, el.scrollHeight - el.scrollTop - el.clientHeight) }) }
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); maj() }, [chevaux.length, v])
-  const h = fondu.haut, b = fondu.bas
-  const masque = `linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,.12) ${h * .25}px, rgba(0,0,0,.4) ${h * .5}px, rgba(0,0,0,.78) ${h * .75}px, #000 ${h}px, `
-    + `#000 calc(100% - ${b}px), rgba(0,0,0,.78) calc(100% - ${b * .8}px), rgba(0,0,0,.4) calc(100% - ${b * .55}px), rgba(0,0,0,.12) calc(100% - ${b * .3}px), rgba(0,0,0,0) calc(100% - ${b * .15}px))`
-  return (
+  const b = etat.bas
+  const masque = `linear-gradient(180deg, #000 0, #000 calc(100% - ${b}px), rgba(0,0,0,.78) calc(100% - ${b * .8}px), rgba(0,0,0,.4) calc(100% - ${b * .55}px), rgba(0,0,0,.12) calc(100% - ${b * .3}px), rgba(0,0,0,0) calc(100% - ${b * .15}px))`
+  return <>
     <div ref={ref} onScroll={maj} className="no-scrollbar absolute left-0 w-[393px] overflow-y-auto overscroll-contain"
-      style={{ top: TOP, height: BAS_LISTE - TOP, WebkitMaskImage: masque, maskImage: masque }}>
-      <div className="flex flex-col items-start px-[16px] pb-[24px]" style={{ gap, opacity: sortie }}>
+      style={{ top: HAUT_LISTE, height: BAS_LISTE - HAUT_LISTE, WebkitMaskImage: masque, maskImage: masque }}>
+      <div className="flex flex-col items-start px-[16px] pb-[24px]" style={{ gap, opacity: sortie, paddingTop: TOP - HAUT_LISTE }}>
         {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} />)}
       </div>
     </div>
-  )
+    <FlouHaut force={etat.haut} />
+  </>
 }
 
 /** Tuile verre (47:22534) : n° dans le coin, casaque sur halo, nom, jockey, entraîneur, musique, cote pleine largeur.
