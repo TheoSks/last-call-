@@ -311,10 +311,13 @@ function Liste({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boole
   const gap = haute ? 8 : 6
   const ref = useRef<HTMLDivElement>(null)
   // fondus en transparence (masque) : la carte s'efface dans le vrai fond, pas de bord coupé net
-  const [fondu, setFondu] = useState({ haut: false, bas: false })
-  const maj = () => { const el = ref.current; if (el) setFondu({ haut: el.scrollTop > 4, bas: el.scrollHeight - el.scrollTop - el.clientHeight > 4 }) }
+  // fondus progressifs : leur hauteur suit le défilement (0 → max), courbe adoucie, pas d'apparition brutale
+  const [fondu, setFondu] = useState({ haut: 0, bas: 0 })
+  const maj = () => { const el = ref.current; if (el) setFondu({ haut: Math.min(72, el.scrollTop), bas: Math.min(104, el.scrollHeight - el.scrollTop - el.clientHeight) }) }
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); maj() }, [chevaux.length, v])
-  const masque = `linear-gradient(180deg, transparent 0, #000 ${fondu.haut ? 32 : 0}px, #000 calc(100% - ${fondu.bas ? 104 : 0}px), transparent calc(100% - ${fondu.bas ? 16 : 0}px))`
+  const h = fondu.haut, b = fondu.bas
+  const masque = `linear-gradient(180deg, rgba(0,0,0,0) 0, rgba(0,0,0,.12) ${h * .25}px, rgba(0,0,0,.4) ${h * .5}px, rgba(0,0,0,.78) ${h * .75}px, #000 ${h}px, `
+    + `#000 calc(100% - ${b}px), rgba(0,0,0,.78) calc(100% - ${b * .8}px), rgba(0,0,0,.4) calc(100% - ${b * .55}px), rgba(0,0,0,.12) calc(100% - ${b * .3}px), rgba(0,0,0,0) calc(100% - ${b * .15}px))`
   return (
     <div ref={ref} onScroll={maj} className="no-scrollbar absolute left-0 w-[393px] overflow-y-auto overscroll-contain"
       style={{ top: TOP, height: BAS_LISTE - TOP, WebkitMaskImage: masque, maskImage: masque }}>
