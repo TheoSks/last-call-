@@ -30,7 +30,7 @@ export default function Valide({ pari, chevaux, mise, entree, onClose, onMesPari
         {/* illustration 74:25191 avec ses étoiles qui débordent du cadre 80×80 (export sans recadrage, 4×) */}
         <img alt="" src={K + 'confirmation.png'} className="lc-confirm absolute left-[142.5px] top-[54px] block h-[84px] w-[107.5px] max-w-none" />
 
-        <p className="absolute left-[16px] top-[212px] w-[361px] text-center text-[16px] font-medium leading-[20px] text-[#555b69]">{t.label} · Sélection IA · misés</p>
+        <p className="absolute left-[16px] top-[212px] w-[361px] text-center text-[16px] font-medium leading-[20px] text-[#555b69]">{t.label} · misés</p>
         <p className="absolute left-[16px] top-[240px] w-[361px] text-center font-['Betclic_Condensed'] text-[46px] font-bold italic leading-[50px] text-[#050512]">{eur(total)}</p>
         <img alt="Last Call · Lets go !" src={K + 'letsgo.png'} className="lc-letsgo absolute left-[36px] top-[298px] block h-[54px] w-[321px] max-w-none" />
 
