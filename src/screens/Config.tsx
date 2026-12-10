@@ -62,9 +62,11 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
 
       <img alt="Last Call" src={A + '3c94f561fbb7725219b5e9915ce59583e8c73b29.svg'} className="absolute left-[108.5px] top-[124px] h-[98.233px] w-[176px] max-w-none" />
 
-      <div className="absolute left-[54px] top-[230px] flex items-center gap-[8px] overflow-clip rounded-[99px] border border-solid border-[rgba(255,255,255,0.6)] bg-[rgba(0,0,0,0.45)] py-[5px] pl-[6px] pr-[14px]">
+      {/* pastille course (Figma « LC / Pastille course », Contenu=Ville) : R1C4 · drapeau · ville, sans heure (Last Call = 2 min avant le départ) */}
+      <div className="absolute left-1/2 top-[230px] flex -translate-x-1/2 items-center gap-[8px] overflow-clip rounded-[99px] border border-solid border-[rgba(255,255,255,0.6)] bg-[rgba(0,0,0,0.45)] py-[5px] pl-[6px] pr-[14px]">
         <div className="flex items-start overflow-clip rounded-[99px] bg-[#e81e2b] px-[8px] py-[2px]"><p className={`${betclic} whitespace-nowrap text-[13px] text-white`}>R1C4</p></div>
-        <p className={`${sfBold} whitespace-nowrap text-[13px] text-white`}>Prix Allez France · Départ 14:25</p>
+        <img alt="France" src="/figma/timer/drapeau-fr.png" className="block size-[16px] max-w-none" />
+        <p className={`${sfBold} whitespace-nowrap text-[13px] text-white`}>Saint-Cloud</p>
       </div>
       <div className={`absolute left-[196.5px] top-[266px] w-[340px] -translate-x-1/2 text-center text-[14px] text-white ${sfMed}`}>
         <p className="mb-0 leading-[19px]">{"L'IA choisit les chevaux de ton pari."}</p>

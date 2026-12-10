@@ -3,6 +3,7 @@ import FondXP from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { VOILE } from './Tirage'
 import { INK, titleStyle, useChrono } from '../components/chrono'
+import TimerDepart from '../components/TimerDepart'
 import { betInfo, type Pari } from '../pari'
 import { cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
 
@@ -17,7 +18,7 @@ const betclic = "font-['Betclic'] font-extrabold italic leading-[normal]"
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
 
 // géométrie du ticket (repère écran)
-const TOP = 175           // haut du fond ticket
+const TOP = 212           // haut de la sélection (aéré sous le timer et le titre, 10 déc.)
 const HAUT_TETE = 84      // tête 54 + filet + en-tête colonnes 28 + filet
 const BAS = 75            // perforation 20 + récap 55
 
@@ -172,25 +173,23 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
   const zone = format === 'lignes' ? { left: 16, top: TOP, width: 361, height: n * (haute ? 88 : 62) - (haute ? 8 : 6), r: 16 }
     : format === 'tuiles' ? (() => { const c = haute ? 2 : 3, rg = Math.ceil(n / c); return { left: 16, top: TOP, width: 361, height: rg * (haute ? 223 : 176) - (haute ? 9 : 8), r: 16 } })()
     : { left: X, top: TOP, width: W, height: H, r: 20 }
-  const lienTop = Math.round(simple ? Math.min(bas + 17, 710) : Math.min((bas + 754) / 2 - 17, bas + 17)) // sous le ticket, centré s'il reste peu de place
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={{ lignes: '29:21908', tuiles: '47:22534', ticket: '48:22804', C3: haute ? '57:23398' : '67:23685' }[format]}>
       <FondXP />
 
       <button type="button" onClick={onClose} aria-label="Fermer"
-        className="absolute left-[16px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
+        className="absolute left-[16px] top-[101px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
         <img alt="" src={C + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
       </button>
       <button type="button" aria-label="Comment jouer"
-        className="absolute left-[341px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
+        className="absolute left-[341px] top-[101px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
         <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>
       </button>
 
-      <div className="absolute left-1/2 top-[93px] flex h-[26px] -translate-x-1/2 items-center rounded-[99px] border border-solid border-[rgba(255,255,255,0.8)] px-[12px]" style={{ background: 'linear-gradient(90deg,#5c9cff,#9500ff)' }}>
-        <p className={`${betclic} whitespace-nowrap text-[13px] text-white`}>✦ SÉLECTION IA</p>
-      </div>
-      <p className={`${betclic} absolute left-0 top-[135px] w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
+      {/* timer « Départ dans » à la place de la pastille « Sélection IA » (Figma 246:50058) */}
+      <TimerDepart />
+      <p className={`${betclic} absolute left-0 top-[158px] w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
         {t.label} · {n} chevaux
       </p>
 
@@ -234,7 +233,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
             <img alt="Last Call" src={C + '3c94f561fbb7725219b5e9915ce59583e8c73b29.svg'} className="absolute top-[12px] h-[32px] w-[57.33px] max-w-none" style={{ left: P }} />
             <div className={`${sf} absolute top-[13.5px] text-right`} style={{ right: P }}>
               <p className="text-[12px] font-bold leading-[14px] text-white">R1C4 · Prix Allez France</p>
-              <p className="mt-[2px] text-[11px] font-medium leading-[13px] text-white/75">Saint-Cloud · Départ 14:25</p>
+              <p className="mt-[2px] text-[11px] font-medium leading-[13px] text-white/75">Saint-Cloud</p>
             </div>
           </div>
           <Filet m={P} />
@@ -271,9 +270,6 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         </div>
       </div>
 
-      <button type="button" className="absolute left-1/2 flex h-[34px] -translate-x-1/2 cursor-pointer items-center gap-[6px] rounded-[999px] border border-solid border-[rgba(255,255,255,0.35)] bg-[rgba(255,255,255,0.14)] px-[14px] transition-opacity duration-200" style={{ top: lienTop, opacity: lien }}>
-        <p className={`${sf} whitespace-nowrap text-[13px] font-bold leading-[16px] text-white`}>✦ Pourquoi cette sélection ?</p>
-      </button>
       </>}
       </Entree.Provider>
 
@@ -306,51 +302,16 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
   )
 }
 
-/** Présentation « Liste » (29:21908) : cartes verre, encart « Pourquoi », récap en bas. */
+/** Présentation « Liste » (29:21908) : cartes verre. Récap et « Pourquoi » retirés le 10 déc. (gardés en composants Figma). */
 type Anim = { sortie: number; lien: number; v: number }
-function Liste({ chevaux, haute, combis, rapport, chrono, sortie, lien, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
+function Liste({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
   const gap = haute ? 8 : 6
-  const fin = TOP + chevaux.length * (H_CARTE(haute) + gap) - gap
   return <>
     <div className="absolute left-[16px] flex flex-col" style={{ top: TOP, gap, opacity: sortie }}>
       {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} />)}
     </div>
-    <div className="absolute inset-0 transition-opacity duration-200" style={{ opacity: lien }}>
-    {fin + 16 + 72 <= 690 /* l'encadré tient au-dessus du récap (2 à 5 chevaux) */
-      ? <div className="lc-in lc-verre absolute left-[16px] flex w-[361px] flex-col gap-[4px] rounded-[14px] px-[14px] pb-[12px] pt-[10px]" style={{ top: fin + 16, animationDelay: `${.1 + chevaux.length * .08}s` }}>
-          <p className={`${betclic} text-[14px] text-white`}>✦ Pourquoi cette sélection ?</p>
-          <p className={`${sf} text-[12px] font-medium leading-[16px] text-white/90`}>{"L'IA croise la forme récente (musique), les cotes et les résultats du jockey et de l'entraîneur."}</p>
-        </div>
-      // cas chargé : l'explication devient un lien compact (comme sur le ticket), centré entre la liste et le récap
-      : <div className="lc-in absolute inset-x-0" style={{ top: 0, animationDelay: `${.1 + chevaux.length * .08}s` }}><LienPourquoi top={Math.round((fin + 696) / 2 - 17)} /></div>}
-    </div>
-    <Recap combis={combis} rapport={rapport} chrono={chrono} />
   </>
 }
-
-/** Bandeau récap en bas (Liste, Tuiles). */
-const Recap = ({ combis, rapport, chrono }: { combis: number; rapport: string; chrono: string }) => (
-  <div className={`${sf} absolute left-[16px] top-[696px] h-[49px] w-[361px] rounded-[14px] bg-black/45`}>
-    <div className="absolute left-[12px] top-[8px]">
-      <p className="text-[11px] font-medium leading-[13px] text-white/80">Départ dans</p>
-      <p className={`${betclic} mt-px text-[16px] text-[#ffcc00]`}>{chrono}</p>
-    </div>
-    <div className="absolute left-[115.5px] top-[8px] w-[75px] text-center">
-      <p className="text-[11px] font-medium leading-[13px] text-white/80">Combinaisons</p>
-      <p className={`${betclic} mt-px text-[16px] text-white`}>{combis}</p>
-    </div>
-    <div className="absolute right-[12px] top-[8px] text-right">
-      <p className="text-[11px] font-medium leading-[13px] text-white/80">Rapport probable (1 €)</p>
-      <p className={`${betclic} mt-px text-[16px] text-white`}>{rapport}</p>
-    </div>
-  </div>
-)
-
-const LienPourquoi = ({ top }: { top: number }) => (
-  <button type="button" className="absolute left-1/2 flex h-[34px] -translate-x-1/2 cursor-pointer items-center gap-[6px] rounded-[999px] border border-solid border-[rgba(255,255,255,0.35)] bg-[rgba(255,255,255,0.14)] px-[14px]" style={{ top }}>
-    <p className={`${sf} whitespace-nowrap text-[13px] font-bold leading-[16px] text-white`}>✦ Pourquoi cette sélection ?</p>
-  </button>
-)
 
 /** Tuile verre (47:22534) : n° dans le coin, casaque sur halo, nom, jockey, entraîneur, musique, cote pleine largeur.
  *  Version compacte (3 colonnes, au-delà de 4 chevaux) : sans entraîneur ni musique. */
@@ -383,16 +344,13 @@ function Tuile({ p, haute, i, w }: { p: Partant; haute: boolean; i: number; w: n
 }
 
 /** Présentation « Tuiles 2×2 » (47:22534) ; 3 colonnes au-delà de 4 chevaux. */
-function Tuiles({ chevaux, haute, combis, rapport, chrono, sortie, lien, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
+function Tuiles({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
   const cols = haute ? 2 : 3, gx = haute ? 9 : 8, gy = haute ? 9 : 8
   const w = (361 - gx * (cols - 1)) / cols
   const rangs = Math.ceil(chevaux.length / cols)
-  const fin = TOP + rangs * (haute ? 214 : 168) + (rangs - 1) * gy
   return <>
     <div className="absolute left-[16px] flex w-[361px] flex-wrap justify-center" style={{ top: TOP, columnGap: gx, rowGap: gy, opacity: sortie }}>
       {chevaux.map((p, i) => <Tuile key={v + '-' + p.num} p={p} haute={haute} i={i} w={w} />)}
     </div>
-    <div className="absolute inset-0 transition-opacity duration-200" style={{ opacity: lien }}><LienPourquoi top={Math.round(Math.min((fin + 696) / 2 - 17, fin + 25))} /></div>
-    <Recap combis={combis} rapport={rapport} chrono={chrono} />
   </>
 }
