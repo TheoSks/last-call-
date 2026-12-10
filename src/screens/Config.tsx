@@ -119,7 +119,7 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
             <p className={`${sfMed} text-[12px] leading-[14px]`}>
               {nb === 1 ? 'Un pari simple, sans combinaison.'
                 : t.ordered ? `En ${t.label}, chaque ordre possible compte.`
-                : `En ${t.label}, chaque ${t.n === 2 ? 'paire' : `groupe de ${t.n}`} chevaux compte.`}
+                : `En ${t.label}, chaque ${t.n === 2 ? 'paire de' : `groupe de ${t.n}`} chevaux compte.`}
             </p>
           </div>
         </div>
