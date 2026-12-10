@@ -8,10 +8,9 @@ export type Options = {
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
-  motif: 'fers' | 'etoiles'                 // motif discret du fond XP (10 déc. : fers à cheval plutôt qu'étoiles)
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', motif: 'fers' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis'
 

@@ -9,7 +9,6 @@ import Config from './screens/Config'
 import Tirage from './screens/Tirage'
 import Revelation from './screens/Revelation'
 import Panier from './screens/Panier'
-import { MotifFond } from './components/FondXP'
 import ValideXP from './screens/ValideXP'
 import Mise from './screens/Mise'
 import Valide from './screens/Valide'
@@ -47,7 +46,7 @@ export default function App() {
   const i = steps.findIndex(s => s.id === step)
   const next = i >= 0 && i < steps.length - 1 ? () => setStep(steps[i + 1].id) : undefined
 
-  const ecran =
+  const screen =
     step === 'home' ? <Home onOpenRace={() => setStep('course')} /> :
     step === 'course' ? <Course key={o.entree} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} /> :
     step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
@@ -59,7 +58,6 @@ export default function App() {
     step === 'valide-panier' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
     step === 'mesparis' ? <MesParis pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
-  const screen = <MotifFond.Provider value={o.motif}>{ecran}</MotifFond.Provider>
   if (new URLSearchParams(location.search).has('capture'))
     return <div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{screen}</div>
 
