@@ -6,7 +6,7 @@ export type Options = {
   config: 'A' | 'B'                         // A : type de pari seul · B : type + nombre de chevaux
   chevaux: 4 | 6                            // cas dessinés : 4 chevaux, cas max 6
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
-  formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'
+  formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'  // 10 déc. : seule la Liste est gardée (les autres restent dans le code, hors panneau)
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
   prise: 'A' | 'B'                          // prise de pari : A = mise dans l'XP · B = panier (flow Figma d'origine)
 }
@@ -44,7 +44,7 @@ export function useOptions(): [Options, (p: Partial<Options>) => void, (o: Optio
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { /* rien */ }
     const o = { ...RECOMMANDE, ...saved, ...q } as Options
     // on ne garde que les options actuelles (anciennes sauvegardes : cta « tout de suite », formatB…)
-    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A' }
+    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'lignes' }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(o)) }, [o])
   return [o, (p) => setO(x => ({ ...x, ...p })), setO]
