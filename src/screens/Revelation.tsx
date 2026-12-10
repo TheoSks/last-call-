@@ -312,14 +312,14 @@ const ZONE_FLOU = 127   // hauteur du flou progressif sous le bandeau (jusqu'au-
 /** Flou progressif façon Apple Music : couches de backdrop-filter de plus en plus fortes vers le haut,
  *  chacune masquée en dégradé, + léger voile de la couleur du fond. Apparaît avec le défilement. */
 function FlouHaut({ force }: { force: number }) {
-  const couches = [[2, 100], [4, 94], [8, 87], [16, 78], [24, 68]] // [blur px, % de la zone couverte] : fort sous tout l'en-tête, transition juste au-dessus des cartes
+  const couches = [[4, 100], [8, 94], [16, 87], [28, 80], [40, 72]] // [blur px, % de la zone couverte] : fort sous tout l'en-tête, transition juste au-dessus des cartes
   return (
     <div className="pointer-events-none absolute left-0 z-[5] w-[393px]" style={{ top: HAUT_LISTE, height: ZONE_FLOU, opacity: force }}>
       {couches.map(([px, pc]) => {
         const m = `linear-gradient(180deg, #000 0, #000 ${pc - 12}%, transparent ${pc}%)`
         return <div key={px} className="absolute inset-0" style={{ backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)`, maskImage: m, WebkitMaskImage: m }} />
       })}
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(97,86,210,.6), rgba(97,86,210,.45) 60%, rgba(97,86,210,0))' }} />
+      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(97,86,210,.85), rgba(97,86,210,.7) 60%, rgba(97,86,210,0))' }} />
     </div>
   )
 }
@@ -331,7 +331,8 @@ function Liste({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boole
   const maj = () => { const el = ref.current; if (el) setEtat({ haut: Math.min(1, el.scrollTop / 32), bas: Math.min(104, el.scrollHeight - el.scrollTop - el.clientHeight) }) }
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); maj() }, [chevaux.length, v])
   const b = etat.bas
-  const masque = `linear-gradient(180deg, #000 0, #000 calc(100% - ${b}px), rgba(0,0,0,.78) calc(100% - ${b * .8}px), rgba(0,0,0,.4) calc(100% - ${b * .55}px), rgba(0,0,0,.12) calc(100% - ${b * .3}px), rgba(0,0,0,0) calc(100% - ${b * .15}px))`
+  // les cartes s'estompent aussi sous l'en-tête (lisibilité garantie du titre et du timer, même si le flou est mal rendu)
+  const masque = `linear-gradient(180deg, rgba(0,0,0,.08) 0, rgba(0,0,0,.08) 64px, rgba(0,0,0,.45) 104px, #000 ${TOP - HAUT_LISTE}px, #000 calc(100% - ${b}px), rgba(0,0,0,.78) calc(100% - ${b * .8}px), rgba(0,0,0,.4) calc(100% - ${b * .55}px), rgba(0,0,0,.12) calc(100% - ${b * .3}px), rgba(0,0,0,0) calc(100% - ${b * .15}px))`
   return <>
     <div ref={ref} onScroll={maj} className="no-scrollbar absolute left-0 w-[393px] overflow-y-auto overscroll-contain"
       style={{ top: HAUT_LISTE, height: BAS_LISTE - HAUT_LISTE, WebkitMaskImage: masque, maskImage: masque }}>
