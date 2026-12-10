@@ -29,5 +29,5 @@ Lancer : `npm run dev` puis http://localhost:5174 (`?capture` = écran seul en 3
 | 15 | Mise dans l'XP · « Choisis ta mise » (4 montants rapides + « Autre », montant à glisser, mise totale, gains, Freerace) · révélation → « Choisir ma mise » | `198:40238` (flow `199:39931`) | ✅ validé (9 déc.) |
 | 16 | Mise dans l'XP · tap « Autre » → clavier DS (montant libre) | `198:40353` (flow `199:39979`) | ✅ validé (9 déc.) |
 | 17 | Pari validé plein écran (« PARI VALIDÉ ! », logique Goal Booster) | `195:40260` (flow `199:40028`) | ⏳ construit, à valider (9 déc.) |
-| 18 | Panneau : où le joueur mise (dans Last Call / panier) + Mes paris aligné sur la mise | — | à faire |
+| 18 | Prise de pari B (flow Figma d'origine) : révélation « Ajouter au panier » → Panier → Pari validé (sheet) → Mes paris · switch « Prise de pari A / B » dans le panneau (révélation + écrans de mise) | `29:21908`, `80:28462`, `74:25145`, `74:26001` | ⏳ construit, à valider (10 déc.) |
 | 14 | Recette complète du panneau (toutes les combinaisons) + décision de mise en ligne | — | à faire |

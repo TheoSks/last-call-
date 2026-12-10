@@ -8,13 +8,14 @@ export type Options = {
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
+  prise: 'A' | 'B'                          // prise de pari : A = mise dans l'XP · B = panier (flow Figma d'origine)
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', prise: 'A' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis'
 
-/** Parcours selon les options : le panier n'existe qu'en CTA A. */
+/** Parcours selon les options : prise de pari A (mise dans l'XP) ou B (panier). */
 export function parcours(o: Options): { id: StepId; label: string }[] {
   return [
     { id: 'home', label: 'Accueil Turf' },
@@ -23,8 +24,13 @@ export function parcours(o: Options): { id: StepId; label: string }[] {
     { id: 'tirage', label: "L'IA choisit les chevaux" },
     { id: 'revelation', label: 'Découverte de la sélection' },
     { id: 'relance', label: 'Relancer une autre sélection' },
-    { id: 'mise', label: 'Choisis ta mise' },
-    { id: 'valide', label: 'Pari validé' },
+    ...(o.prise === 'B' ? [
+      { id: 'panier' as StepId, label: 'Panier' },
+      { id: 'valide-panier' as StepId, label: 'Pari validé' },
+    ] : [
+      { id: 'mise' as StepId, label: 'Choisis ta mise' },
+      { id: 'valide' as StepId, label: 'Pari validé' },
+    ]),
     { id: 'mesparis', label: 'Mes paris' },
   ]
 }

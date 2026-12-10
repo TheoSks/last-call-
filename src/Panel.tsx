@@ -28,6 +28,7 @@ function lieu(id: StepId, o: Options): { zone: Zone; chemin: string[] } {
     case 'mise': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'choisis ta mise'] }
     case 'panier': return { zone: 'Panier', chemin: ['Panier', 'sélection Last Call'] }
     case 'valide': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'après « Valider »', 'confirmation du pari'] }
+    case 'valide-panier': return { zone: 'Panier', chemin: ['Panier', 'après « Parier »', 'confirmation du pari'] }
     case 'mesparis': return { zone: 'Mes paris', chemin: ['Mes paris', 'En cours'] }
   }
 }
@@ -87,15 +88,24 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 }
 
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 2, revelation: 2, relance: 2 }
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 2, revelation: 3, relance: 3, mise: 1, panier: 1, valide: 1, 'valide-panier': 1 }
 
 export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
   const steps = parcours(o)
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['entree', 'config', 'formatA', 'bouton'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['entree', 'config', 'formatA', 'bouton', 'prise'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const nav = (d: number) => { const s = steps[i + d]; if (s) goStep(s.id) }
   const fleche = (d: number, txt: string) => (
     <button onClick={() => nav(d)} disabled={!steps[i + d]} style={{ width: 34, height: 34, flex: 'none', borderRadius: 10, border: '1px solid rgba(255,255,255,.14)', background: 'rgba(255,255,255,.06)', color: '#fff', cursor: steps[i + d] ? 'pointer' : 'default', opacity: steps[i + d] ? 1 : .3, font: `600 15px/1 ${SF}` }}>{txt}</button>
+  )
+
+  // prise de pari : se règle depuis la révélation et sur tous les écrans du flow de mise
+  const prise = (
+    <Question titre="Prise de pari" aide="Ce qui se passe après la sélection de l'IA.">
+      <Seg value={o.prise} onChange={v => set({ prise: v })} items={[
+        { v: 'A', tag: 'A', label: 'Mise dans Last Call', desc: '« Choisir ma mise » → montant, gains → PARI VALIDÉ ! plein écran.', reco: true },
+        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter au panier » → panier → pari validé (sheet) → Mes paris.' }]} />
+    </Question>
   )
 
   // les options de l'écran affiché, et uniquement celles-là
@@ -122,18 +132,20 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
           { v: 'lignes', label: 'Liste', reco: true }, { v: 'C3', label: 'Ticket holo' },
           { v: 'tuiles', label: 'Tuiles' }, { v: 'ticket', label: 'Ticket simple' }]} />
       </Question>
+      {prise}
       <Question titre="Nombre de chevaux (cas de test)" aide="Un cas normal ou le cas le plus chargé."
         inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.'
           : kPari + 2 < 6 ? `En ${labelPari}, ${kPari + 2} chevaux maximum (2 de plus que le pari). Le cas à 6 chevaux existe en Quatrio.` : undefined}>
         <Seg cols={2} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
           { v: 4, label: '4 chevaux' }, { v: 6, label: '6 chevaux', desc: 'Cas le plus chargé' }]} />
       </Question>
-    </>) : step === 'mise' ? (
-      <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: `400 12.5px/1.4 ${SF}`, color: 'rgba(255,255,255,.75)' }}>
+    </>) : (step === 'mise' || step === 'valide' || step === 'panier' || step === 'valide-panier') ? (<>
+      {prise}
+      {step === 'mise' && <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: `400 12.5px/1.4 ${SF}`, color: 'rgba(255,255,255,.75)' }}>
         <span style={{ color: '#6fe3a1', fontWeight: 700 }}>✓</span>
         <span>Le joueur mise <b style={{ color: '#fff', fontWeight: 600 }}>dans Last Call</b>, sans panier : montant par combinaison (glisser ou 4 montants rapides), mise totale et gains possibles suivent. Montants 1 / 2 / 3 / 10 € provisoires.</span>
-      </div>
-    ) : (
+      </div>}
+    </>) : (
       <div style={{ font: `400 12.5px/1.45 ${SF}`, color: 'rgba(255,255,255,.55)' }}>
         Pas de variante sur cet écran. Les écrans marqués <span style={{ color: BLEU, fontWeight: 600 }}>◆</span> dans le parcours en ont.
       </div>

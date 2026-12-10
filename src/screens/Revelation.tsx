@@ -142,11 +142,11 @@ function useRelance(actif: boolean, onFin: () => void, setV: (f: (x: number) => 
   return { r }
 }
 
-export default function Revelation({ format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, onClose, onRelance, onRelanceFin, onAjouter }: {
+export default function Revelation({ format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, cta = 'Choisir ma mise', onClose, onRelance, onRelanceFin, onAjouter }: {
   /** arrivée depuis le tirage : l'écran sort du voile clair sur lequel finit l'animation de la boule */
   intro?: boolean
   format: FormatA; pari: Pari; nChevaux: number; tirage: number; setTirage: (f: (x: number) => number) => void; relance?: boolean
-  onClose: () => void; onRelance: () => void; onRelanceFin: () => void; onAjouter: () => void
+  cta?: string; onClose: () => void; onRelance: () => void; onRelanceFin: () => void; onAjouter: () => void
 }) {
   const chrono = useChrono()
   const t = betInfo(pari.type)
@@ -293,7 +293,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       </button>
       <button type="button" onClick={onAjouter} disabled={!actifs}
         className="absolute left-[152px] top-[754px] flex h-[44px] w-[225px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] transition-[transform,filter,opacity] duration-200 active:scale-[0.98] active:brightness-90" style={{ opacity: actifs ? 1 : .45 }}>
-        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>Choisir ma mise</p>
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>{cta}</p>
       </button>
 
       <div className="absolute left-0 top-[818px] flex w-[393px] flex-col items-center pb-[8px] pt-[9px]">
