@@ -31,3 +31,16 @@ Lancer : `npm run dev` puis http://localhost:5174 (`?capture` = écran seul en 3
 | 17 | Pari validé plein écran (« PARI VALIDÉ ! », logique Goal Booster) | `195:40260` (flow `199:40028`) | ⏳ construit, à valider (9 déc.) |
 | 18 | Prise de pari B (flow Figma d'origine) : révélation « Ajouter au panier » → Panier → Pari validé (sheet) → Mes paris · switch « Prise de pari A / B » dans le panneau (révélation + écrans de mise) | `29:21908`, `80:28462`, `74:25145`, `74:26001` | ⏳ construit, à valider (10 déc.) |
 | 14 | Recette complète du panneau (toutes les combinaisons) + décision de mise en ligne | — | à faire |
+
+## v3 · retours Alexis (11 déc.) — report des flows Figma validés
+
+Figma validé le 11 déc. (flows A `174:47151` et B `233:39754`). Une étape à la fois, validation avant la suivante.
+
+| Étape | Changement | Node(s) Figma | État |
+|---|---|---|---|
+| v3-1 | Carte Last Call du carrousel : badge hippodrome « LAST CALL » (S2) + « Ta sélection d'expert en 1 clic » + JOUER, sans chrono. Construite en code (seule la texture de la face est une image). Ancienne carte gardée dans le code (`CarteCarrouselLCv2`) | `292:57486` (flows `294:57489`, `294:57505`) | ⏳ à valider |
+| v3-2 | Timer du DS (tag rouge « Départ dans 01:42 ») à la place de la capsule Last Call sur les écrans de l'XP | Timer DS, écrans `238:48819`… | à faire |
+| v3-3 | Choix du pari : pastille de course retirée, timer DS à sa place | `174:51178`, `233:39784` | à faire |
+| v3-4 | Pop-in « Les chevaux sont partis ! » quand le chrono arrive à 0 dans l'XP (+ bouton dans le panneau pour la déclencher) | `294:57570`, `294:57968` | à faire |
+| v3-5 | Race page live (redirection du bouton « Voir la course en live ») | `294:57720`, `294:58118` | à faire |
+| v3-6 | Prise de pari B : race page avec le même market et les mêmes chevaux cochés + betslip Sport (pas de context bar) | `294:57523` | à faire |

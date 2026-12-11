@@ -77,9 +77,46 @@ const ETOILES_ENCART: Etoile[] = [
   { x: 352, y: 84, s: 7, d: 1.8, bonus: true }, { x: 122, y: 90, s: 5, d: 0.9, bonus: true },
 ]
 
-/** E1 · « LC / Carte carrousel Last Call » — Figma 21:18755 (146×148).
- *  Visuel exporté @3x avec ses effets (image 166×168, carte à 10,10) ; chrono et promesse en texte réel. */
+/** E1 v3 · carte carrousel Last Call « badge hippodrome S2 » — Figma 292:57486 (flows 294:57489 / 294:57505), 146×148.
+ *  Demande Alexis (11 déc.) : plus de chrono sur la carte. Tout est construit en code : socle en relief, face
+ *  (texture étoilée de Figma + liseré dégradé), badge hippodrome « LAST CALL » (logique UI du DS), promesse au style
+ *  « Chrono départ » et bouton JOUER. Seule la texture de la face est une image. */
+const LISERE_CARTE = 'linear-gradient(180deg,#e3ecff 0%,#8fb2ff 60%,#6a7dff 100%)'
 export function CarteCarrouselLC({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} aria-label="Last Call : ta sélection d'expert en 1 clic. Jouer"
+      className="relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px] cursor-pointer border-0 bg-transparent p-0 text-left" data-node-id="292:57486">
+      {/* Relief : socle 3D sous la face (6 px plus bas) */}
+      <span aria-hidden className="absolute left-0 top-[30px] block h-[118px] w-[146px] rounded-[22px]"
+        style={{ border: '5px solid transparent', background: 'linear-gradient(180deg,#4f6ff5,#3a3fc9) padding-box, linear-gradient(180deg,#7fa6ff,#3a3fc9) border-box' }} />
+      {/* Face : texture étoilée (image Figma, recadrage « cover ») + liseré 1 px */}
+      <span aria-hidden className="absolute left-0 top-[24px] block h-[118px] w-[146px] rounded-[22px]"
+        style={{ border: '1px solid transparent', background: `url(${A}/carte-face.jpg) center / cover padding-box, ${LISERE_CARTE} border-box` }} />
+      <Etoiles items={ETOILES_CARTE} />
+      {/* Badge hippodrome « LAST CALL » : même logique que le badge DS, couleurs Last Call (S2) */}
+      <span aria-hidden className="absolute left-[26px] top-[10px] flex h-[28px] w-[95px] items-center justify-center rounded-[14px]"
+        style={{ border: '1.75px solid transparent', background: 'linear-gradient(180deg,#262c4d,#11152a) padding-box, linear-gradient(180deg,#e3ecff 0%,#b9cfff 50%,#6a7dff 100%) border-box',
+          boxShadow: '0 0 7px rgba(168,194,255,.5), 0 2px 4px rgba(0,0,0,.35)' }}>
+        <span className="absolute left-[10px] right-[2px] top-0 block h-[1px]" style={{ background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0))' }} />
+        <span className="relative whitespace-nowrap text-white" style={{ font: '800 italic 12px/14px Betclic' }}>LAST CALL</span>
+      </span>
+      {/* Promesse au style « Chrono départ » : blanc, contour encre 1,5 px à l'extérieur, ombre dure 2 px */}
+      <p className="absolute left-0 top-[52px] m-0 w-[146px] text-center" style={{ font: '800 italic 14px/16px Betclic', ...titleStyle(1.5) }}>
+        Ta sélection<br />d’expert en 1 clic
+      </p>
+      {/* CTA JOUER */}
+      <span aria-hidden className="absolute left-[18px] top-[98px] flex h-[30px] w-[110px] items-center justify-center rounded-[16px]"
+        style={{ border: '1px solid #ffee00',
+          background: 'radial-gradient(ellipse 60% 95% at 50% 30%, #ffee00 0%, rgba(255,204,0,0) 100%), #ffcc00',
+          boxShadow: '0 5px 12px rgba(5,5,18,.3), 0 2px 0 #ffea01, inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.5)' }}>
+        <span className="text-black" style={{ font: 'italic 700 20px/24px "Betclic Condensed"' }}>JOUER</span>
+      </span>
+    </button>
+  )
+}
+
+/** E1 v2 · ancienne carte (chrono + « L'IA choisit tes chevaux ») — Figma 21:18755. Gardée hors parcours (remplacée le 11 déc.). */
+export function CarteCarrouselLCv2({ onOpen }: { onOpen: () => void }) {
   const chrono = useChrono()
   return (
     <button type="button" onClick={onOpen} aria-label={`Last Call : départ dans ${chrono}, l'IA choisit tes chevaux. Jouer`}
