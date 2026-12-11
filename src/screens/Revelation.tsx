@@ -187,7 +187,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>
       </button>
 
-      {/* timer « Départ dans » à la place de la pastille « Sélection IA » (Figma 246:50058) */}
+      {/* v3 : timer du DS (tag rouge, comme sur la race page) — Figma 294:57481 */}
       <TimerDepart />
       <p className={`${betclic} pointer-events-none absolute left-0 top-[158px] z-10 w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
         {t.label} · {n} chevaux

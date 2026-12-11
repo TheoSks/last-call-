@@ -38,8 +38,8 @@ Figma validé le 11 déc. (flows A `174:47151` et B `233:39754`). Une étape à 
 
 | Étape | Changement | Node(s) Figma | État |
 |---|---|---|---|
-| v3-1 | Carte Last Call du carrousel : badge hippodrome « LAST CALL » (S2) + « Ta sélection d'expert en 1 clic » + JOUER, sans chrono. Construite en code (seule la texture de la face est une image). Ancienne carte gardée dans le code (`CarteCarrouselLCv2`) | `292:57486` (flows `294:57489`, `294:57505`) | ⏳ à valider |
-| v3-2 | Timer du DS (tag rouge « Départ dans 01:42 ») à la place de la capsule Last Call sur les écrans de l'XP | Timer DS, écrans `238:48819`… | à faire |
+| v3-1 | Carte Last Call du carrousel : badge hippodrome « LAST CALL » (S2) + « Ta sélection d'expert en 1 clic » + JOUER, sans chrono. Construite en code (seule la texture de la face est une image). Ancienne carte gardée dans le code (`CarteCarrouselLCv2`) | `292:57486` (flows `294:57489`, `294:57505`) | ✅ validé (11 déc.) |
+| v3-2 | Timer du DS (tag rouge « Départ dans 01:42 », SF Pro Bold 16) à la place de la capsule Last Call sur la découverte de la sélection et la relance ; orange (State=warning) à 30 s du départ (seuil à confirmer). Capsule gardée dans le code (`TimerDepartCapsule`) | `294:57469`, `294:57481`, variante warning `279:49824` | ⏳ à valider |
 | v3-3 | Choix du pari : pastille de course retirée, timer DS à sa place | `174:51178`, `233:39784` | à faire |
 | v3-4 | Pop-in « Les chevaux sont partis ! » quand le chrono arrive à 0 dans l'XP (+ bouton dans le panneau pour la déclencher) | `294:57570`, `294:57968` | à faire |
 | v3-5 | Race page live (redirection du bouton « Voir la course en live ») | `294:57720`, `294:58118` | à faire |

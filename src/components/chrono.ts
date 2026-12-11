@@ -5,10 +5,15 @@ import { useEffect, useState } from 'react'
 const START = 118
 const t0 = Date.now()
 
-export function useChrono(): string {
+/** Secondes restantes avant le départ (rafraîchi chaque seconde). */
+export function useSecondes(): number {
   const [, tick] = useState(0)
   useEffect(() => { const i = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(i) }, [])
-  const left = Math.max(0, START - Math.floor((Date.now() - t0) / 1000))
+  return Math.max(0, START - Math.floor((Date.now() - t0) / 1000))
+}
+
+export function useChrono(): string {
+  const left = useSecondes()
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
 }
 
