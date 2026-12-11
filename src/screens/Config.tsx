@@ -77,7 +77,8 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
         {/* 1 · Ton pari (sans numéro, sans règle) */}
         <div className={`${glass} top-[310px] flex h-[201px] flex-col gap-[12px] p-[14px]`}>
           <p className={`${betclic} whitespace-nowrap text-[17px] leading-[20px] text-white`}>TON PARI</p>
-          <Grille type={pari.type} set={k => setPari({ type: k })} />
+          {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo 2, Tertio 3, Quatrio 4) */}
+          <Grille type={pari.type} set={k => setPari({ type: k, n: betInfo(k).n })} />
         </div>
         {/* Le nombre de chevaux découle du type */}
         <div className={`${glass} top-[527px] flex h-[180px] flex-col items-center gap-[12px] pt-[16px] pb-[18px]`}>
@@ -93,7 +94,8 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
         {/* 1 · Ton pari */}
         <div className={`${glass} top-[310px] flex h-[231px] flex-col gap-[12px] p-[14px]`}>
           <div className="flex items-center gap-[8px]"><Badge n={1} /><p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>TON PARI</p></div>
-          <Grille type={pari.type} set={k => setPari({ type: k })} />
+          {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo 2, Tertio 3, Quatrio 4) */}
+          <Grille type={pari.type} set={k => setPari({ type: k, n: betInfo(k).n })} />
           <div className="flex items-center gap-[6px] whitespace-nowrap text-white">
             <p className={`${sfBold} text-[13px]`}>ⓘ</p>
             <p className={`${sfMed} text-[12px] leading-[normal]`}>{t.label} : {t.rule}</p>

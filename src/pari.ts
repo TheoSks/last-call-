@@ -34,7 +34,7 @@ export type Pari = { type: BetType; n: number }
 /** Nombre de chevaux possible : de k (chevaux du pari) à k + 2 — ex. Duo 2 à 4, Quatrio 4 à 6. */
 export const choixChevaux = (k: BetType) => { const n = betInfo(k).n; return [n, n + 1, n + 2] }
 const borne = (k: BetType, n: number) => Math.min(betInfo(k).n + 2, Math.max(betInfo(k).n, n))
-const KEY = 'lc-demo-pari'
+const KEY = 'lc-demo-pari-v3' // clé changée le 11 déc. : par défaut, le nombre de chevaux du pari (Duo 2)
 export function usePari(): [Pari, (p: Partial<Pari>) => void] {
   const [p, setP] = useState<Pari>(() => {
     // ?type=duo&n=6 dans l'URL prime (captures, liens directs)
@@ -42,7 +42,7 @@ export function usePari(): [Pari, (p: Partial<Pari>) => void] {
     if (q.get('type')) u.type = q.get('type') as BetType
     if (q.get('n')) u.n = Number(q.get('n'))
     let p: Pari
-    try { p = { type: 'duo', n: 4, ...JSON.parse(localStorage.getItem(KEY) || '{}'), ...u } } catch { p = { type: 'duo', n: 4, ...u } }
+    try { p = { type: 'duo', n: 2, ...JSON.parse(localStorage.getItem(KEY) || '{}'), ...u } } catch { p = { type: 'duo', n: 2, ...u } }
     return { ...p, n: borne(p.type, p.n) }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(p)) }, [p])

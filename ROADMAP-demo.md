@@ -44,3 +44,4 @@ Figma validé le 11 déc. (flows A `174:47151` et B `233:39754`). Une étape à 
 | v3-4 | Pop-in « Les chevaux sont partis ! » quand le chrono arrive à 0 dans l'XP (+ bouton dans le panneau pour la déclencher) | `294:57570`, `294:57968` | à faire |
 | v3-5 | Race page live (redirection du bouton « Voir la course en live ») | `294:57720`, `294:58118` | à faire |
 | v3-6 | Prise de pari B : race page avec le même market et les mêmes chevaux cochés + betslip Sport (pas de context bar) | `294:57523` | à faire |
+| v3-a | Choix du pari : nombre de chevaux par défaut = celui du pari (Duo 2, Tertio 3, Quatrio 4), remis à chaque changement de type (demande Alexis, 11 déc.) | `174:51178` | ⏳ à valider |
