@@ -50,7 +50,9 @@ function Infos({ p, musique }: { p: Partant; musique: boolean }) {
         <img alt="" src={R + 'jockey.png'} className="block size-[12px] max-w-none" />
         <span className="font-bold text-white">{p.jockey}</span>
         <span className="font-medium text-white/60">·</span>
-        <span className="font-medium text-white/80">Entr. {p.entr}</span>
+        {/* v4 : icône jumelles du DS (« pronostics », Figma 384:20971) devant l'entraîneur, à la place de « Entr. » */}
+        <img alt="Entraîneur" src="/figma/fond-v4/jumelles.svg" className="block size-[12px] max-w-none" />
+        <span className="font-medium text-white/80">{p.entr}</span>
       </div>
       {musique && <div className="flex gap-[3px]">{p.musique.map((m, j) => <Tag key={j} v={m} />)}</div>}
     </div>
@@ -66,12 +68,12 @@ const Cote = ({ c }: { c: number }) => (
 
 /** Cote de la présentation « Liste » : simple information (pas de fond ni de bord), pour ne pas ressembler
  *  à un bouton de cote cliquable — fin séparateur, libellé discret, valeur en blanc (lisible sur tout le dégradé). */
-/** Cote « information » (DS Turf « Cote selection / Results », mode Dark) : libellé au-dessus, valeur dessous, sans fond de bouton.
- *  Libellé typo/textsmall/medium + foreground/secondary · valeur typo/h4/bold + foreground/primary. */
+/** Cote « information » (DS Turf « Cote selection / Results », mode Dark), sans fond de bouton.
+ *  v4 (15 déc., Figma 359:73606) : sans le libellé « Cote », valeur seule en SF Pro Text Heavy Italic 18, calée à droite.
+ *  Valeurs = cotes Gagnant de la page course (cohérence avec la race page). */
 const CoteInfo = ({ c }: { c: number }) => (
   <div className="lc-in flex h-[40px] shrink-0 flex-col items-end justify-center" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
-    <p className={`${sf} text-[12px] font-medium leading-[16px] text-[#eff0f1]`}>Cote</p>
-    <p className={`${sf} text-[16px] font-bold leading-[20px] text-white`}>{cote(c)}</p>
+    <p className={`${sf} text-[18px] font-black italic leading-[22px] text-white`}>{cote(c)}</p>
   </div>
 )
 
@@ -192,6 +194,10 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       <TimerDepart />
       <p className={`${betclic} pointer-events-none absolute left-0 top-[158px] z-10 w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
         {t.label} · {n} chevaux
+      </p>
+      {/* v4 : nombre de combinaisons sous le titre (Figma 390:21042 · SF Pro Text Bold 14/18, blanc, ombre portée) */}
+      <p className={`${sf} pointer-events-none absolute left-0 top-[186px] z-10 m-0 w-[393px] text-center text-[14px] font-bold leading-[18px] text-white`} style={{ textShadow: '0 1px 1px rgba(5,4,3,.8)' }}>
+        {nbCombinaisons(pari.type, n)} {nbCombinaisons(pari.type, n) > 1 ? 'combinaisons' : 'combinaison'}
       </p>
 
       <Entree.Provider value={entreeCtx}>
@@ -378,7 +384,7 @@ function Tuile({ p, haute, i, w }: { p: Partant; haute: boolean; i: number; w: n
           <img alt="" src={R + 'jockey.png'} className="block size-[12px] max-w-none" />
           <span className="font-bold text-white">{p.jockey}</span>
         </div>
-        {haute && <p className={`${sf} text-[12px] font-medium leading-[14px] text-white/80`}>Entr. {p.entr}</p>}
+        {haute && <p className={`${sf} flex items-center gap-[4px] text-[12px] font-medium leading-[14px] text-white/80`}><img alt="Entraîneur" src="/figma/fond-v4/jumelles.svg" className="block size-[12px] max-w-none" />{p.entr}</p>}
       </div>
       {haute && <div className="flex gap-[3px]">{p.musique.map((m, j) => <Tag key={j} v={m} />)}</div>}
       <div className="lc-in mt-auto flex h-[40px] w-full shrink-0 flex-col items-center justify-center rounded-[8px] border border-solid border-[rgba(117,132,158,0.1)] bg-[#ffcc00] shadow-[0px_1px_2px_0px_rgba(5,5,18,0.1)]" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>

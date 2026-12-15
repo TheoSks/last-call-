@@ -4,14 +4,15 @@ import { betInfo, combinaisons, type BetType } from './pari'
 export type Partant = { num: number; nom: string; jockey: string; entr: string; cote: number; musique: string[] }
 
 export const PARTANTS: Partant[] = [
-  { num: 1, nom: 'Cankoura', jockey: 'Barzalona', entr: 'Fabre', cote: 3, musique: ['1p', '2p', '1p', '3p', '5p'] },
-  { num: 2, nom: 'Apollon', jockey: 'Demuro', entr: 'Graffard', cote: 13, musique: ['1p', '2p', '1p', '3p', '5p'] },
-  { num: 4, nom: 'Tajlina', jockey: 'Lecœuvre', entr: 'Rouget', cote: 6, musique: ['1p', '1p', '2p', '4p', '1p'] },
-  { num: 7, nom: 'Sunly', jockey: 'Guyon', entr: 'Head', cote: 8.5, musique: ['2p', '3p', '2p', '3p', '4p'] },
-  { num: 9, nom: "Mirage d'Or", jockey: 'Soumillon', entr: 'Ferland', cote: 11, musique: ['6p', '1p', '7p', '3p', '9p'] },
-  { num: 11, nom: 'Tenessee John', jockey: 'Mendizabal', entr: 'Pantall', cote: 21, musique: ['6p', '1p', '7p', '3p', '9p'] },
+  // v4 (15 déc.) : « Nom X. » pour le jockey et l'entraîneur (Figma 359:73606 / 367:20607)
+  { num: 1, nom: 'Cankoura', jockey: 'Barzalona M.', entr: 'Fabre A.', cote: 3, musique: ['1p', '2p', '1p', '3p', '5p'] },
+  { num: 2, nom: 'Apollon', jockey: 'Demuro C.', entr: 'Graffard F.', cote: 13, musique: ['1p', '2p', '1p', '3p', '5p'] },
+  { num: 4, nom: 'Tajlina', jockey: 'Lecœuvre C.', entr: 'Rouget J.', cote: 6, musique: ['1p', '1p', '2p', '4p', '1p'] },
+  { num: 7, nom: 'Sunly', jockey: 'Guyon M.', entr: 'Head F.', cote: 8.5, musique: ['2p', '3p', '2p', '3p', '4p'] },
+  { num: 9, nom: "Mirage d'Or", jockey: 'Soumillon C.', entr: 'Ferland C.', cote: 11, musique: ['6p', '1p', '7p', '3p', '9p'] },
+  { num: 11, nom: 'Tenessee John', jockey: 'Mendizabal I.', entr: 'Pantall H.', cote: 21, musique: ['6p', '1p', '7p', '3p', '9p'] },
   // 7e cheval (cas max Quinté · 7 chevaux) : partant de la page course R1C4 (Figma 180:39915). Musique provisoire (la fiche est au trot).
-  { num: 3, nom: 'Super Zoom', jockey: 'Abrivard', entr: 'Duvaldestin', cote: 20, musique: ['2p', '1p', '5p', '3p', '1p'] },
+  { num: 3, nom: 'Super Zoom', jockey: 'Abrivard A.', entr: 'Duvaldestin T.', cote: 20, musique: ['2p', '1p', '5p', '3p', '1p'] },
 ]
 
 /** Ordres de préférence de l'IA, un par tirage : chaque relance passe au suivant.
