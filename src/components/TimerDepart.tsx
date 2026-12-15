@@ -7,15 +7,16 @@ import { INK, useChrono, useSecondes } from './chrono'
  *  Passage en « warning » à 30 s du départ (seuil à confirmer : le board ne le précise pas). */
 export const SEUIL_WARNING = 30
 
-export default function TimerDepart({ top = 107 }: { top?: number }) {
+/** `imminent` : « Départ imminent » à la place du décompte (variante Figma 377:20593, même tag rouge). */
+export default function TimerDepart({ top = 107, imminent = false }: { top?: number; imminent?: boolean }) {
   const s = useSecondes()
   const mm = String(Math.floor(s / 60)).padStart(2, '0'), ss = String(s % 60).padStart(2, '0')
   return (
-    <div role="timer" aria-label={`Départ dans ${Math.floor(s / 60)} min ${s % 60} s`}
+    <div role="timer" aria-label={imminent ? 'Départ imminent' : `Départ dans ${Math.floor(s / 60)} min ${s % 60} s`}
       className="absolute left-1/2 z-10 flex h-[24px] -translate-x-1/2 items-center rounded-[4px] px-[4px] py-[2px] transition-colors duration-300"
-      style={{ top, background: s <= SEUIL_WARNING ? '#e38110' : '#e81e2b' }} data-name="Timer (DS · race page)">
+      style={{ top, background: !imminent && s <= SEUIL_WARNING ? '#e38110' : '#e81e2b' }} data-name="Timer (DS · race page)">
       <p className="m-0 whitespace-nowrap text-white tabular-nums" style={{ font: '700 16px/20px "SF Pro Text",-apple-system,BlinkMacSystemFont,sans-serif' }}>
-        Départ dans {mm}:{ss}
+        {imminent ? 'Départ imminent' : `Départ dans ${mm}:${ss}`}
       </p>
     </div>
   )

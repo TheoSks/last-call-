@@ -57,7 +57,7 @@ export default function App() {
   const screen =
     step === 'home' ? <Home onOpenRace={() => setStep('course')} /> :
     step === 'course' ? <Course key={o.entree} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} /> :
-    step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
+    step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} max={o.maxChevaux} timer={o.timer} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setIntro(true); setStep('revelation') }} /> :
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} cta={o.prise === 'B' ? 'Ajouter au panier' : 'Choisir ma mise'} onAjouter={() => setStep(o.prise === 'B' ? 'panier' : 'mise')} /> :
     step === 'mise' ? <Mise pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :

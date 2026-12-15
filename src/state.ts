@@ -10,9 +10,11 @@ export type Options = {
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
   prise: 'A' | 'B'                          // prise de pari : A = mise dans l'XP · B = panier (flow Figma d'origine)
   da: 'noir-or' | 'smart-tipster'           // direction artistique des écrans plein écran (v4 noir nuit & or · DA d'origine)
+  maxChevaux: 'plus2' | 'six'               // Choix du pari v4 : jusqu'à 2 chevaux de plus que le pari (« 4 max » en Duo) ou jusqu'à 6 (« 6 max »)
+  timer: 'chrono' | 'imminent'              // Choix du pari v4 : timer DS « Départ dans 01:58 » ou « Départ imminent »
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', prise: 'A', da: 'noir-or' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', prise: 'A', da: 'noir-or', maxChevaux: 'plus2', timer: 'chrono' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis'
 

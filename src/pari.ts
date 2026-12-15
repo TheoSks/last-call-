@@ -31,9 +31,13 @@ export function combinaisons(k: BetType, n: number): number {
 }
 
 export type Pari = { type: BetType; n: number }
-/** Nombre de chevaux possible : de k (chevaux du pari) à k + 2 — ex. Duo 2 à 4, Quatrio 4 à 6. */
-export const choixChevaux = (k: BetType) => { const n = betInfo(k).n; return [n, n + 1, n + 2] }
-const borne = (k: BetType, n: number) => Math.min(betInfo(k).n + 2, Math.max(betInfo(k).n, n))
+/** Nombre de chevaux possible : de k (chevaux du pari) à k + 2 — ex. Duo 2 à 4, Quatrio 4 à 6 (« plus2 », Figma 359:73449),
+ *  ou jusqu'à 6 quel que soit le pari — Duo 2 à 6 (« six », variante Figma 377:20593). */
+export type MaxChevaux = 'plus2' | 'six'
+export const maxChevaux = (k: BetType, mode: MaxChevaux = 'plus2') => mode === 'six' ? Math.max(6, betInfo(k).n + 2) : betInfo(k).n + 2
+export const choixChevaux = (k: BetType, mode: MaxChevaux = 'plus2') => { const n = betInfo(k).n; return Array.from({ length: maxChevaux(k, mode) - n + 1 }, (_, i) => n + i) }
+// borne large (6 max) : l'écran Choix du pari ramène le nombre au maximum de l'option choisie
+const borne = (k: BetType, n: number) => Math.min(maxChevaux(k, 'six'), Math.max(betInfo(k).n, n))
 const KEY = 'lc-demo-pari-v3' // clé changée le 11 déc. : par défaut, le nombre de chevaux du pari (Duo 2)
 export function usePari(): [Pari, (p: Partial<Pari>) => void] {
   const [p, setP] = useState<Pari>(() => {

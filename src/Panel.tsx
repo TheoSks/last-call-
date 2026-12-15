@@ -88,14 +88,14 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 }
 
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 3, tirage: 1, revelation: 3, relance: 3, mise: 2, panier: 1, valide: 2, 'valide-panier': 1 }
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 5, tirage: 1, revelation: 3, relance: 3, mise: 2, panier: 1, valide: 2, 'valide-panier': 1 }
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
 export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
   const steps = parcours(o)
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['entree', 'config', 'bouton', 'prise'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const nav = (d: number) => { const s = steps[i + d]; if (s) goStep(s.id) }
   const fleche = (d: number, txt: string) => (
     <button onClick={() => nav(d)} disabled={!steps[i + d]} style={{ width: 34, height: 34, flex: 'none', borderRadius: 10, border: '1px solid rgba(255,255,255,.14)', background: 'rgba(255,255,255,.06)', color: '#fff', cursor: steps[i + d] ? 'pointer' : 'default', opacity: steps[i + d] ? 1 : .3, font: `600 15px/1 ${SF}` }}>{txt}</button>
@@ -136,6 +136,16 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
       <Question titre="Texte du bouton">
         <Seg cols={2} value={o.bouton} onChange={v => set({ bouton: v })} items={[
           { v: 'decouvrir', label: 'Découvrir ma sélection', reco: true }, { v: 'parti', label: 'C\'est parti' }]} />
+      </Question>
+      <Question titre="Nombre de chevaux maximum" inactif={o.config === 'A' ? 'Avec « Le type de pari », le nombre est imposé par le pari.' : undefined}>
+        <Seg cols={2} value={o.maxChevaux} onChange={v => set({ maxChevaux: v })} items={[
+          { v: 'plus2', label: 'Pari + 2', desc: 'Duo : 2 à 4 (« 4 max »).', reco: true },
+          { v: 'six', label: 'Jusqu\'à 6', desc: 'Duo : 2 à 6 (« 6 max »).' }]} />
+      </Question>
+      <Question titre="En haut de l'écran">
+        <Seg cols={2} value={o.timer} onChange={v => set({ timer: v })} items={[
+          { v: 'chrono', label: 'Départ dans 01:58', desc: 'Décompte du DS.', reco: true },
+          { v: 'imminent', label: 'Départ imminent', desc: 'Sans chiffres.' }]} />
       </Question>
     </>) : (step === 'revelation' || step === 'relance') ? (<>
       {prise}

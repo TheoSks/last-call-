@@ -1,9 +1,13 @@
 import FondXP, { useDA, LogoLC } from '../components/FondXP'
+import { useEffect } from 'react'
 import StatusLegal from '../components/StatusLegal'
-import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, type BetType, type Pari } from '../pari'
+import TimerDepart from '../components/TimerDepart'
+import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, maxChevaux, type BetType, type MaxChevaux, type Pari } from '../pari'
 
 /** « Choix du pari » — Figma Last-Call : Config A 27:21692 (type de pari seul)
- *  et Config B 27:21893 (type de pari + nombre de chevaux). Haut d'écran repris du prototype v1. */
+ *  et Config B 27:21893 (type de pari + nombre de chevaux). Haut d'écran repris du prototype v1.
+ *  v4 (15 déc., Figma 359:73449 / variante 377:20593) : timer DS à la place de la pastille course, nouveau texte d'intro,
+ *  « N max » à côté de « Nombre de chevaux », encart combinaisons sur une ligne. */
 const A = '/figma/config/'
 const INK = 'var(--lc-ink, #2a0a6b)'
 const betclic = "font-['Betclic'] font-extrabold italic leading-[normal]"
@@ -41,11 +45,15 @@ const Grille = ({ type, set }: { type: BetType; set: (k: BetType) => void }) => 
   </div>
 )
 
-export default function Config({ variante, bouton = 'decouvrir', pari, setPari, onClose, onLaunch }: {
-  variante: 'A' | 'B'; bouton?: 'decouvrir' | 'parti'; pari: Pari; setPari: (p: Partial<Pari>) => void; onClose: () => void; onLaunch: () => void
+export default function Config({ variante, bouton = 'decouvrir', max = 'plus2', timer = 'chrono', pari, setPari, onClose, onLaunch }: {
+  variante: 'A' | 'B'; bouton?: 'decouvrir' | 'parti'; max?: MaxChevaux; timer?: 'chrono' | 'imminent'; pari: Pari; setPari: (p: Partial<Pari>) => void; onClose: () => void; onLaunch: () => void
 }) {
   const t = betInfo(pari.type)
   const nb = combinaisons(pari.type, pari.n)
+  const nMax = maxChevaux(pari.type, max)
+  // en repassant à « 4 max », un nombre choisi au-delà revient au maximum
+  useEffect(() => { if (pari.n > nMax) setPari({ n: nMax }) }, [nMax])
+  const choix = choixChevaux(pari.type, max)
   const da = useDA()
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={variante === 'A' ? '27:21692' : '27:21893'}>
@@ -67,15 +75,11 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
 
       <LogoLC className="absolute left-[108.5px] top-[124px] h-[98.233px] w-[176px] max-w-none" />
 
-      {/* pastille course (Figma « LC / Pastille course », Contenu=Ville) : R1C4 · drapeau · ville, sans heure (Last Call = 2 min avant le départ) */}
-      <div className="absolute left-1/2 top-[230px] flex -translate-x-1/2 items-center gap-[8px] overflow-clip rounded-[99px] border border-solid border-[rgba(255,255,255,0.6)] bg-[rgba(0,0,0,0.45)] py-[5px] pl-[6px] pr-[14px]">
-        <div className="flex items-start overflow-clip rounded-[99px] bg-[#e81e2b] px-[8px] py-[2px]"><p className={`${betclic} whitespace-nowrap text-[13px] text-white`}>R1C4</p></div>
-        <img alt="France" src="/figma/timer/drapeau-fr.png" className="block size-[16px] max-w-none" />
-        <p className={`${sfBold} whitespace-nowrap text-[13px] text-white`}>Saint-Cloud</p>
-      </div>
-      <div className={`absolute left-[196.5px] top-[266px] w-[340px] -translate-x-1/2 text-center text-[14px] text-white ${sfMed}`}>
-        <p className="mb-0 leading-[19px]">{"L'IA choisit les chevaux de ton pari."}</p>
-        <p className="leading-[19px]">Tu le valides après les avoir découverts.</p>
+      {/* v4 : timer du DS (même composant que la race page) à la place de la pastille course — Figma 359:73462 (top 234) */}
+      <TimerDepart top={234} imminent={timer === 'imminent'} />
+      <div className={`absolute left-[196.5px] top-[266px] w-[362px] -translate-x-1/2 text-center text-[14px] text-white ${sfMed}`}>
+        <p className="mb-0 leading-[19px]">Choisis ton pari, ta sélection d’expert arrive en 1 clic.</p>
+        <p className="leading-[19px]">Modifiable jusqu’à ta validation</p>
       </div>
 
       {variante === 'A' ? (<>
@@ -97,7 +101,7 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
         </div>
       </>) : (<>
         {/* 1 · Ton pari */}
-        <div className={`${glass} top-[310px] flex h-[231px] flex-col gap-[12px] p-[14px]`}>
+        <div className={`${glass} top-[321px] flex h-[231px] flex-col gap-[12px] p-[14px]`}>
           <div className="flex items-center gap-[8px]"><Badge n={1} /><p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>TON PARI</p></div>
           {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo 2, Tertio 3, Quatrio 4) */}
           <Grille type={pari.type} set={k => setPari({ type: k, n: betInfo(k).n })} />
@@ -107,29 +111,26 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
           </div>
         </div>
         {/* 2 · Nombre de chevaux */}
-        <div className={`${glass} top-[553px] flex h-[175px] flex-col gap-[12px] p-[14px]`}>
+        <div className={`${glass} top-[565px] flex h-[159px] flex-col gap-[12px] p-[14px]`}>
           <div className="flex items-center gap-[8px]">
             <Badge n={2} />
             <p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>NOMBRE DE CHEVAUX</p>
+            <p className={`${sfBold} whitespace-nowrap text-[12px] text-[rgba(255,255,255,0.7)]`}>{nMax} max</p>
           </div>
-          <div className="flex w-[331px] justify-between">
-            {choixChevaux(pari.type).map(v => {
+          <div className="flex w-[331px] justify-between gap-[8px]">
+            {choix.map(v => {
               const on = pari.n === v
               return (
                 <button key={v} type="button" onClick={() => setPari({ n: v })} aria-pressed={on} aria-label={`${v} chevaux`}
-                  className={`flex h-[44px] w-[105px] cursor-pointer items-center justify-center rounded-[22px] transition-transform duration-150 active:scale-[0.95] ${on ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
+                  className={`flex h-[44px] flex-1 cursor-pointer items-center justify-center rounded-[22px] transition-transform duration-150 active:scale-[0.95] ${on ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
                   <p className={`${betclic} text-[17px] ${on ? 'text-black' : 'text-white'}`}>{v}</p>
                 </button>
               )
             })}
           </div>
           <div className="flex w-[331px] flex-col items-center gap-[2px] rounded-[12px] bg-[rgba(0,0,0,0.3)] px-[12px] py-[10px] text-center text-white">
+            {/* v4 : une seule ligne (la phrase d'explication est retirée dans Figma 359:73449) */}
             <p className={`${betclic} text-[16px] leading-[19px]`}>{pari.n} chevaux = {nb} {nb > 1 ? 'combinaisons' : 'combinaison'}</p>
-            <p className={`${sfMed} text-[12px] leading-[14px]`}>
-              {nb === 1 ? 'Un pari simple, sans combinaison.'
-                : t.ordered ? `En ${t.label}, chaque ordre possible compte.`
-                : `En ${t.label}, chaque ${t.n === 2 ? 'paire de' : `groupe de ${t.n}`} chevaux compte.`}
-            </p>
           </div>
         </div>
       </>)}
