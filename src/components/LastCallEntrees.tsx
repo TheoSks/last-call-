@@ -123,7 +123,7 @@ export function CarteCarrouselLC({ onOpen }: { onOpen: () => void }) {
  *  Scène construite en code : fond noir chaud (sans motif), lumière ambiante or, deux faisceaux de projecteur
  *  partis des coins hauts et inclinés de 12° vers le centre (dégradé or, flou Figma 5 = 2,5 px CSS, mode « screen »),
  *  sol de scène.
- *  Bord or métal 2,5 px avec reflet (éclat haut-gauche + étincelle, balayage périodique — Figma 407:21047), relief or → bronze, badge noir et or, halo or chaud. Les projecteurs balaient doucement
+ *  Bord or métal 2,5 px avec reflet (éclat haut-gauche + étincelle, fixes — Figma 407:21047), relief or → bronze, badge noir et or, halo or chaud. Les projecteurs balaient doucement
  *  la scène depuis leur source (animation, coupée si l'utilisateur réduit les animations). */
 const OR_METAL = '#FFF6D2 0%, #FFD96A 20%, #F2B935 45%, #B97A0E 75%, #FFE08A 100%'
 const FAISCEAU = 'linear-gradient(180deg, rgba(255,233,168,.95) 0%, rgba(247,198,74,.6) 40%, rgba(217,150,28,0) 100%)'
@@ -141,8 +141,6 @@ const ANNEAU = { border: '3px solid transparent', WebkitMask: 'linear-gradient(#
 /** Reflet du contour (Figma 407:21047) : bande de lumière diagonale qui ne s'allume que sur le bord or —
  *  éclat sur l'angle haut-gauche, rappel plus doux en bas à droite (« to bottom right » = même diagonale que Figma). */
 const REFLET = 'linear-gradient(to bottom right, rgba(255,255,255,0) 0%, rgba(255,255,255,.2) 1.5%, #fff 6%, rgba(255,255,255,.15) 13%, rgba(255,255,255,0) 20%, rgba(255,255,255,0) 86%, rgba(255,255,255,.6) 93%, rgba(255,255,255,.15) 97.5%, rgba(255,255,255,0) 100%)'
-/** Balayage : un éclat parcourt tout le contour de haut-gauche en bas-droite, toutes les 4,5 s. */
-const BALAYAGE = 'linear-gradient(to bottom right, rgba(255,255,255,0) calc(var(--lc-reflet) - 9%), rgba(255,255,255,.95) var(--lc-reflet), rgba(255,255,255,0) calc(var(--lc-reflet) + 9%))'
 const lueur = (w: number, h: number, x: number, y: number, bg: string, blur: number, cls = '') =>
   <span aria-hidden className={`absolute block rounded-full ${cls}`} style={{ left: x, top: y, width: w, height: h, background: bg, filter: `blur(${blur}px)`, mixBlendMode: 'screen' }} />
 export function CarteCarrouselLCOr({ onOpen }: { onOpen: () => void }) {
@@ -169,10 +167,9 @@ export function CarteCarrouselLCOr({ onOpen }: { onOpen: () => void }) {
       {/* reflets du bord or : le halo (drop-shadow) est posé sur un parent pour ne pas être coupé par le masque */}
       <span aria-hidden className="absolute left-0 top-[24px] block h-[118px] w-[146px]" style={{ filter: 'drop-shadow(0 0 2px rgba(255,242,191,1))' }}>
         <span className="absolute inset-0 block rounded-[22px]" style={{ ...ANNEAU, background: `${REFLET} border-box` }} />
-        <span className="lc-balayage absolute inset-0 block rounded-[22px]" style={{ ...ANNEAU, background: `${BALAYAGE} border-box` }} />
       </span>
-      {/* étincelle sur l'angle haut-gauche, qui scintille quand le balayage part */}
-      <svg aria-hidden viewBox="0 0 2 2" className="lc-etincelle absolute block" style={{ left: 3, top: 26, width: 11, height: 11 }}>
+      {/* étincelle fixe sur l'angle haut-gauche */}
+      <svg aria-hidden viewBox="0 0 2 2" className="absolute block" style={{ left: 3, top: 26, width: 11, height: 11, filter: 'drop-shadow(0 0 2px rgba(255,224,140,.95))' }}>
         <path d="M1 0 L1.1626 0.8374 L2 1 L1.1626 1.1626 L1 2 L0.8374 1.1626 L0 1 L0.8374 0.8374 Z" fill="#fff" />
       </svg>
       <Etoiles items={[{ x: 126, y: 42, s: 7, d: 0 }, { x: 9, y: 86, s: 5, d: .8 }, { x: 128, y: 108, s: 4, d: 1.6 }]} />
@@ -203,13 +200,7 @@ export function CarteCarrouselLCOr({ onOpen }: { onOpen: () => void }) {
         @keyframes lc-sol { 0% { transform: translateX(-6px) scaleX(.92); opacity: .8; } 50% { opacity: 1; } 100% { transform: translateX(6px) scaleX(1.04); opacity: .85; } }
         .lc-ambiance { animation: lc-amb 5.2s ease-in-out infinite alternate; }
         @keyframes lc-amb { from { opacity: .8; } to { opacity: 1; } }
-        /* reflet du bord : l'éclat parcourt le contour en 1,3 s, puis repos (cycle 4,5 s) */
-        @property --lc-reflet { syntax: '<percentage>'; inherits: false; initial-value: -20%; }
-        .lc-balayage { animation: lc-balayage 4.5s cubic-bezier(.45,.05,.35,1) infinite; }
-        @keyframes lc-balayage { 0% { --lc-reflet: -20%; } 29% { --lc-reflet: 120%; } 100% { --lc-reflet: 120%; } }
-        .lc-etincelle { transform-origin: 50% 50%; filter: drop-shadow(0 0 2px rgba(255,224,140,.95)); animation: lc-etincelle 4.5s ease-in-out infinite; }
-        @keyframes lc-etincelle { 0% { transform: scale(.7) rotate(0deg); opacity: .8; } 8% { transform: scale(1.25) rotate(45deg); opacity: 1; } 22% { transform: scale(.85) rotate(90deg); opacity: .9; } 100% { transform: scale(.7) rotate(90deg); opacity: .8; } }
-        @media (prefers-reduced-motion: reduce) { .lc-faisceau, .lc-sol, .lc-ambiance, .lc-balayage, .lc-etincelle { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .lc-faisceau, .lc-sol, .lc-ambiance { animation: none; } }
       `}</style>
     </button>
   )
