@@ -1,4 +1,5 @@
 import FondXP, { LogoLC } from '../components/FondXP'
+import BoutonAide from '../components/BoutonAide'
 import StatusLegal from '../components/StatusLegal'
 import { INK } from '../components/chrono'
 import { betInfo, type Pari } from '../pari'
@@ -28,10 +29,7 @@ export default function ValideXP({ pari, chevaux, mise, onClose, onMesParis }: {
         <img alt="" src={C + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
       </button>
       <LogoLC className="absolute left-[152.5px] top-[84px] h-[49.1px] w-[88px] max-w-none" />
-      <button type="button" aria-label="Comment jouer"
-        className="absolute left-[341px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
-        <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>
-      </button>
+      <BoutonAide />
 
       {/* titre puis casque en sticker par-dessus (comme le Figma) */}
       <p className={`${betclic} lc-letsgo absolute left-0 top-[268px] w-[393px] text-center text-[90px] leading-[88px]`} style={contour(5, 6)}>

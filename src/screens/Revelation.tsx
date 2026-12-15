@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
+import BoutonAide from '../components/BoutonAide'
 import FondXP, { LogoLC, useDA } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { VOILE, teinte } from './Tirage'
@@ -185,10 +186,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         className="absolute left-[16px] top-[101px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
         <img alt="" src={C + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
       </button>
-      <button type="button" aria-label="Comment jouer"
-        className="absolute left-[341px] top-[101px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
-        <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>
-      </button>
+      <BoutonAide top={101} />
 
       {/* v3 : timer du DS (tag rouge, comme sur la race page) — Figma 294:57481 */}
       <TimerDepart />

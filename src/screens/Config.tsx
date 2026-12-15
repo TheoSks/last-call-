@@ -1,4 +1,5 @@
 import FondXP, { useDA, LogoLC } from '../components/FondXP'
+import BoutonAide from '../components/BoutonAide'
 import { useEffect } from 'react'
 import StatusLegal from '../components/StatusLegal'
 import TimerDepart from '../components/TimerDepart'
@@ -68,10 +69,7 @@ export default function Config({ variante, bouton = 'decouvrir', max = 'plus2', 
         className="absolute left-[16px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
         <img alt="" src={A + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
       </button>
-      <button type="button" aria-label="Comment jouer"
-        className="absolute left-[341px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
-        <p className={`${sfBold} whitespace-nowrap text-[17px] text-white`}>?</p>
-      </button>
+      <BoutonAide />
 
       <LogoLC className="absolute left-[108.5px] top-[124px] h-[98.233px] w-[176px] max-w-none" />
 

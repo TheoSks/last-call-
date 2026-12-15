@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import BoutonAide from '../components/BoutonAide'
 import FondXP from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { INK, titleStyle } from '../components/chrono'
@@ -143,10 +144,7 @@ export default function Mise({ pari, chevaux, mise, setMise, onClose, onValider 
         className="absolute left-[16px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
         <img alt="" src={C + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
       </button>
-      <button type="button" aria-label="Comment jouer"
-        className="absolute left-[341px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
-        <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>
-      </button>
+      <BoutonAide />
 
       {/* titre */}
       <p className={`${betclic} lc-in absolute left-0 top-[132px] w-[393px] text-center text-[26px] leading-[30px]`} style={titleStyle(2)}>
