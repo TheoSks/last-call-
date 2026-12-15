@@ -2,6 +2,7 @@ import Course from './Course'
 import { betInfo, type Pari } from '../pari'
 import { nbCombinaisons, type Partant } from '../partants'
 import { eur } from './Panier'
+import { useDA } from '../components/FondXP'
 
 /** Pari validé (A) · sheet P7 — Figma 74:25145 : la page course en fond, voile sombre, sheet blanche.
  *  Illustration de confirmation, montant misé, bandeau « Lets go ! » Last Call, récap Mise / Combinaisons / Chevaux. */
@@ -12,6 +13,7 @@ export default function Valide({ pari, chevaux, mise, entree, onClose, onMesPari
   pari: Pari; chevaux: Partant[]; mise: number; entree: 'E1' | 'E2'; onClose: () => void; onMesParis: () => void
 }) {
   const t = betInfo(pari.type)
+  const da = useDA()
   const total = mise * nbCombinaisons(pari.type, chevaux.length)
   const nums = chevaux.map(c => c.num).join(' · ')
   return (
@@ -32,7 +34,8 @@ export default function Valide({ pari, chevaux, mise, entree, onClose, onMesPari
 
         <p className="absolute left-[16px] top-[212px] w-[361px] text-center text-[16px] font-medium leading-[20px] text-[#555b69]">{t.label} · misés</p>
         <p className="absolute left-[16px] top-[240px] w-[361px] text-center font-['Betclic_Condensed'] text-[46px] font-bold italic leading-[50px] text-[#050512]">{eur(total)}</p>
-        <img alt="Last Call · Lets go !" src={K + 'letsgo.png'} className="lc-letsgo absolute left-[36px] top-[298px] block h-[54px] w-[321px] max-w-none" />
+        {/* v4 : bandeau noir et or (export 3× de Figma 359:74043 : scène, contour métal, fer à cheval or) */}
+        <img alt="Last Call · Lets go !" src={da === 'noir-or' ? '/figma/fond-v4/letsgo-or.png' : K + 'letsgo.png'} className="lc-letsgo absolute left-[36px] top-[298px] block h-[54px] w-[321px] max-w-none" />
 
         <div className="absolute left-[16px] top-[372px] h-px w-[361px] bg-[#eff0f1]" />
         <div className="absolute left-[16px] top-[384px] grid w-[361px] grid-cols-3 text-center text-[16px] leading-[20px]">
