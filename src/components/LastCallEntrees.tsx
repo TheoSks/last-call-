@@ -1,4 +1,5 @@
 import { titleStyle, INK, useChrono } from './chrono'
+import { useDA } from './FondXP'
 
 const A = '/figma/course/lastcall'
 
@@ -30,7 +31,9 @@ function Etoiles({ items }: { items: Etoile[] }) {
         animation-duration: ${CYCLE}s; animation-iteration-count: infinite; animation-delay: var(--d); animation-fill-mode: both; }
       .lc-etoile { filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(170,200,255,.8)); animation-name: lc-pop; }
       .lc-bonus  { filter: drop-shadow(0 0 3px rgba(255,255,255,.9)); animation-name: lc-bonus; }
+      .lc-or .lc-etoile { filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 5px rgba(255,214,120,.85)); }
       .lc-eclat  { background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(190,215,255,.55) 35%, rgba(150,120,255,0) 70%); animation-name: lc-eclat; }
+      .lc-or .lc-eclat { background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,226,150,.55) 35%, rgba(242,185,53,0) 70%); }
       .lc-rayons { background:
           linear-gradient(90deg, transparent 0%, rgba(255,255,255,.9) 50%, transparent 100%) center / 100% 1.5px no-repeat,
           linear-gradient(0deg,  transparent 0%, rgba(255,255,255,.9) 50%, transparent 100%) center / 1.5px 100% no-repeat;
@@ -83,6 +86,7 @@ const ETOILES_ENCART: Etoile[] = [
  *  « Chrono départ » et bouton JOUER. Seule la texture de la face est une image. */
 const LISERE_CARTE = 'linear-gradient(180deg,#e3ecff 0%,#8fb2ff 60%,#6a7dff 100%)'
 export function CarteCarrouselLC({ onOpen }: { onOpen: () => void }) {
+  if (useDA() === 'noir-or') return <CarteCarrouselLCOr onOpen={onOpen} />
   return (
     <button type="button" onClick={onOpen} aria-label="Last Call : ta sélection d'expert en 1 clic. Jouer"
       className="relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px] cursor-pointer border-0 bg-transparent p-0 text-left" data-node-id="292:57486">
@@ -111,6 +115,83 @@ export function CarteCarrouselLC({ onOpen }: { onOpen: () => void }) {
           boxShadow: '0 5px 12px rgba(5,5,18,.3), 0 2px 0 #ffea01, inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.5)' }}>
         <span className="text-black" style={{ font: 'italic 700 20px/24px "Betclic Condensed"' }}>JOUER</span>
       </span>
+    </button>
+  )
+}
+
+/** v4 « noir nuit & or » · carte carrousel « projecteurs or » — Figma 405:21044 (146×148), validée le 15 déc.
+ *  Scène construite en code : fond noir chaud + motif or du fond A2-T1 (mini, 45 % : l'export du fond est un peu plus lumineux que le motif seul), lumière ambiante or,
+ *  deux faisceaux de projecteur depuis les coins hauts (dégradé or, flou Figma 5 = 2,5 px CSS, mode « screen »), lampes, sol de scène.
+ *  Bord or métal 2,5 px, relief or → bronze, badge noir et or, halo or chaud. Les projecteurs balaient doucement
+ *  la scène (animation, coupée si l'utilisateur réduit les animations). */
+const OR_METAL = '#FFF6D2 0%, #FFD96A 20%, #F2B935 45%, #B97A0E 75%, #FFE08A 100%'
+const FAISCEAU = 'linear-gradient(180deg, rgba(255,233,168,.95) 0%, rgba(247,198,74,.6) 40%, rgba(217,150,28,0) 100%)'
+/** Faisceau : polygone (coordonnées de la face, haut à -6 px) qui pivote autour de sa lampe. */
+function Faisceau({ pts, ox, anim }: { pts: string; ox: number; anim: string }) {
+  return (
+    <span aria-hidden className="lc-faisceau absolute left-0 top-[-6px] block h-[124px] w-[146px]"
+      style={{ transformOrigin: `${ox}px 0`, animationName: anim, filter: 'blur(2.5px)', mixBlendMode: 'screen', opacity: .8 }}>
+      <span className="absolute inset-0 block" style={{ clipPath: `polygon(${pts})`, background: FAISCEAU }} />
+    </span>
+  )
+}
+const lueur = (w: number, h: number, x: number, y: number, bg: string, blur: number, cls = '') =>
+  <span aria-hidden className={`absolute block rounded-full ${cls}`} style={{ left: x, top: y, width: w, height: h, background: bg, filter: `blur(${blur}px)`, mixBlendMode: 'screen' }} />
+export function CarteCarrouselLCOr({ onOpen }: { onOpen: () => void }) {
+  return (
+    <button type="button" onClick={onOpen} aria-label="Last Call : ta sélection d'expert en 1 clic. Jouer"
+      className="lc-or relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px] cursor-pointer border-0 bg-transparent p-0 text-left" data-node-id="405:21044"
+      style={{ filter: 'drop-shadow(0 2px 7px rgba(255,184,48,.4))' }}>
+      {/* Relief : socle or → bronze, contour or 5 px */}
+      <span aria-hidden className="absolute left-0 top-[30px] block h-[118px] w-[146px] rounded-[22px]"
+        style={{ border: '5px solid transparent', background: 'linear-gradient(180deg,#E8A92A,#9A600A 60%,#5C3806) padding-box, linear-gradient(180deg,#FFE58A,#F0B637 45%,#8E5A08) border-box' }} />
+      {/* Face : la scène */}
+      <span aria-hidden className="absolute left-0 top-[24px] block h-[118px] w-[146px] overflow-hidden rounded-[22px]"
+        style={{ background: 'linear-gradient(180deg,#2E1F0A 0%,#1A1106 55%,#0D0904 100%)', isolation: 'isolate' }}>
+        <img alt="" src="/figma/fond-v4/fond-noir-or@2x.jpg" className="absolute block max-w-none" style={{ left: -25, top: -298, width: 196.5, height: 426, opacity: .45 }} />
+        {lueur(130, 90, 8, 22, 'radial-gradient(closest-side, rgba(242,185,53,.38) 0%, rgba(185,122,14,.15) 55%, rgba(92,56,6,0) 100%)', 5, 'lc-ambiance')}
+        <Faisceau pts="14px 0, 30px 0, 78px 124px, 2px 124px" ox={22} anim="lc-proj-g" />
+        <Faisceau pts="116px 0, 132px 0, 144px 124px, 68px 124px" ox={124} anim="lc-proj-d" />
+        {lueur(36, 22, 4, -11, 'radial-gradient(closest-side, #fff 0%, rgba(255,231,160,.8) 35%, rgba(224,168,46,0) 100%)', 1.5, 'lc-lampe')}
+        {lueur(36, 22, 106, -11, 'radial-gradient(closest-side, #fff 0%, rgba(255,231,160,.8) 35%, rgba(224,168,46,0) 100%)', 1.5, 'lc-lampe lc-lampe-d')}
+        {lueur(150, 34, -2, 92, 'radial-gradient(closest-side, rgba(255,224,138,.8) 0%, rgba(242,185,53,.4) 45%, rgba(138,90,10,0) 100%)', 2, 'lc-sol')}
+        {/* bord or métal 2,5 px (dégradé diagonal), à l'intérieur de la face */}
+        <span className="absolute inset-0 block rounded-[22px]"
+          style={{ border: '2.5px solid transparent', background: `linear-gradient(135deg, ${OR_METAL}) border-box`,
+            WebkitMask: 'linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', mask: 'linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0)' }} />
+      </span>
+      <Etoiles items={[{ x: 126, y: 42, s: 7, d: 0 }, { x: 9, y: 86, s: 5, d: .8 }, { x: 128, y: 108, s: 4, d: 1.6 }]} />
+      {/* Badge « LAST CALL » noir et or */}
+      <span aria-hidden className="absolute left-[26px] top-[10px] flex h-[28px] w-[95px] items-center justify-center rounded-[14px]"
+        style={{ border: '2px solid transparent', background: `linear-gradient(180deg,#1e1709,#07060a) padding-box, linear-gradient(180deg, ${OR_METAL}) border-box`,
+          boxShadow: '0 0 7px rgba(216,183,57,.45), 0 2px 4px rgba(0,0,0,.35)' }}>
+        <span className="absolute left-[10px] right-[2px] top-0 block h-[1px]" style={{ background: 'linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.35),rgba(255,255,255,0))' }} />
+        <span className="relative whitespace-nowrap text-white" style={{ font: '800 italic 12px/14px Betclic' }}>LAST CALL</span>
+      </span>
+      <p className="absolute left-0 top-[52px] m-0 w-[146px] text-center" style={{ font: '800 italic 14px/16px Betclic', ...titleStyle(1.5) }}>
+        Ta sélection<br />d’expert en 1 clic
+      </p>
+      <span aria-hidden className="absolute left-[18px] top-[98px] flex h-[30px] w-[110px] items-center justify-center rounded-[16px]"
+        style={{ border: '1px solid #ffee00',
+          background: 'radial-gradient(ellipse 60% 95% at 50% 30%, #ffee00 0%, rgba(255,204,0,0) 100%), #ffcc00',
+          boxShadow: '0 5px 12px rgba(5,5,18,.3), 0 2px 0 #ffea01, inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(255,255,255,.5)' }}>
+        <span className="text-black" style={{ font: 'italic 700 20px/24px "Betclic Condensed"' }}>JOUER</span>
+      </span>
+      <style>{`
+        /* projecteurs : chaque faisceau pivote autour de sa lampe, en sens opposé, et respire un peu */
+        .lc-faisceau { animation-duration: 5.2s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: transform, opacity; }
+        @keyframes lc-proj-g { 0% { transform: rotate(-8deg); opacity: .65; } 50% { opacity: .9; } 100% { transform: rotate(10deg); opacity: .7; } }
+        @keyframes lc-proj-d { 0% { transform: rotate(8deg); opacity: .7; } 50% { opacity: .9; } 100% { transform: rotate(-10deg); opacity: .65; } }
+        .lc-lampe { animation: lc-lampe 2.6s ease-in-out infinite alternate; }
+        .lc-lampe-d { animation-delay: -1.3s; }
+        @keyframes lc-lampe { from { opacity: .75; transform: scale(.9); } to { opacity: 1; transform: scale(1.08); } }
+        /* le sol suit les faisceaux : la flaque de lumière glisse et s'intensifie quand ils se croisent */
+        .lc-sol { animation: lc-sol 5.2s ease-in-out infinite alternate; }
+        @keyframes lc-sol { 0% { transform: translateX(-6px) scaleX(.92); opacity: .8; } 50% { opacity: 1; } 100% { transform: translateX(6px) scaleX(1.04); opacity: .85; } }
+        .lc-ambiance { animation: lc-amb 5.2s ease-in-out infinite alternate; }
+        @keyframes lc-amb { from { opacity: .8; } to { opacity: 1; } }
+        @media (prefers-reduced-motion: reduce) { .lc-faisceau, .lc-lampe, .lc-sol, .lc-ambiance { animation: none; } }
+      `}</style>
     </button>
   )
 }

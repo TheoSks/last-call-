@@ -57,7 +57,8 @@ Une étape à la fois, validation avant la suivante. L'ancienne DA (Smart Tipste
 | v4-2 | Habillage or : logo (tickets or #FFE272 → #B08C00), encre des titres et ombres dures brun or #2B1A03 (variable CSS, suit la DA), étoiles du tirage à lueur or, éclat et voile de fin du tirage en or chaud (boule inchangée), en-tête des listes au scroll = fond pattern fondu (`367:20607`), icône Duo sélectionnée à l'encre | flow `359:73419` | ⏳ construit, à valider |
 | v4-3 | Choix du pari : texte d'intro « Choisis ton pari, ta sélection d'expert arrive en 1 clic… », timer DS, « 4 max », tuile sélectionnée blanche | `359:73449` (variante `377:20593`) | à faire |
 | v4-4 | Cartes de sélection : « Nom X. » jockey + entraîneur avec icône jumelles, ligne « N combinaisons » sous le titre, cote du Duo sans libellé | `359:73606`, `359:74119`, `367:20607` | à faire |
-| v4-5 | Carte du carrousel or, tags Last Call (panier, Mes paris) et bandeau « Lets go ! » (Pari validé) | `359:73914`, `359:73972`, `359:74043` | à faire |
+| v4-5a | Carte du carrousel « projecteurs or » (choisie le 15 déc.) : scène noir chaud + motif or, 2 faisceaux de projecteur animés (balayage depuis les lampes, sol de scène qui suit), bord or métal, relief or → bronze, badge noir et or, étoiles à lueur or | `405:21044` | ⏳ construit, à valider (fait avant v4-3, sur demande) |
+| v4-5b | Tags Last Call (panier, Mes paris) et bandeau « Lets go ! » (Pari validé) | `359:73972`, `359:74043` | à faire |
 | v4-6 | Modale « Comment ça marche ? » sur le bouton « ? » (texte provisoire en attendant Alexis) | `387:20755` | à faire |
 | v4-7 | Non-partant (cas max) : carte grisée + bottom sheet « Relancer ma sélection » (+ bouton dans le panneau) | `389:21817` | à faire |
 | v4-8 | Reprend v3-4 à v3-6 : pop-in « chevaux partis », race page live, race page 6 bis | `359:74485`, `359:74438` | à faire |
