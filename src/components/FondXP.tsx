@@ -1,10 +1,30 @@
-import { createContext, useContext } from 'react'
+import { createContext, useContext, type ReactNode, type ImgHTMLAttributes } from 'react'
 
 /** Direction artistique des écrans plein écran Last Call.
  *  « noir-or » : v4 (15 déc.), fond Casino Elite noir nuit + motif or · « smart-tipster » : DA d'origine (v1 → v3). */
 export type DA = 'noir-or' | 'smart-tipster'
 export const DAContext = createContext<DA>('noir-or')
 export const useDA = () => useContext(DAContext)
+
+/** Encre des titres et ombres dures, selon la DA : violet nuit (#2a0a6b, d'origine) ou brun or (#2B1A03, v4).
+ *  Posée en variable CSS (--lc-ink, --lc-ink-rgb) sur l'écran : tous les contours et ombres la suivent. */
+const ENCRE = { 'noir-or': ['#2B1A03', '43 26 3'], 'smart-tipster': ['#2a0a6b', '42 10 107'] } as const
+export function DAProvider({ da, children }: { da: DA; children: ReactNode }) {
+  const [ink, rgb] = ENCRE[da]
+  return (
+    <DAContext.Provider value={da}>
+      <div style={{ display: 'contents', ['--lc-ink' as string]: ink, ['--lc-ink-rgb' as string]: rgb }}>{children}</div>
+    </DAContext.Provider>
+  )
+}
+
+/** Logo « LC / Logo Last Call » : tickets violets (d'origine) ou dégradé or #FFE272 → #D8B739 → #B08C00 (v4, Figma 359:73455). */
+export const useLogo = (petit = false) => useDA() === 'noir-or'
+  ? (petit ? '/figma/fond-v4/lc-logo-or-34.svg' : '/figma/fond-v4/lc-logo-or.svg')
+  : (petit ? '/figma/mesparis/lc-logo.svg' : '/figma/config/3c94f561fbb7725219b5e9915ce59583e8c73b29.svg')
+export function LogoLC({ petit, alt = 'Last Call', ...rest }: { petit?: boolean } & ImgHTMLAttributes<HTMLImageElement>) {
+  return <img alt={alt} src={useLogo(petit)} {...rest} />
+}
 
 /** Fond de tous les écrans plein écran Last Call, selon la DA choisie dans le panneau. */
 export default function FondXP({ stars = true }: { stars?: boolean }) {

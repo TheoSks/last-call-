@@ -1,4 +1,4 @@
-import FondXP from '../components/FondXP'
+import FondXP, { LogoLC } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { INK } from '../components/chrono'
 import { betInfo, type Pari } from '../pari'
@@ -27,7 +27,7 @@ export default function ValideXP({ pari, chevaux, mise, onClose, onMesParis }: {
         className="absolute left-[16px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">
         <img alt="" src={C + 'd00aeb26dd525989ab5a6afffa3c07c96ddea90f.svg'} className="block size-[20px] max-w-none" />
       </button>
-      <img alt="Last Call" src={C + '3c94f561fbb7725219b5e9915ce59583e8c73b29.svg'} className="absolute left-[152.5px] top-[84px] h-[49.1px] w-[88px] max-w-none" />
+      <LogoLC className="absolute left-[152.5px] top-[84px] h-[49.1px] w-[88px] max-w-none" />
       <button type="button" aria-label="Comment jouer"
         className="absolute left-[341px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)]">
         <p className={`${sf} whitespace-nowrap text-[17px] font-bold leading-[normal] text-white`}>?</p>

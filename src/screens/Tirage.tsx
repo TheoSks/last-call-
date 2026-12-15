@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import FondXP from '../components/FondXP'
+import FondXP, { LogoLC, useDA, type DA } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { titleStyle } from '../components/chrono'
 
@@ -42,6 +42,15 @@ const ASPIRE = Array.from({ length: 14 }, (_, i) => (i / 14) * Math.PI * 2 + .3)
 const GERBE: [number, number][] = [[-150, -120], [160, -95], [-175, 70], [140, 135], [-40, -190], [45, 185], [195, 10], [-200, -20]] // étincelles projetées
 /** Voile clair de fin de tirage, repris tel quel au début de la révélation (raccord invisible). */
 export const VOILE = `radial-gradient(circle at ${CX}px ${CY}px, #ffffff 0%, rgba(240,234,255,.96) 35%, rgba(214,200,255,.9) 70%, rgba(190,170,255,.85) 100%)`
+/** DA v4 « noir nuit & or » : les lueurs violettes / bleues de l'éclat et du voile passent en or chaud
+ *  (la boule de cristal elle-même ne change pas). */
+const OR: [string, string][] = [
+  ['235,225,255', '255,240,205'], ['230,220,255', '255,238,200'], ['240,234,255', '255,246,224'], ['220,205,255', '255,232,180'],
+  ['214,200,255', '255,228,170'], ['200,170,255', '255,214,120'], ['190,170,255', '240,200,110'], ['180,140,255', '216,183,57'],
+  ['149,0,255', '176,120,0'], ['92,156,255', '110,70,8'], ['227,237,255', '255,242,210'], ['143,179,255', '255,210,110'],
+  ['#e6dcff', '#fff0c8'], ['#b48cff', '#d8b739'],
+]
+export const teinte = (css: string, da: DA) => da === 'noir-or' ? OR.reduce((c, [v, o]) => c.split(v).join(o), css) : css
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v))
 const easeOut = (x: number) => 1 - (1 - x) ** 3
@@ -61,6 +70,8 @@ function kf(t: number, k: [number, number][], ease = easeOut) {
 export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone: () => void }) {
   const fige = new URLSearchParams(location.search).get('t')
   const [t, setT] = useState(fige ? Number(fige) : 0)
+  const da = useDA()
+  const T = (css: string) => teinte(css, da)
   const canvas = useRef<HTMLCanvasElement>(null)
   const images = useCristal()
   const [pret, setPret] = useState(false)
@@ -124,7 +135,7 @@ export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone:
       <canvas ref={canvas} width={786} height={1080} className="absolute left-0 top-[27.5px] h-[540px] w-[393px]"
         style={{ opacity: .7 + .3 * apparition, transform: `scale(${echelle * coup})`, transformOrigin: '196px 392px', willChange: 'transform' }} />
       {/* lumière intérieure : la boule s'illumine sans perdre ses couleurs */}
-      {coeur > 0 && <div className="pointer-events-none absolute rounded-full" style={{ ...centre(230 * k, 230 * k), opacity: coeur, transform: `scale(${coup})`, background: 'radial-gradient(closest-side, rgba(255,255,255,.95) 0%, rgba(235,225,255,.55) 45%, rgba(200,170,255,0) 100%)', mixBlendMode: 'screen' }} />}
+      {coeur > 0 && <div className="pointer-events-none absolute rounded-full" style={{ ...centre(230 * k, 230 * k), opacity: coeur, transform: `scale(${coup})`, background: T('radial-gradient(closest-side, rgba(255,255,255,.95) 0%, rgba(235,225,255,.55) 45%, rgba(200,170,255,0) 100%)'), mixBlendMode: 'screen' }} />}
 
       {/* charge : grains de lumière aspirés vers le cœur de la boule */}
       {charge > 0 && charge < 1 && ASPIRE.map((a, i) => {
@@ -133,40 +144,40 @@ export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone:
         const r = bd / 2 + 14 + 160 * (1 - doux(q))   // glissent jusqu'au bord de la boule et s'y fondent
         const ang = a + q * .5                         // léger tourbillon
         return <div key={i} className="pointer-events-none absolute rounded-full"
-          style={{ ...centre(10, 10), transform: `translate(${Math.cos(ang) * r}px, ${Math.sin(ang) * r}px) scale(${1.2 - .5 * q})`, opacity: Math.sin(Math.PI * q) * .9, background: 'radial-gradient(closest-side, #fff 30%, rgba(200,170,255,.7) 60%, rgba(180,140,255,0))', willChange: 'transform, opacity' }} />
+          style={{ ...centre(10, 10), transform: `translate(${Math.cos(ang) * r}px, ${Math.sin(ang) * r}px) scale(${1.2 - .5 * q})`, opacity: Math.sin(Math.PI * q) * .9, background: T('radial-gradient(closest-side, #fff 30%, rgba(200,170,255,.7) 60%, rgba(180,140,255,0))'), willChange: 'transform, opacity' }} />
       })}
 
       {/* le logo reste au-dessus de la boule quand elle pulse */}
-      <img alt="Last Call" src="/figma/config/3c94f561fbb7725219b5e9915ce59583e8c73b29.svg" className="absolute left-[132px] top-[100px] h-[72.6px] w-[130px] max-w-none" />
+      <LogoLC className="absolute left-[132px] top-[100px] h-[72.6px] w-[130px] max-w-none" />
 
-      {/* éclat (t = 3 s) : bloom violet, rayons qui tournent, lumière, trait horizontal, ondes, étincelles, flash */}
+      {/* éclat (t = 3 s) : bloom (violet, or en v4), rayons qui tournent, lumière, trait horizontal, ondes, étincelles, flash */}
       {u > 2.98 && <>
-        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(900, 900), opacity: bloom.o, transform: `scale(${bloom.s})`, background: 'radial-gradient(closest-side, rgba(180,140,255,.8) 0%, rgba(149,0,255,.55) 35%, rgba(92,156,255,.3) 65%, rgba(92,156,255,0) 100%)' }} />
+        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(900, 900), opacity: bloom.o, transform: `scale(${bloom.s})`, background: T('radial-gradient(closest-side, rgba(180,140,255,.8) 0%, rgba(149,0,255,.55) 35%, rgba(92,156,255,.3) 65%, rgba(92,156,255,0) 100%)') }} />
         <div className="pointer-events-none absolute" style={{ ...centre(960, 960), opacity: rayons.o, transform: `scale(${rayons.s}) rotate(${rayons.r}deg)`, willChange: 'transform, opacity' }}>
           <svg viewBox="-480 -480 960 960" className="size-full" style={{ filter: 'blur(3px)' }}>
-            <defs><radialGradient id="lcRayC" cx="0" cy="0" r="470" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#fff" /><stop offset=".4" stopColor="#e6dcff" stopOpacity=".7" /><stop offset="1" stopColor="#b48cff" stopOpacity="0" /></radialGradient></defs>
+            <defs><radialGradient id="lcRayC" cx="0" cy="0" r="470" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor="#fff" /><stop offset=".4" stopColor={T('#e6dcff')} stopOpacity=".7" /><stop offset="1" stopColor={T('#b48cff')} stopOpacity="0" /></radialGradient></defs>
             {RAYS.map(([a, b, c, d], i) => <polygon key={i} points={`0,0 ${a},${b} ${c},${d}`} fill="url(#lcRayC)" />)}
           </svg>
         </div>
-        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(420 * k, 420 * k), opacity: lumiere.o, transform: `scale(${lumiere.s})`, background: 'radial-gradient(closest-side, #fff 0%, rgba(230,220,255,.8) 35%, rgba(180,140,255,0) 100%)' }} />
-        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(700, 8), opacity: trait.o * .7, transform: `scaleX(${trait.sx})`, background: 'radial-gradient(closest-side, #fff, rgba(255,255,255,0))' }} />
-        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(760, 80), opacity: trait.o * .8, transform: `scaleX(${trait.sx})`, background: 'radial-gradient(closest-side, rgba(200,170,255,.5), rgba(180,140,255,0))' }} />
+        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(420 * k, 420 * k), opacity: lumiere.o, transform: `scale(${lumiere.s})`, background: T('radial-gradient(closest-side, #fff 0%, rgba(230,220,255,.8) 35%, rgba(180,140,255,0) 100%)') }} />
+        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(700, 8), opacity: trait.o * .7, transform: `scaleX(${trait.sx})`, background: T('radial-gradient(closest-side, #fff, rgba(255,255,255,0))') }} />
+        <div className="pointer-events-none absolute rounded-full" style={{ ...centre(760, 80), opacity: trait.o * .8, transform: `scaleX(${trait.sx})`, background: T('radial-gradient(closest-side, rgba(200,170,255,.5), rgba(180,140,255,0))') }} />
         {[onde2, onde1].map((o, i) => (
-          <div key={i} className="pointer-events-none absolute rounded-full" style={{ ...centre(200 * k, 200 * k), opacity: o.o, transform: `scale(${o.s})`, background: 'radial-gradient(closest-side, rgba(255,255,255,0) 80%, rgba(220,205,255,.55) 90%, #fff 95%, rgba(200,170,255,.5) 97.5%, rgba(180,140,255,0) 100%)', willChange: 'transform, opacity' }} />
+          <div key={i} className="pointer-events-none absolute rounded-full" style={{ ...centre(200 * k, 200 * k), opacity: o.o, transform: `scale(${o.s})`, background: T('radial-gradient(closest-side, rgba(255,255,255,0) 80%, rgba(220,205,255,.55) 90%, #fff 95%, rgba(200,170,255,.5) 97.5%, rgba(180,140,255,0) 100%)'), willChange: 'transform, opacity' }} />
         ))}
         {GERBE.map(([x, y], i) => {
           const k = clamp((u - 3.02 - i * .03) / .75)
           if (k <= 0 || k >= 1) return null
           const d = easeOut(k)
           return <div key={i} className="pointer-events-none absolute" style={{ ...centre(26, 26), opacity: Math.min(1, k * 8) * (1 - doux(k)), transform: `translate(${x * d}px, ${y * d}px) scale(${1 - .5 * k}) rotate(${k * 90}deg)`, willChange: 'transform, opacity' }}>
-            <svg viewBox="-13 -13 26 26" className="size-full"><polygon points="0,-13 2,-2 13,0 2,2 0,13 -2,2 -13,0 -2,-2" fill="#e6dcff" /></svg>
+            <svg viewBox="-13 -13 26 26" className="size-full"><polygon points="0,-13 2,-2 13,0 2,2 0,13 -2,2 -13,0 -2,-2" fill={T('#e6dcff')} /></svg>
           </div>
         })}
       </>}
 
       {/* éclat final (Figma 103:27548) */}
       <div className="absolute rounded-full"
-        style={{ ...centre(360 * k, 360 * k), opacity: eclat, transform: `scale(${.6 + .4 * eclat})`, background: 'radial-gradient(closest-side, #fff 0%, rgba(227,237,255,.8) 35%, rgba(143,179,255,0) 100%)' }} />
+        style={{ ...centre(360 * k, 360 * k), opacity: eclat, transform: `scale(${.6 + .4 * eclat})`, background: T('radial-gradient(closest-side, #fff 0%, rgba(227,237,255,.8) 35%, rgba(143,179,255,0) 100%)') }} />
 
       {/* étoiles scintillantes (positions de chaque image du storyboard) */}
       {ETOILES.map((set, p) => {
@@ -177,12 +188,12 @@ export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone:
           const pop = easeBack(clamp((t - DEBUTS[p] - i * .04) / .3))
           const scint = .75 + .25 * Math.sin(t * 5 + i * 1.7)
           const box = s * 38 / 22 // l'export inclut la lueur de l'étoile
-          return <img key={p + '-' + i} alt="" src="/figma/tirage/etoile.png" className="absolute block max-w-none"
+          return <img key={p + '-' + i} alt="" src={da === 'noir-or' ? '/figma/tirage/etoile-or.png' : '/figma/tirage/etoile.png'} className="absolute block max-w-none"
             style={{ left: x + s / 2 - box / 2, top: y + s / 2 - box / 2, width: box, height: box, opacity: o * scint * sortie * clamp(pop), transform: `scale(${pop}) rotate(${t * 20 + i * 30}deg)` }} />
         })
       })}
 
-      {flash > 0 && <div className="pointer-events-none absolute inset-0" style={{ opacity: flash, background: `radial-gradient(circle at ${bx}px ${by}px, #fff 0%, rgba(255,255,255,.75) 25%, rgba(235,225,255,.25) 55%, rgba(235,225,255,0) 80%)` }} />}
+      {flash > 0 && <div className="pointer-events-none absolute inset-0" style={{ opacity: flash, background: T(`radial-gradient(circle at ${bx}px ${by}px, #fff 0%, rgba(255,255,255,.75) 25%, rgba(235,225,255,.25) 55%, rgba(235,225,255,0) 80%)`) }} />}
 
       <p key={phase} className={`${phase < 3 ? 'lc-pop ' : ''}absolute left-0 top-[720px] w-[393px] text-center font-['Betclic'] text-[22px] font-extrabold italic leading-[26px]`}
         style={{ ...titleStyle(2), ...(phase === 3 && { transform: `scale(${kf(u, [[3, .7], [3.18, 1.08], [3.42, 1]], doux)})`, opacity: doux(clamp((u - 3) / .16)) }) }}>
@@ -193,7 +204,7 @@ export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone:
         <div className="h-[12px] w-[354px]" />
         <div className="h-[5px] w-[134px] rounded-[8px] bg-white" />
       </div>
-      {voile > 0 && <div className="pointer-events-none absolute inset-0" style={{ opacity: voile, background: VOILE }} />}
+      {voile > 0 && <div className="pointer-events-none absolute inset-0" style={{ opacity: voile, background: T(VOILE) }} />}
       <StatusLegal />
     </div>
   )

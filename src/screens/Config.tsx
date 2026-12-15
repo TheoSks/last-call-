@@ -1,11 +1,11 @@
-import FondXP, { useDA } from '../components/FondXP'
+import FondXP, { useDA, LogoLC } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, type BetType, type Pari } from '../pari'
 
 /** « Choix du pari » — Figma Last-Call : Config A 27:21692 (type de pari seul)
  *  et Config B 27:21893 (type de pari + nombre de chevaux). Haut d'écran repris du prototype v1. */
 const A = '/figma/config/'
-const INK = '#2a0a6b'
+const INK = 'var(--lc-ink, #2a0a6b)'
 const betclic = "font-['Betclic'] font-extrabold italic leading-[normal]"
 const sfBold = 'font-[family-name:var(--font\\/family\\/bodytext)] font-bold leading-[normal]'
 const sfMed = 'font-[family-name:var(--font\\/family\\/bodytext)] font-medium'
@@ -15,8 +15,9 @@ const titre = { color: '#fff', WebkitTextStroke: `4px ${INK}`, paintOrder: 'stro
 function Tile({ k, selected, onPick }: { k: BetType; selected: boolean; onPick: () => void }) {
   const t = betInfo(k)
   const sizeA = t.a === 'DUO' ? 'text-[14px]' : 'text-[13px]'
+  const da = useDA()
   const icon = selected
-    ? k === 'duo'
+    ? k === 'duo' && da === 'smart-tipster' // icône Duo sélectionnée exportée en violet : en v4 elle prend l'encre via le masque
       ? <img alt="" src={A + '44f161cc628d13bf3b021500441666cf321257cb.svg'} className="block size-[22px] max-w-none" />
       : <span className="block size-[22px]" style={{ background: INK, WebkitMask: `url(${A + t.icon}.svg) center/contain no-repeat`, mask: `url(${A + t.icon}.svg) center/contain no-repeat` }} />
     : <img alt="" src={A + t.icon + '.svg'} className="block size-[22px] max-w-none" />
@@ -24,14 +25,14 @@ function Tile({ k, selected, onPick }: { k: BetType; selected: boolean; onPick: 
     <button type="button" onClick={onPick} aria-pressed={selected} aria-label={t.label}
       className={`relative flex h-[66px] w-[77px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[3px] overflow-clip rounded-[12px] transition-[transform,background-color] duration-150 active:scale-[0.96] ${selected ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
       {icon}
-      <p className={`${betclic} ${sizeA} whitespace-nowrap ${selected ? 'text-[#2a0a6b]' : 'text-white'}`}>{t.a}</p>
-      {t.b && <p className={`${sfBold} whitespace-nowrap text-[10px] ${selected ? 'text-[#2a0a6b]' : 'text-white'}`}>{t.b}</p>}
+      <p className={`${betclic} ${sizeA} whitespace-nowrap ${selected ? 'text-[var(--lc-ink)]' : 'text-white'}`}>{t.a}</p>
+      {t.b && <p className={`${sfBold} whitespace-nowrap text-[10px] ${selected ? 'text-[var(--lc-ink)]' : 'text-white'}`}>{t.b}</p>}
     </button>
   )
 }
 
 function Badge({ n }: { n: number }) {
-  return <div className="flex size-[22px] shrink-0 items-center justify-center rounded-[11px] bg-white"><p className={`${betclic} text-[13px] text-[#2a0a6b]`}>{n}</p></div>
+  return <div className="flex size-[22px] shrink-0 items-center justify-center rounded-[11px] bg-white"><p className={`${betclic} text-[13px] text-[var(--lc-ink)]`}>{n}</p></div>
 }
 
 const Grille = ({ type, set }: { type: BetType; set: (k: BetType) => void }) => (
@@ -64,7 +65,7 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
         <p className={`${sfBold} whitespace-nowrap text-[17px] text-white`}>?</p>
       </button>
 
-      <img alt="Last Call" src={A + '3c94f561fbb7725219b5e9915ce59583e8c73b29.svg'} className="absolute left-[108.5px] top-[124px] h-[98.233px] w-[176px] max-w-none" />
+      <LogoLC className="absolute left-[108.5px] top-[124px] h-[98.233px] w-[176px] max-w-none" />
 
       {/* pastille course (Figma « LC / Pastille course », Contenu=Ville) : R1C4 · drapeau · ville, sans heure (Last Call = 2 min avant le départ) */}
       <div className="absolute left-1/2 top-[230px] flex -translate-x-1/2 items-center gap-[8px] overflow-clip rounded-[99px] border border-solid border-[rgba(255,255,255,0.6)] bg-[rgba(0,0,0,0.45)] py-[5px] pl-[6px] pr-[14px]">

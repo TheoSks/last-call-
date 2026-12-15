@@ -53,8 +53,8 @@ Une étape à la fois, validation avant la suivante. L'ancienne DA (Smart Tipste
 
 | Étape | Changement | Node(s) Figma | État |
 |---|---|---|---|
-| v4-1 | Fond noir nuit & or (Casino Elite dark + texture T1 + pattern or + halos) sur tous les écrans XP ; faisceaux Smart Tipster masqués ; question « Direction artistique » dans le panneau (v4 par défaut, DA d'origine gardée) | `359:73449` (fond `359:78665`) | ⏳ construit, à valider |
-| v4-2 | Habillage or : logo (tickets or), ombres de texte brunes, étoiles dorées du tirage, en-tête des listes noir nuit / pattern au scroll | flow `359:73419` | à faire |
+| v4-1 | Fond noir nuit & or (Casino Elite dark + texture T1 + pattern or + halos) sur tous les écrans XP ; faisceaux Smart Tipster masqués ; question « Direction artistique » dans le panneau (v4 par défaut, DA d'origine gardée) | `359:73449` (fond `359:78665`) | ✅ validé (15 déc.) |
+| v4-2 | Habillage or : logo (tickets or #FFE272 → #B08C00), encre des titres et ombres dures brun or #2B1A03 (variable CSS, suit la DA), étoiles du tirage à lueur or, éclat et voile de fin du tirage en or chaud (boule inchangée), en-tête des listes au scroll = fond pattern fondu (`367:20607`), icône Duo sélectionnée à l'encre | flow `359:73419` | ⏳ construit, à valider |
 | v4-3 | Choix du pari : texte d'intro « Choisis ton pari, ta sélection d'expert arrive en 1 clic… », timer DS, « 4 max », tuile sélectionnée blanche | `359:73449` (variante `377:20593`) | à faire |
 | v4-4 | Cartes de sélection : « Nom X. » jockey + entraîneur avec icône jumelles, ligne « N combinaisons » sous le titre, cote du Duo sans libellé | `359:73606`, `359:74119`, `367:20607` | à faire |
 | v4-5 | Carte du carrousel or, tags Last Call (panier, Mes paris) et bandeau « Lets go ! » (Pari validé) | `359:73914`, `359:73972`, `359:74043` | à faire |

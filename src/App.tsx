@@ -16,7 +16,7 @@ import MesParis from './screens/MesParis'
 import { selection } from './partants'
 import { usePari, betInfo } from './pari'
 import { parcours, useOptions, type StepId } from './state'
-import { DAContext } from './components/FondXP'
+import { DAProvider } from './components/FondXP'
 
 /** Démo des itérations : téléphone au centre, panneau de contrôle à droite.
  *  `?capture` rend l'écran seul en 393×852 (comparaisons Figma | build). */
@@ -67,13 +67,13 @@ export default function App() {
     step === 'mesparis' ? <MesParis pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
   if (new URLSearchParams(location.search).has('capture'))
-    return <DAContext.Provider value={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{screen}</div></DAContext.Provider>
+    return <DAProvider da={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{screen}</div></DAProvider>
 
   return (
     <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 56, padding: 24, boxSizing: 'border-box', background: 'radial-gradient(1200px 800px at 50% 45%, #1d1640, #0f0d17)' }}>
       {/* téléphone et panneau groupés au centre, côte à côte, même hauteur */}
       <main data-tour="phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
-        <Phone><DAContext.Provider value={o.da}>{screen}</DAContext.Provider></Phone>
+        <Phone><DAProvider da={o.da}>{screen}</DAProvider></Phone>
       </main>
       <Panel kPari={betInfo(pari.type).n} labelPari={betInfo(pari.type).label} o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} />
       {tour && <Onboarding step={step} goStep={setStep} onFin={finTour} />}

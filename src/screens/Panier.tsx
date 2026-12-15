@@ -1,4 +1,5 @@
 import Header from '../figma/course/Header'
+import { LogoLC } from '../components/FondXP'
 import { betInfo, type BetType, type Pari } from '../pari'
 import { nbCombinaisons } from '../partants'
 
@@ -16,7 +17,7 @@ export function TagLC({ className = '' }: { className?: string }) {
     <div role="img" aria-label="Last Call" className={`box-border h-[20px] w-[52px] shrink-0 rounded-[6px] p-[.5px] ${className}`}
       style={{ background: 'linear-gradient(90deg, #c3d7ff, #a5c2ff)', boxShadow: '0 1px 0 #a6c2fe' }}>
       <div className="relative size-full overflow-hidden rounded-[5.5px] bg-cover bg-center" style={{ backgroundImage: "url('/figma/panier/tag-lc-fond.png')" }}>
-        <img alt="" src="/figma/mesparis/lc-logo.svg" className="absolute block max-w-none" style={{ left: 8.5, top: 0.01, width: 34, height: 18.98 }} />
+        <LogoLC petit alt="" className="absolute block max-w-none" style={{ left: 8.5, top: 0.01, width: 34, height: 18.98 }} />
       </div>
     </div>
   )

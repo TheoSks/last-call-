@@ -17,8 +17,9 @@ export function useChrono(): string {
   return `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
 }
 
-/** Titres de la DA Last Call : blanc, contour encre (#2a0a6b) à l'extérieur, ombre dure encre de 2 px. */
-export const INK = '#2a0a6b'
+/** Titres de la DA Last Call : blanc, contour encre à l'extérieur, ombre dure encre de 2 px.
+ *  Encre = variable CSS posée par DAProvider (violet #2a0a6b d'origine, brun or #2B1A03 en v4). */
+export const INK = 'var(--lc-ink, #2a0a6b)'
 export const titleStyle = (stroke: number) => ({
   color: '#fff', WebkitTextStroke: `${stroke * 2}px ${INK}`, paintOrder: 'stroke fill' as const, textShadow: `0 2px 0 ${INK}`,
 })

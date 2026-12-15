@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
-import FondXP from '../components/FondXP'
+import FondXP, { LogoLC, useDA } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
-import { VOILE } from './Tirage'
+import { VOILE, teinte } from './Tirage'
 import { INK, titleStyle, useChrono } from '../components/chrono'
 import TimerDepart from '../components/TimerDepart'
 import { betInfo, type Pari } from '../pari'
@@ -82,7 +82,7 @@ function Ligne({ p, haute, i, simple }: { p: Partant; haute: boolean; i: number;
     <div className="lc-in flex items-center py-[12px]" style={{ height: haute ? 80 : 56, gap: simple ? 12 : 8, paddingLeft: simple ? 16 : 12, paddingRight: simple ? 16 : 12, ...entree(i, base, pas) }}>
       <div className="flex shrink-0 items-center" style={{ width: simple ? 66 : 64, gap: simple ? 10 : 8 }}>
         <div className="flex size-[26px] items-center justify-center rounded-[7px] bg-white" style={{ boxShadow: `0 2px 0 ${INK}` }}>
-          <p className={`${betclic} text-[15px] text-[#2a0a6b]`}>{p.num}</p>
+          <p className={`${betclic} text-[15px] text-[var(--lc-ink)]`}>{p.num}</p>
         </div>
         <img alt="" src={`${R}casaque-${p.num}.png`} className="block h-[34px] w-[30px] max-w-none" />
       </div>
@@ -149,6 +149,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
   format: FormatA; pari: Pari; nChevaux: number; tirage: number; setTirage: (f: (x: number) => number) => void; relance?: boolean
   cta?: string; onClose: () => void; onRelance: () => void; onRelanceFin: () => void; onAjouter: () => void
 }) {
+  const da = useDA()
   const chrono = useChrono()
   const t = betInfo(pari.type)
   const fige = new URLSearchParams(location.search).get('rt')
@@ -201,7 +202,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
           {/* ticket simple : fond image échancré, bord dégradé 4 px, lueur bleue + ombre dure */}
           <div className="absolute left-[16px]" style={{ top: TOP, width: W, height: H, filter: 'drop-shadow(0 6px 0 #3a3fc9) drop-shadow(0 0 7px rgba(143,178,255,.6))' }}>
             <div className="size-full" style={{ clipPath: `path('${encoche(W, H, 20, cy, 0, 11)}')`, background: `url(${R}fond-ticket.webp) center/cover` }}>
-              <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 8px rgba(42,10,107,.35)' }} />
+              <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 8px rgb(var(--lc-ink-rgb) / .35)' }} />
             </div>
           </div>
           <svg className="pointer-events-none absolute left-[16px] overflow-visible" style={{ top: TOP }} width={W} height={H}>
@@ -214,14 +215,14 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         </> : <>
         {/* ticket holographique : aura, cadre irisé échancré, fond, filets */}
         <div className="absolute left-[4px] rounded-[40px] opacity-[.28]" style={{ top: TOP - 20, width: 385, height: H + 40, background: HOLO, filter: 'blur(32px)' }} />
-        <div className="absolute left-[16px]" style={{ top: TOP - 8, width: 361, height: H + 16, filter: 'drop-shadow(0 12px 11px rgba(42,10,107,.35))' }}>
+        <div className="absolute left-[16px]" style={{ top: TOP - 8, width: 361, height: H + 16, filter: 'drop-shadow(0 12px 11px rgb(var(--lc-ink-rgb) / .35))' }}>
           <div className="size-full" style={{ background: HOLO, clipPath: `path('${encoche(361, H + 16, 28, cy + 8, 0, 11)}')` }} />
         </div>
         <div className="absolute left-[24px]" style={{ top: TOP, width: W, height: H, clipPath: `path('${encoche(W, H, 20, cy, 8, 11)}')`, background: `url(${R}fond-ticket.webp) center/cover` }}>
-          <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 8px rgba(42,10,107,.3)' }} />
+          <div className="absolute inset-0" style={{ boxShadow: 'inset 0 0 8px rgb(var(--lc-ink-rgb) / .3)' }} />
         </div>
         <svg className="pointer-events-none absolute left-[24px] overflow-visible" style={{ top: TOP }} width={W} height={H}>
-          <path d={encoche(W, H, 20, cy, 8, 11)} fill="none" stroke={INK} strokeOpacity={.85} strokeWidth={2.4} clipPath="url(#lcFond)" />
+          <path d={encoche(W, H, 20, cy, 8, 11)} fill="none" style={{ stroke: INK }} strokeOpacity={.85} strokeWidth={2.4} clipPath="url(#lcFond)" />
           <clipPath id="lcFond"><path d={encoche(W, H, 20, cy, 8, 11)} /></clipPath>
           <path d={encoche(335, H - 10, 15, cy - 5, 13, 16)} transform="translate(5 5)" fill="none" stroke="rgba(255,255,255,.45)" strokeWidth={1} />
         </svg>
@@ -230,7 +231,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         {/* contenu du ticket */}
         <div className="absolute flex flex-col" style={{ left: X, top: TOP, width: W, height: H }}>
           <div className="relative h-[54px] shrink-0">
-            <img alt="Last Call" src={C + '3c94f561fbb7725219b5e9915ce59583e8c73b29.svg'} className="absolute top-[12px] h-[32px] w-[57.33px] max-w-none" style={{ left: P }} />
+            <LogoLC className="absolute top-[12px] h-[32px] w-[57.33px] max-w-none" style={{ left: P }} />
             <div className={`${sf} absolute top-[13.5px] text-right`} style={{ right: P }}>
               <p className="text-[12px] font-bold leading-[14px] text-white">R1C4 · Prix Allez France</p>
               <p className="mt-[2px] text-[11px] font-medium leading-[13px] text-white/75">Saint-Cloud</p>
@@ -296,7 +297,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         <div className="h-[12px] w-[354px]" />
         <div className="h-[5px] w-[134px] rounded-[8px] bg-white" />
       </div>
-      {intro && <div className="lc-dissipe pointer-events-none absolute inset-0" style={{ background: VOILE }} />}
+      {intro && <div className="lc-dissipe pointer-events-none absolute inset-0" style={{ background: teinte(VOILE, da) }} />}
       <StatusLegal />
     </div>
   )
@@ -312,6 +313,7 @@ const ZONE_FLOU = 127   // hauteur du flou progressif sous le bandeau (jusqu'au-
 /** Flou progressif façon Apple Music : couches de backdrop-filter de plus en plus fortes vers le haut,
  *  chacune masquée en dégradé, + léger voile de la couleur du fond. Apparaît avec le défilement. */
 function FlouHaut({ force }: { force: number }) {
+  if (useDA() === 'noir-or') return <EnTetePattern force={force} />
   const couches = [[4, 100], [8, 94], [16, 87], [28, 80], [40, 72]] // [blur px, % de la zone couverte] : fort sous tout l'en-tête, transition juste au-dessus des cartes
   return (
     <div className="pointer-events-none absolute left-0 z-[5] w-[393px]" style={{ top: HAUT_LISTE, height: ZONE_FLOU, opacity: force }}>
@@ -320,6 +322,19 @@ function FlouHaut({ force }: { force: number }) {
         return <div key={px} className="absolute inset-0" style={{ backdropFilter: `blur(${px}px)`, WebkitBackdropFilter: `blur(${px}px)`, maskImage: m, WebkitMaskImage: m }} />
       })}
       <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(97,86,210,.85), rgba(97,86,210,.7) 60%, rgba(97,86,210,0))' }} />
+    </div>
+  )
+}
+/** v4 « noir nuit & or » — « En-tête · fond pattern (fondu bas) » (Figma 367:20607) : au défilement, les cartes
+ *  passent sous une copie du fond lui-même (pattern or visible, même cadrage que l'écran), opaque jusqu'à 80 %
+ *  de sa hauteur puis fondue vers le bas. Un léger flou en dessous adoucit la transition. */
+const ZONE_PATTERN = 140
+function EnTetePattern({ force }: { force: number }) {
+  const m = 'linear-gradient(180deg, #000 0, #000 80%, transparent 100%)'
+  return (
+    <div className="pointer-events-none absolute left-0 z-[5] w-[393px]" style={{ top: HAUT_LISTE, height: ZONE_PATTERN, opacity: force }}>
+      <div className="absolute inset-0" style={{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', maskImage: m, WebkitMaskImage: m }} />
+      <div className="absolute inset-0" style={{ background: `#050512 url(/figma/fond-v4/fond-noir-or@2x.jpg) 0 ${-HAUT_LISTE}px / 393px 852px no-repeat`, maskImage: m, WebkitMaskImage: m }} />
     </div>
   )
 }
