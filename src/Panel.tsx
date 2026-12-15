@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { forcerDepart, relancerChrono, useSecondes } from './components/chrono'
+import { departForce, forcerDepart, relancerChrono, useSecondes } from './components/chrono'
 import { parcours, RECOMMANDE, type Options, type StepId } from './state'
 
 /** Panneau de contrôle de la démo.
@@ -98,7 +98,7 @@ const bouton = (actif: boolean) => ({ flex: 1, padding: '9px 10px', borderRadius
 
 export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari, np, onNonPartant }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
   const steps = parcours(o)
-  const secondes = useSecondes()
+  useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
   const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const nav = (d: number) => { const s = steps[i + d]; if (s) goStep(s.id) }
@@ -181,9 +181,9 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
 
   // v4-8a : départ de la course (chrono à 0) → pop-in « Les chevaux sont partis ! »
   const depart = (
-    <Question titre="Départ de la course (cas de test)" aide="Met le chrono à 0 : la pop-in « Les chevaux sont partis ! » s'ouvre.">
+    <Question titre="Départ de la course (cas de test)" aide="Met le chrono à 0 et ouvre la pop-in « Les chevaux sont partis ! ». Elle ne s'ouvre jamais seule quand le chrono arrive à 0.">
       <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={forcerDepart} disabled={secondes === 0} style={bouton(secondes > 0)}>Faire partir les chevaux</button>
+        <button onClick={forcerDepart} disabled={departForce()} style={bouton(!departForce())}>Faire partir les chevaux</button>
         <button onClick={relancerChrono} style={bouton(true)}>Chrono à 1:58</button>
       </div>
     </Question>

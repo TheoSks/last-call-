@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react'
  *  (comme sur le board Figma), puis décompte réel à la seconde, bloqué à 0:00. */
 const START = 118
 let t0 = Date.now()
-// v4-8a : le panneau peut forcer le départ (chrono à 0) ou relancer le décompte ; `?parti` part d'office (captures)
-if (new URLSearchParams(location.search).has('parti')) t0 -= START * 1000
+// v4-8a : le panneau peut forcer le départ (chrono à 0) ou relancer le décompte ; `?parti` part d'office (captures).
+// La pop-in « Les chevaux sont partis ! » ne s'ouvre que sur ce départ forcé, jamais quand le chrono arrive à 0 tout seul.
+let force = new URLSearchParams(location.search).has('parti')
+if (force) t0 -= START * 1000
+export const departForce = () => force
 const abonnes = new Set<() => void>()
 const prevenir = () => abonnes.forEach(f => f())
-export const forcerDepart = () => { t0 = Date.now() - START * 1000; prevenir() }
-export const relancerChrono = () => { t0 = Date.now(); prevenir() }
+export const forcerDepart = () => { t0 = Date.now() - START * 1000; force = true; prevenir() }
+export const relancerChrono = () => { t0 = Date.now(); force = false; prevenir() }
 
 /** Secondes restantes avant le départ (rafraîchi chaque seconde). */
 export function useSecondes(): number {

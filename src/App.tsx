@@ -19,7 +19,7 @@ import { usePari, betInfo } from './pari'
 import { parcours, useOptions, type StepId } from './state'
 import { DAProvider } from './components/FondXP'
 import PopinDepart from './components/PopinDepart'
-import { useSecondes } from './components/chrono'
+import { departForce, useSecondes } from './components/chrono'
 
 /** Démo des itérations : téléphone au centre, panneau de contrôle à droite.
  *  `?capture` rend l'écran seul en 393×852 (comparaisons Figma | build). */
@@ -80,7 +80,7 @@ export default function App() {
     step === 'live' ? <CourseLive onBack={() => setStep('home')} /> :
     step === 'mesparis' ? <MesParis pari={pari} nums={sel().map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
-  // v4-8a · « Les chevaux sont partis ! » : par-dessus l'XP dès que le chrono est à 0 (les deux boutons quittent l'XP)
+  // v4-8a · « Les chevaux sont partis ! » : par-dessus l'XP, seulement sur départ forcé depuis le panneau (les deux boutons quittent l'XP)
   const ecran = <>{screen}<Depart step={step} onLive={() => setStep('live')} onFermer={() => setStep('course')} /></>
   if (new URLSearchParams(location.search).has('capture'))
     return <DAProvider da={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{ecran}</div></DAProvider>
@@ -101,5 +101,5 @@ export default function App() {
 const XP_PARIS: StepId[] = ['config', 'revelation', 'relance', 'mise']
 function Depart({ step, onLive, onFermer }: { step: StepId; onLive: () => void; onFermer: () => void }) {
   const s = useSecondes()
-  return s === 0 && XP_PARIS.includes(step) ? <PopinDepart onLive={onLive} onFermer={onFermer} /> : null
+  return departForce() && s === 0 && XP_PARIS.includes(step) ? <PopinDepart onLive={onLive} onFermer={onFermer} /> : null
 }
