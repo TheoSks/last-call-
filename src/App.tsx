@@ -7,7 +7,7 @@ import Home from './screens/Home'
 import Course from './screens/Course'
 import Config from './screens/Config'
 import Tirage from './screens/Tirage'
-import Revelation from './screens/Revelation'
+import Revelation, { type NonPartant } from './screens/Revelation'
 import Panier from './screens/Panier'
 import ValideXP from './screens/ValideXP'
 import Mise from './screens/Mise'
@@ -25,6 +25,8 @@ export default function App() {
   const [pari, setPari] = usePari()
   const [tirage, setTirage] = useState(0)   // n° du tirage (0 = 1er, +1 à chaque relance)
   const [mise, setMise] = useState(1)
+  // v4-7 · non-partant (cas de test, bouton du panneau) : `?np=7` le déclare d'office en capture, `&npferme` sans la bottom sheet
+  const [np, setNp] = useState<NonPartant | null>(() => { const q = new URLSearchParams(location.search); return q.has('np') ? { num: Number(q.get('np')) || 7, tirage: 0, sheet: !q.has('npferme') } : null })
   // présentation du panneau : à la première visite, puis via « ? Présentation »
   // règle : elle ne s'ouvre seule qu'une fois. Dès qu'elle s'affiche, elle est notée « vue » (même si on recharge
   // ou ferme l'onglet en cours de route) ; ensuite elle ne revient que par le bouton « ? Présentation ».
@@ -53,18 +55,26 @@ export default function App() {
   useEffect(() => { if (!steps.some(s => s.id === step)) setStep('revelation') }, [o])
   const i = steps.findIndex(s => s.id === step)
   const next = i >= 0 && i < steps.length - 1 ? () => setStep(steps[i + 1].id) : undefined
+  // sélection en cours : le non-partant est retiré dès la relance qui suit son annonce
+  const sel = () => selection(nChevaux, tirage, np && tirage > np.tirage ? [np.num] : [])
+  // déclare un non-partant dans la sélection affichée : Sunly (N°7, Figma) s'il y est, sinon le 3e cheval
+  const declarerNP = () => {
+    const s = sel(), p = s.find(c => c.num === 7) ?? s[Math.min(2, s.length - 1)]
+    setNp({ num: p.num, tirage, sheet: true }); setIntro(false); setStep('revelation')
+  }
+  const relancer = () => { setIntro(false); setStep('relance') }
 
   const screen =
     step === 'home' ? <Home onOpenRace={() => setStep('course')} /> :
     step === 'course' ? <Course key={o.entree} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} /> :
     step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} max={o.maxChevaux} timer={o.timer} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
-    step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setIntro(true); setStep('revelation') }} /> :
-    (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} onClose={() => setStep('course')} onRelance={() => { setIntro(false); setStep('relance') }} onRelanceFin={() => setStep('revelation')} cta={o.prise === 'B' ? 'Ajouter au panier' : 'Choisir ma mise'} onAjouter={() => setStep(o.prise === 'B' ? 'panier' : 'mise')} /> :
-    step === 'mise' ? <Mise pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :
-    step === 'panier' ? <Panier pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide-panier')} /> :
-    step === 'valide' ? <ValideXP pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
-    step === 'valide-panier' ? <Valide pari={pari} chevaux={selection(nChevaux, tirage)} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
-    step === 'mesparis' ? <MesParis pari={pari} nums={selection(nChevaux, tirage).map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
+    step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setNp(null); setIntro(true); setStep('revelation') }} /> :
+    (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} np={np} onFermerNP={() => setNp(x => x && { ...x, sheet: false })} onRelancerNP={() => { setNp(x => x && { ...x, sheet: false }); relancer() }} onClose={() => setStep('course')} onRelance={relancer} onRelanceFin={() => setStep('revelation')} cta={o.prise === 'B' ? 'Ajouter au panier' : 'Choisir ma mise'} onAjouter={() => setStep(o.prise === 'B' ? 'panier' : 'mise')} /> :
+    step === 'mise' ? <Mise pari={pari} chevaux={sel()} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :
+    step === 'panier' ? <Panier pari={pari} nums={sel().map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide-panier')} /> :
+    step === 'valide' ? <ValideXP pari={pari} chevaux={sel()} mise={mise} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
+    step === 'valide-panier' ? <Valide pari={pari} chevaux={sel()} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
+    step === 'mesparis' ? <MesParis pari={pari} nums={sel().map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
   if (new URLSearchParams(location.search).has('capture'))
     return <DAProvider da={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{screen}</div></DAProvider>
@@ -75,7 +85,7 @@ export default function App() {
       <main data-tour="phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <Phone><DAProvider da={o.da}>{screen}</DAProvider></Phone>
       </main>
-      <Panel kPari={betInfo(pari.type).n} labelPari={betInfo(pari.type).label} o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} />
+      <Panel kPari={betInfo(pari.type).n} labelPari={betInfo(pari.type).label} o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} np={np} onNonPartant={declarerNP} />
       {tour && <Onboarding step={step} goStep={setStep} onFin={finTour} />}
     </div>
   )

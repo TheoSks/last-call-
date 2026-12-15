@@ -20,9 +20,10 @@ export const PARTANTS: Partant[] = [
  *  Seuls 7 chevaux existent : à 7 chevaux, la relance remontre les mêmes. */
 const ORDRES = [[1, 4, 7, 9, 2, 11, 3], [2, 4, 9, 11, 1, 7, 3], [1, 7, 11, 2, 4, 9, 3], [4, 7, 2, 11, 9, 1, 3]]
 
-/** Les n chevaux choisis par l'IA au tirage v (0 = premier tirage), dans l'ordre des numéros. */
-export function selection(n: number, v = 0): Partant[] {
-  const ordre = ORDRES[v % ORDRES.length].slice(0, Math.max(2, Math.min(7, n)))
+/** Les n chevaux choisis par l'IA au tirage v (0 = premier tirage), dans l'ordre des numéros.
+ *  `exclus` : chevaux retirés (non-partants, v4-7). Seuls 7 chevaux existent : au cas max, un retrait laisse 6 chevaux. */
+export function selection(n: number, v = 0, exclus: number[] = []): Partant[] {
+  const ordre = ORDRES[v % ORDRES.length].filter(x => !exclus.includes(x)).slice(0, Math.max(2, Math.min(7, n)))
   return PARTANTS.filter(p => ordre.includes(p.num)).sort((a, b) => a.num - b.num)
 }
 

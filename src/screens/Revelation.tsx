@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type CSSProperties } from 'react'
 import BoutonAide from '../components/BoutonAide'
+import SheetNonPartant from '../components/SheetNonPartant'
 import FondXP, { LogoLC, useDA } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { VOILE, teinte } from './Tirage'
@@ -43,11 +44,11 @@ const Entree = createContext({ base: .25, pas: .07 })
 const entree = (i: number, base: number, pas: number) => ({ animationDelay: `${base + i * pas}s`, '--d': `${base + i * pas}s` } as CSSProperties)
 
 /** Nom, jockey · entraîneur et musique (5 dernières courses) — commun aux deux présentations. */
-function Infos({ p, musique }: { p: Partant; musique: boolean }) {
+function Infos({ p, musique, np = false }: { p: Partant; musique: boolean; np?: boolean }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-[4px]">
-      <p className={`${betclic} truncate text-[17px] leading-[20px] text-white`}>{p.nom}</p>
-      <div className={`${sf} flex h-[14px] items-center gap-[4px] whitespace-nowrap text-[12px] leading-[14px]`}>
+      <p className={`${betclic} truncate text-[17px] leading-[20px] text-white`} style={np ? { opacity: .5 } : undefined}>{p.nom}</p>
+      <div className={`${sf} flex h-[14px] items-center gap-[4px] whitespace-nowrap text-[12px] leading-[14px]`} style={np ? { opacity: .5 } : undefined}>
         <img alt="" src={R + 'jockey.png'} className="block size-[12px] max-w-none" />
         <span className="font-bold text-white">{p.jockey}</span>
         <span className="font-medium text-white/60">·</span>
@@ -55,7 +56,9 @@ function Infos({ p, musique }: { p: Partant; musique: boolean }) {
         <img alt="Entraîneur" src="/figma/fond-v4/jumelles.svg" className="block size-[12px] max-w-none" />
         <span className="font-medium text-white/80">{p.entr}</span>
       </div>
-      {musique && <div className="flex gap-[3px]">{p.musique.map((m, j) => <Tag key={j} v={m} />)}</div>}
+      {/* v4-7 : non-partant — la musique laisse place au statut (Figma 389:22203, SF Pro Bold 12, #FF8A80) */}
+      {np ? <p className={`${sf} flex h-[20px] items-center text-[12px] font-bold leading-[14px] text-[#ff8a80]`}>Non partant</p>
+        : musique && <div className="flex gap-[3px]">{p.musique.map((m, j) => <Tag key={j} v={m} />)}</div>}
     </div>
   )
 }
@@ -72,9 +75,9 @@ const Cote = ({ c }: { c: number }) => (
 /** Cote « information » (DS Turf « Cote selection / Results », mode Dark), sans fond de bouton.
  *  v4 (15 déc., Figma 359:73606) : sans le libellé « Cote », valeur seule en SF Pro Text Heavy Italic 18, calée à droite.
  *  Valeurs = cotes Gagnant de la page course (cohérence avec la race page). */
-const CoteInfo = ({ c }: { c: number }) => (
+const CoteInfo = ({ c, np = false }: { c: number; np?: boolean }) => (
   <div className="lc-in flex h-[40px] shrink-0 flex-col items-end justify-center" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
-    <p className={`${sf} text-[18px] font-black italic leading-[22px] text-white`}>{cote(c)}</p>
+    <p className={`${sf} text-[18px] font-black italic leading-[22px] text-white`} style={np ? { opacity: .5 } : undefined}>{np ? '–' : cote(c)}</p>
   </div>
 )
 
@@ -101,18 +104,20 @@ const H_CARTE = (haute: boolean) => (haute ? 80 : 72)
 /** Recalage horizontal de chaque chiffre dans sa tuile : le corps du chiffre (sans son ombre portée) est centré
  *  dans la tuile 36×30 — mesuré sur les exports num-N.png. */
 const NUM_DX: Record<number, number> = { 1: .45, 2: 0, 4: .3, 7: .15, 9: 0, 11: .6 }
-function Carte({ p, haute, i }: { p: Partant; haute: boolean; i: number }) {
+/** v4-7 (Figma 389:21911) : carte d'un non-partant — n° à 45 %, casaque à 40 %, nom, jockey et cote à 50 %, cote « – »,
+ *  « Non partant » à la place de la musique. Le verre de la carte ne change pas. */
+function Carte({ p, haute, i, np = false }: { p: Partant; haute: boolean; i: number; np?: boolean }) {
   const { base, pas } = useContext(Entree)
   return (
-    <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" style={{ height: H_CARTE(haute), ...entree(i, base - .15, pas + .01) }}>
+    <div className="lc-in lc-verre relative flex w-[361px] shrink-0 items-center rounded-[16px]" aria-label={np ? `${p.nom}, non partant` : undefined} style={{ height: H_CARTE(haute), ...entree(i, base - .15, pas + .01) }}>
       {/* tuile du n° resserrée (36×30) : le chiffre (≈ 21 px) y est centré, la casaque garde sa place dessous */}
-      <div className="lc-verre lc-verre-fin absolute left-0 top-0 h-[30px] w-[36px] overflow-hidden rounded-br-[12px] rounded-tl-[16px]">
+      <div className="lc-verre lc-verre-fin absolute left-0 top-0 h-[30px] w-[36px] overflow-hidden rounded-br-[12px] rounded-tl-[16px]" style={np ? { opacity: .45 } : undefined}>
         <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="absolute block h-[34.2px] w-[36px] max-w-none" style={{ left: NUM_DX[p.num] ?? 0, top: -5.1 }} />
       </div>
-      <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2 }} />
+      <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2, opacity: np ? .4 : 1 }} />
       <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[44px] pr-[12px]">
-        <Infos p={p} musique />
-        <CoteInfo c={p.cote} />
+        <Infos p={p} musique np={np} />
+        <CoteInfo c={p.cote} np={np} />
       </div>
     </div>
   )
@@ -146,7 +151,11 @@ function useRelance(actif: boolean, onFin: () => void, setV: (f: (x: number) => 
   return { r }
 }
 
-export default function Revelation({ format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, cta = 'Choisir ma mise', onClose, onRelance, onRelanceFin, onAjouter }: {
+/** Non-partant (v4-7) : cheval déclaré au tirage `tirage` ; `sheet` = bottom sheet ouverte. */
+export type NonPartant = { num: number; tirage: number; sheet: boolean }
+
+export default function Revelation({ format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, cta = 'Choisir ma mise', np = null, onFermerNP, onRelancerNP, onClose, onRelance, onRelanceFin, onAjouter }: {
+  np?: NonPartant | null; onFermerNP?: () => void; onRelancerNP?: () => void
   /** arrivée depuis le tirage : l'écran sort du voile clair sur lequel finit l'animation de la boule */
   intro?: boolean
   format: FormatA; pari: Pari; nChevaux: number; tirage: number; setTirage: (f: (x: number) => number) => void; relance?: boolean
@@ -159,7 +168,10 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
   const v = fige && Number(fige) >= .4 ? 1 : tirage               // n° du tirage affiché
   const { r } = useRelance(relance, onRelanceFin, setTirage)
   const rel = r !== null
-  const chevaux = selection(nChevaux, v)
+  // non-partant : grisé dans la sélection où il a été déclaré, retiré des sélections suivantes (relance)
+  const chevaux = selection(nChevaux, v, np && v > np.tirage ? [np.num] : [])
+  const npNum = np && v === np.tirage ? np.num : null
+  const npCheval = chevaux.find(p => p.num === npNum)
   const sortie = rel && r < .4 ? 1 - .65 * clamp(r / .3) : 1           // anciennes lignes estompées
   const actifs = !rel || r > 1.35                                      // boutons inactifs pendant la relance
   const rapportTxt = rel && r < 1.2 ? '…' : rapport(pari.type, chevaux)
@@ -199,7 +211,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       </p>
 
       <Entree.Provider value={entreeCtx}>
-      {format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> :
+      {format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} npNum={npNum} {...anim} /> :
        format === 'tuiles' ? <Tuiles chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> : <>
       <div className="lc-ticket pointer-events-none absolute left-0 top-0 h-full w-full" style={{ transformOrigin: `196.5px ${TOP + H / 2}px` }}>
         {simple ? <>
@@ -303,6 +315,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       </div>
       {intro && <div className="lc-dissipe pointer-events-none absolute inset-0" style={{ background: teinte(VOILE, da) }} />}
       <StatusLegal />
+      {npCheval && np?.sheet && !rel && <SheetNonPartant cheval={npCheval} onFermer={() => onFermerNP?.()} onRelancer={() => onRelancerNP?.()} />}
     </div>
   )
 }
@@ -342,21 +355,26 @@ function EnTetePattern({ force }: { force: number }) {
     </div>
   )
 }
-function Liste({ chevaux, haute, sortie, v }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string } & Anim) {
+function Liste({ chevaux, haute, sortie, v, npNum = null }: { chevaux: Partant[]; haute: boolean; combis: number; rapport: string; chrono: string; npNum?: number | null } & Anim) {
   const gap = haute ? 8 : 6
   const ref = useRef<HTMLDivElement>(null)
   // haut : flou progressif sous l'en-tête (Apple Music) ; bas : fondu progressif au-dessus des boutons
   const [etat, setEtat] = useState({ haut: 0, bas: 0 })
   const maj = () => { const el = ref.current; if (el) setEtat({ haut: Math.min(1, el.scrollTop / 32), bas: Math.min(104, el.scrollHeight - el.scrollTop - el.clientHeight) }) }
   useEffect(() => { ref.current?.scrollTo({ top: 0 }); maj() }, [chevaux.length, v])
+  // v4-7 : à l'annonce d'un non-partant, sa carte est amenée en 3e position visible, au-dessus de la bottom sheet (Figma 389:21817)
+  useEffect(() => {
+    const k = chevaux.findIndex(p => p.num === npNum)
+    if (k > 2) ref.current?.scrollTo({ top: (k - 2) * (H_CARTE(haute) + gap), behavior: new URLSearchParams(location.search).has('capture') ? 'instant' : 'smooth' })
+  }, [npNum])
   const b = etat.bas
   // les cartes s'estompent aussi sous l'en-tête (lisibilité garantie du titre et du timer, même si le flou est mal rendu)
   const masque = `linear-gradient(180deg, rgba(0,0,0,.08) 0, rgba(0,0,0,.08) 64px, rgba(0,0,0,.45) 104px, #000 ${TOP - HAUT_LISTE}px, #000 calc(100% - ${b}px), rgba(0,0,0,.78) calc(100% - ${b * .8}px), rgba(0,0,0,.4) calc(100% - ${b * .55}px), rgba(0,0,0,.12) calc(100% - ${b * .3}px), rgba(0,0,0,0) calc(100% - ${b * .15}px))`
   return <>
     <div ref={ref} onScroll={maj} className="no-scrollbar absolute left-0 w-[393px] overflow-y-auto overscroll-contain"
       style={{ top: HAUT_LISTE, height: BAS_LISTE - HAUT_LISTE, WebkitMaskImage: masque, maskImage: masque }}>
-      <div className="flex flex-col items-start px-[16px] pb-[24px]" style={{ gap, opacity: sortie, paddingTop: TOP - HAUT_LISTE }}>
-        {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} />)}
+      <div className="flex flex-col items-start px-[16px]" style={{ gap, opacity: sortie, paddingTop: TOP - HAUT_LISTE, paddingBottom: npNum ? 200 : 24 /* v4-7 : place pour amener le non-partant au-dessus de la sheet */ }}>
+        {chevaux.map((p, i) => <Carte key={v + '-' + p.num} p={p} haute={haute} i={i} np={p.num === npNum} />)}
       </div>
     </div>
     <FlouHaut force={etat.haut} />

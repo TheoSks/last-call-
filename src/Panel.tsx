@@ -88,11 +88,11 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 }
 
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 5, tirage: 1, revelation: 3, relance: 3, mise: 2, panier: 1, valide: 2, 'valide-panier': 1 }
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 5, tirage: 1, revelation: 4, relance: 4, mise: 2, panier: 1, valide: 2, 'valide-panier': 1 }
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
-export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
+export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari, np, onNonPartant }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
   const steps = parcours(o)
   const i = steps.findIndex(s => s.id === step)
   const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
@@ -155,6 +155,12 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
           { v: 4, label: '4 chevaux', desc: labelPari === 'Quinté' ? 'Duo gagnant' : labelPari },
           { v: 6, label: '6 chevaux', desc: kPari + 2 >= 6 && labelPari !== 'Quinté' ? labelPari : 'Quatrio' },
           { v: 7, label: '7 chevaux', desc: 'Cas max · Quinté' }]} />
+      </Question>
+      <Question titre="Non-partant (cas de test)" aide="Un cheval de la sélection est déclaré non-partant : carte grisée et bottom sheet « Relancer ma sélection ». La relance le remplace.">
+        <button onClick={onNonPartant} disabled={step === 'relance' || !!np?.sheet}
+          style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,.16)', background: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.1)', color: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.4)' : '#fff', cursor: step === 'relance' || np?.sheet ? 'default' : 'pointer', font: `600 12.5px/1.2 ${SF}`, textAlign: 'left' }}>
+          {np?.sheet ? 'Non-partant annoncé' : 'Déclarer un non-partant'}
+        </button>
       </Question>
     </>) : (step === 'mise' || step === 'valide' || step === 'panier' || step === 'valide-panier') ? (<>
       {prise}
