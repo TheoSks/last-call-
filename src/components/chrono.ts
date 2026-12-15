@@ -3,12 +3,22 @@ import { useEffect, useState } from 'react'
 /** Compte à rebours du départ, partagé par tous les écrans : 1:58 à l'ouverture de la démo
  *  (comme sur le board Figma), puis décompte réel à la seconde, bloqué à 0:00. */
 const START = 118
-const t0 = Date.now()
+let t0 = Date.now()
+// v4-8a : le panneau peut forcer le départ (chrono à 0) ou relancer le décompte ; `?parti` part d'office (captures)
+if (new URLSearchParams(location.search).has('parti')) t0 -= START * 1000
+const abonnes = new Set<() => void>()
+const prevenir = () => abonnes.forEach(f => f())
+export const forcerDepart = () => { t0 = Date.now() - START * 1000; prevenir() }
+export const relancerChrono = () => { t0 = Date.now(); prevenir() }
 
 /** Secondes restantes avant le départ (rafraîchi chaque seconde). */
 export function useSecondes(): number {
   const [, tick] = useState(0)
-  useEffect(() => { const i = setInterval(() => tick(x => x + 1), 1000); return () => clearInterval(i) }, [])
+  useEffect(() => {
+    const f = () => tick(x => x + 1)
+    const i = setInterval(f, 1000); abonnes.add(f)
+    return () => { clearInterval(i); abonnes.delete(f) }
+  }, [])
   return Math.max(0, START - Math.floor((Date.now() - t0) / 1000))
 }
 

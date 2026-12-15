@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { forcerDepart, relancerChrono, useSecondes } from './components/chrono'
 import { parcours, RECOMMANDE, type Options, type StepId } from './state'
 
 /** Panneau de contrôle de la démo.
@@ -88,12 +89,15 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 }
 
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 5, tirage: 1, revelation: 4, relance: 4, mise: 2, panier: 1, valide: 2, 'valide-panier': 1 }
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 6, tirage: 1, revelation: 5, relance: 5, mise: 3, panier: 1, valide: 2, 'valide-panier': 1 }
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
+const bouton = (actif: boolean) => ({ flex: 1, padding: '9px 10px', borderRadius: 10, border: '1px solid rgba(255,255,255,.16)', background: actif ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.04)', color: actif ? '#fff' : 'rgba(255,255,255,.4)', cursor: actif ? 'pointer' : 'default', font: `600 12.5px/1.2 ${SF}`, textAlign: 'left' as const })
+
 export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari, np, onNonPartant }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
   const steps = parcours(o)
+  const secondes = useSecondes()
   const i = steps.findIndex(s => s.id === step)
   const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const nav = (d: number) => { const s = steps[i + d]; if (s) goStep(s.id) }
@@ -174,7 +178,16 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
       </div>
     )
 
-  const options = XP.includes(step) ? <>{da}{step === 'tirage' ? null : optionsEcran}</> : optionsEcran
+  // v4-8a : départ de la course (chrono à 0) → pop-in « Les chevaux sont partis ! »
+  const depart = (
+    <Question titre="Départ de la course (cas de test)" aide="Met le chrono à 0 : la pop-in « Les chevaux sont partis ! » s'ouvre.">
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button onClick={forcerDepart} disabled={secondes === 0} style={bouton(secondes > 0)}>Faire partir les chevaux</button>
+        <button onClick={relancerChrono} style={bouton(true)}>Chrono à 1:58</button>
+      </div>
+    </Question>
+  )
+  const options = XP.includes(step) ? <>{da}{step === 'tirage' ? null : optionsEcran}{['config', 'revelation', 'relance', 'mise'].includes(step) && depart}</> : optionsEcran
 
   return (
     <aside style={{
