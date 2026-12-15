@@ -13,6 +13,7 @@ import ValideXP from './screens/ValideXP'
 import Mise from './screens/Mise'
 import Valide from './screens/Valide'
 import MesParis from './screens/MesParis'
+import CourseLive from './screens/CourseLive'
 import { selection } from './partants'
 import { usePari, betInfo } from './pari'
 import { parcours, useOptions, type StepId } from './state'
@@ -36,7 +37,7 @@ export default function App() {
   useEffect(() => { if (tour) localStorage.setItem('lc-demo-tour', '1') }, [tour])
   const finTour = () => setTour(false)
   const [intro, setIntro] = useState(false) // révélation qui enchaîne directement sur le tirage       // mise de base du panier (× combinaisons)
-  const [step, setStep] = useState<StepId>(() => { const h = location.hash.slice(2) as StepId; return ['home','course','config','tirage','revelation','relance','mise','panier','valide','valide-panier','mesparis'].includes(h) ? h : 'home' })
+  const [step, setStep] = useState<StepId>(() => { const h = location.hash.slice(2) as StepId; return ['home','course','config','tirage','revelation','relance','mise','panier','valide','valide-panier','mesparis','live'].includes(h) ? h : 'home' })
   useEffect(() => { location.hash = '/' + step }, [step])
   useEffect(() => { if (step !== 'revelation') setIntro(false) }, [step])
   const steps = parcours(o)
@@ -76,10 +77,11 @@ export default function App() {
     step === 'panier' ? <Panier pari={pari} nums={sel().map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide-panier')} /> :
     step === 'valide' ? <ValideXP pari={pari} chevaux={sel()} mise={mise} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
     step === 'valide-panier' ? <Valide pari={pari} chevaux={sel()} mise={mise} entree={o.entree} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
+    step === 'live' ? <CourseLive onBack={() => setStep('home')} /> :
     step === 'mesparis' ? <MesParis pari={pari} nums={sel().map(p => p.num)} mise={mise} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
   // v4-8a · « Les chevaux sont partis ! » : par-dessus l'XP dès que le chrono est à 0 (les deux boutons quittent l'XP)
-  const ecran = <>{screen}<Depart step={step} onLive={() => setStep('course')} onFermer={() => setStep('course')} /></>
+  const ecran = <>{screen}<Depart step={step} onLive={() => setStep('live')} onFermer={() => setStep('course')} /></>
   if (new URLSearchParams(location.search).has('capture'))
     return <DAProvider da={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{ecran}</div></DAProvider>
 

@@ -16,7 +16,7 @@ export type Options = {
 
 export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', prise: 'A', da: 'noir-or', maxChevaux: 'plus2', timer: 'chrono' }
 
-export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis'
+export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis' | 'live'
 
 /** Parcours selon les options : prise de pari A (mise dans l'XP) ou B (panier). */
 export function parcours(o: Options): { id: StepId; label: string }[] {
@@ -35,6 +35,7 @@ export function parcours(o: Options): { id: StepId; label: string }[] {
       { id: 'valide' as StepId, label: 'Pari validé' },
     ]),
     { id: 'mesparis', label: 'Mes paris' },
+    { id: 'live', label: 'Course en live (après le départ)' },
   ]
 }
 

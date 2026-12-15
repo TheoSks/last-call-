@@ -31,6 +31,7 @@ function lieu(id: StepId, o: Options): { zone: Zone; chemin: string[] } {
     case 'valide': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'après « Valider »', 'confirmation du pari'] }
     case 'valide-panier': return { zone: 'Panier', chemin: ['Panier', 'après « Parier »', 'confirmation du pari'] }
     case 'mesparis': return { zone: 'Mes paris', chemin: ['Mes paris', 'En cours'] }
+    case 'live': return { zone: 'Turf', chemin: [...course, 'en live', 'après « Voir la course en live »'] }
   }
 }
 function Zone({ z, petit }: { z: Zone; petit?: boolean }) {

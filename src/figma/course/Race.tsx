@@ -111,3 +111,55 @@ export default function Race() {
     </div>
   );
 }
+
+/** v4-8b · bloc « Race » State=Live (Figma 294:57723, flow v3 « 10 · Race page live ») : fond #161A2E, séparateurs #2D3143,
+ *  textes blancs (70 % pour les sous-lignes), « 71’ • MT2 » + TV live en rouge, bouton « Betclic TV » vertical blanc.
+ *  Données de course gardées identiques à la page avant départ (le Figma live garde les valeurs par défaut du DS).
+ *  Icônes TV live et race_sprint exportées du Figma ; info et TV blanches = icônes de la page avant départ en blanc. */
+const masque = (src: string, couleur: string, taille: number) => (
+  <span aria-hidden className="block shrink-0" style={{ width: taille, height: taille, background: couleur, WebkitMask: `url(${src}) center/contain no-repeat`, mask: `url(${src}) center/contain no-repeat` }} />
+)
+const SepLive = () => <div className="h-px w-full shrink-0 bg-[#2d3143]" />
+
+export function RaceLive({ chrono = '71’ • MT2' }: { chrono?: string }) {
+  return (
+    <div className="flex size-full flex-col items-center bg-[#161a2e]" data-node-id="294:57723" data-name="Race · Live">
+      <div className="flex h-[44px] w-full shrink-0 items-center gap-[8px] px-[12px]">
+        <div className="flex min-w-px flex-1 items-center gap-[4px] py-[2px]">
+          <FlagFrFrance className="relative shrink-0 size-[16px]" />
+          <p className={`${body} truncate text-[12px] font-medium leading-[16px] text-white/70`} style={nums}>Saint-Cloud</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-[4px]">
+          <p className={`${body} whitespace-nowrap text-[12px] font-bold leading-[16px] text-[#ff4d59]`} style={nums}>{chrono}</p>
+          <img alt="" src="/figma/course/live/tv-live.png" className="block size-[20px] max-w-none" />
+        </div>
+      </div>
+      <SepLive />
+      <div className="flex h-[98px] w-full shrink-0 flex-col items-center justify-center gap-[8px] py-[12px]">
+        <div className="flex items-center justify-center gap-[8px]">
+          <div className="flex min-h-[24px] items-center rounded-[4px] bg-[#555b69] px-[4px] py-[2px]">
+            <p className={`${body} text-[16px] font-bold leading-[20px] tracking-[0.3px] text-white`} style={nums}>R1C4</p>
+          </div>
+          <p className={`${body} whitespace-nowrap text-[16px] font-bold leading-[20px] tracking-[0.3px] text-white`} style={nums}>Prix Allez France</p>
+        </div>
+        <div className="flex flex-col items-center gap-[2px]">
+          <div className="flex items-center gap-[4px]">
+            <img alt="" src="/figma/course/live/race-sprint.png" className="block size-[20px] max-w-none" />
+            <p className={`${body} whitespace-nowrap text-[12px] font-medium leading-[16px] text-white/70`} style={nums}>Plat • 40 000€ • 2100m • 9 partants</p>
+          </div>
+          <div className="flex items-center gap-[4px]">
+            <p className={`${body} whitespace-nowrap text-[12px] font-bold leading-[16px] text-white/70`} style={nums}>Course D • Départ en stalles</p>
+            <span className="flex size-[20px] items-center justify-center">{masque(imgInfoAlt, '#fff', 16)}</span>
+          </div>
+        </div>
+      </div>
+      <SepLive />
+      <div className="flex h-[60px] w-full shrink-0 items-start justify-center px-[12px] py-[4px]">
+        <button type="button" className="flex cursor-pointer flex-col items-center gap-[4px] rounded-[8px] px-[16px] py-[8px] active:bg-white/10">
+          {masque(imgBetclicTv, '#fff', 16)}
+          <p className={`${body} whitespace-nowrap text-[12px] font-bold leading-[16px] text-white`} style={nums}>Betclic TV</p>
+        </button>
+      </div>
+    </div>
+  )
+}
