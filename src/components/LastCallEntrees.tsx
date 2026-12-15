@@ -179,8 +179,9 @@ export function CarteCarrouselLCOr({ onOpen }: { onOpen: () => void }) {
       <style>{`
         /* projecteurs : chaque faisceau pivote autour de sa lampe, en sens opposé, et respire un peu */
         .lc-faisceau { animation-duration: 5.2s; animation-iteration-count: infinite; animation-timing-function: ease-in-out; animation-direction: alternate; will-change: transform, opacity; }
-        @keyframes lc-proj-g { 0% { transform: rotate(-9deg); opacity: .65; } 50% { opacity: .9; } 100% { transform: rotate(7deg); opacity: .7; } }
-        @keyframes lc-proj-d { 0% { transform: rotate(9deg); opacity: .7; } 50% { opacity: .9; } 100% { transform: rotate(-7deg); opacity: .65; } }
+        /* croisement léger : 2° au-delà de la pose Figma vers le centre au plus, puis les faisceaux s'écartent (9°) */
+        @keyframes lc-proj-g { 0% { transform: rotate(-2deg); opacity: .65; } 50% { opacity: .9; } 100% { transform: rotate(9deg); opacity: .7; } }
+        @keyframes lc-proj-d { 0% { transform: rotate(2deg); opacity: .7; } 50% { opacity: .9; } 100% { transform: rotate(-9deg); opacity: .65; } }
         /* le sol suit les faisceaux : la flaque de lumière glisse et s'intensifie quand ils se croisent */
         .lc-sol { animation: lc-sol 5.2s ease-in-out infinite alternate; }
         @keyframes lc-sol { 0% { transform: translateX(-6px) scaleX(.92); opacity: .8; } 50% { opacity: 1; } 100% { transform: translateX(6px) scaleX(1.04); opacity: .85; } }
