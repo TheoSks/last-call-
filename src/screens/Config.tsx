@@ -1,4 +1,4 @@
-import FondXP from '../components/FondXP'
+import FondXP, { useDA } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, type BetType, type Pari } from '../pari'
 
@@ -45,11 +45,15 @@ export default function Config({ variante, bouton = 'decouvrir', pari, setPari, 
 }) {
   const t = betInfo(pari.type)
   const nb = combinaisons(pari.type, pari.n)
+  const da = useDA()
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={variante === 'A' ? '27:21692' : '27:21893'}>
       <FondXP />
-      <div className="pointer-events-none absolute inset-[0_-11.2%_47.18%_39.95%]"><img alt="" src={A + 'a16d446a725f3407c9bc775a8f3a0fd78775f732.svg'} className="absolute inset-0 block size-full max-w-none" /></div>
-      <div className="pointer-events-none absolute inset-[-0.82%_35.37%_48%_-6.62%] -scale-x-100"><img alt="" src={A + 'f9250e59cc390293dcd661cd09506a832a5aa669.svg'} className="absolute inset-0 block size-full max-w-none" /></div>
+      {/* faisceaux lumineux de la DA Smart Tipster (masqués dans le Figma v4 noir nuit & or) */}
+      {da === 'smart-tipster' && <>
+        <div className="pointer-events-none absolute inset-[0_-11.2%_47.18%_39.95%]"><img alt="" src={A + 'a16d446a725f3407c9bc775a8f3a0fd78775f732.svg'} className="absolute inset-0 block size-full max-w-none" /></div>
+        <div className="pointer-events-none absolute inset-[-0.82%_35.37%_48%_-6.62%] -scale-x-100"><img alt="" src={A + 'f9250e59cc390293dcd661cd09506a832a5aa669.svg'} className="absolute inset-0 block size-full max-w-none" /></div>
+      </>}
 
       <button type="button" onClick={onClose} aria-label="Fermer"
         className="absolute left-[16px] top-[89px] z-10 flex size-[36px] cursor-pointer items-center justify-center overflow-clip rounded-[18px] bg-[rgba(255,255,255,0.12)] active:bg-[rgba(255,255,255,0.22)]">

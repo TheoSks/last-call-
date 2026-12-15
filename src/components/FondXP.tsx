@@ -1,7 +1,31 @@
-/** LC / Fond XP (image Smart Tipster) — composant Figma 1187:205252 (393×852) :
- *  image Smart Tipster, voile haut, motif d'étoiles, vignette bas. Fond de tous les écrans plein écran Last Call. */
-const A = '/figma/config/'
+import { createContext, useContext } from 'react'
+
+/** Direction artistique des écrans plein écran Last Call.
+ *  « noir-or » : v4 (15 déc.), fond Casino Elite noir nuit + motif or · « smart-tipster » : DA d'origine (v1 → v3). */
+export type DA = 'noir-or' | 'smart-tipster'
+export const DAContext = createContext<DA>('noir-or')
+export const useDA = () => useContext(DAContext)
+
+/** Fond de tous les écrans plein écran Last Call, selon la DA choisie dans le panneau. */
 export default function FondXP({ stars = true }: { stars?: boolean }) {
+  return useDA() === 'noir-or' ? <FondNoirOr /> : <FondSmartTipster stars={stars} />
+}
+
+/** v4 · « noir nuit & or » — export 2× du fond Figma de l'écran Choix du pari du flow B v4 (`359:73449`) :
+ *  Casino · Background dark=Dark (texture T1 désaturée + teinte or, voile noir), motif or brillant
+ *  (Union 1 à 100 %, Union 2 à 40 %, réglages du joueur), halos or haut et bas. */
+export function FondNoirOr() {
+  return (
+    <div className="pointer-events-none absolute left-0 top-0 h-[852px] w-[393px] overflow-clip bg-[#050512]" data-name="Fond · Casino · Background dark=Dark (A2-T1)">
+      <img alt="" src="/figma/fond-v4/fond-noir-or@2x.jpg" className="absolute inset-0 size-full max-w-none object-cover" />
+    </div>
+  )
+}
+
+/** LC / Fond XP (image Smart Tipster) — composant Figma 1187:205252 (393×852) :
+ *  image Smart Tipster, voile haut, motif d'étoiles, vignette bas. DA d'origine, gardée pour comparer. */
+const A = '/figma/config/'
+export function FondSmartTipster({ stars = true }: { stars?: boolean }) {
   return (
     <div className="pointer-events-none absolute left-0 top-0 h-[852px] w-[393px] overflow-clip bg-[#062519]" data-name="LC / Fond XP (image Smart Tipster)">
       <img alt="" src={A + '7e1391ff4f9e599c9cbb390cdcf0af6fadfa8a77.png'} className="absolute inset-0 size-full max-w-none object-cover" />

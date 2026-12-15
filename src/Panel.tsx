@@ -88,7 +88,9 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
 }
 
 /** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 2, revelation: 2, relance: 2, mise: 1, panier: 1, valide: 1, 'valide-panier': 1 }
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 3, tirage: 1, revelation: 3, relance: 3, mise: 2, panier: 1, valide: 2, 'valide-panier': 1 }
+/** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
+const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
 export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void }) {
   const steps = parcours(o)
@@ -108,8 +110,17 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
     </Question>
   )
 
+  // direction artistique : se règle sur tous les écrans plein écran Last Call
+  const da = (
+    <Question titre="Direction artistique" aide="L'habillage des écrans Last Call (plein écran).">
+      <Seg value={o.da} onChange={v => set({ da: v })} items={[
+        { v: 'noir-or', tag: 'v4', label: 'Noir nuit & or', desc: 'Fond noir, texture et motif or (piste Casino Elite, 15 déc.).', reco: true },
+        { v: 'smart-tipster', tag: 'v3', label: 'Smart Tipster (d\'origine)', desc: 'Fond violet et bleu des premières versions.' }]} />
+    </Question>
+  )
+
   // les options de l'écran affiché, et uniquement celles-là
-  const options =
+  const optionsEcran =
     step === 'course' ? (
       <Question titre="Où le joueur trouve Last Call">
         <Seg value={o.entree} onChange={v => set({ entree: v })} items={[
@@ -146,6 +157,8 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
         Pas de variante sur cet écran. Les écrans marqués <span style={{ color: BLEU, fontWeight: 600 }}>◆</span> dans le parcours en ont.
       </div>
     )
+
+  const options = XP.includes(step) ? <>{da}{step === 'tirage' ? null : optionsEcran}</> : optionsEcran
 
   return (
     <aside style={{

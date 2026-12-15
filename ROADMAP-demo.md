@@ -45,3 +45,19 @@ Figma validé le 11 déc. (flows A `174:47151` et B `233:39754`). Une étape à 
 | v3-5 | Race page live (redirection du bouton « Voir la course en live ») | `294:57720`, `294:58118` | à faire |
 | v3-6 | Prise de pari B : race page avec le même market et les mêmes chevaux cochés + betslip Sport (pas de context bar) | `294:57523` | à faire |
 | v3-a | Choix du pari : nombre de chevaux par défaut = celui du pari (Duo 2, Tertio 3, Quatrio 4), remis à chaque changement de type (demande Alexis, 11 déc.) | `174:51178` | ⏳ à valider |
+
+## v4 · DA « noir nuit & or » — report du flow B v4 (15 déc.)
+
+Source : page Figma « v4 · DA noir nuit & or » (`361:84867`), flow B v4 `359:73419` (fond A2-T1, réglages de pattern de `359:73449`).
+Une étape à la fois, validation avant la suivante. L'ancienne DA (Smart Tipster) reste disponible dans le panneau.
+
+| Étape | Changement | Node(s) Figma | État |
+|---|---|---|---|
+| v4-1 | Fond noir nuit & or (Casino Elite dark + texture T1 + pattern or + halos) sur tous les écrans XP ; faisceaux Smart Tipster masqués ; question « Direction artistique » dans le panneau (v4 par défaut, DA d'origine gardée) | `359:73449` (fond `359:78665`) | ⏳ construit, à valider |
+| v4-2 | Habillage or : logo (tickets or), ombres de texte brunes, étoiles dorées du tirage, en-tête des listes noir nuit / pattern au scroll | flow `359:73419` | à faire |
+| v4-3 | Choix du pari : texte d'intro « Choisis ton pari, ta sélection d'expert arrive en 1 clic… », timer DS, « 4 max », tuile sélectionnée blanche | `359:73449` (variante `377:20593`) | à faire |
+| v4-4 | Cartes de sélection : « Nom X. » jockey + entraîneur avec icône jumelles, ligne « N combinaisons » sous le titre, cote du Duo sans libellé | `359:73606`, `359:74119`, `367:20607` | à faire |
+| v4-5 | Carte du carrousel or, tags Last Call (panier, Mes paris) et bandeau « Lets go ! » (Pari validé) | `359:73914`, `359:73972`, `359:74043` | à faire |
+| v4-6 | Modale « Comment ça marche ? » sur le bouton « ? » (texte provisoire en attendant Alexis) | `387:20755` | à faire |
+| v4-7 | Non-partant (cas max) : carte grisée + bottom sheet « Relancer ma sélection » (+ bouton dans le panneau) | `389:21817` | à faire |
+| v4-8 | Reprend v3-4 à v3-6 : pop-in « chevaux partis », race page live, race page 6 bis | `359:74485`, `359:74438` | à faire |

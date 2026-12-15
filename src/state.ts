@@ -9,9 +9,10 @@ export type Options = {
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'  // 10 déc. : seule la Liste est gardée (les autres restent dans le code, hors panneau)
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
   prise: 'A' | 'B'                          // prise de pari : A = mise dans l'XP · B = panier (flow Figma d'origine)
+  da: 'noir-or' | 'smart-tipster'           // direction artistique des écrans plein écran (v4 noir nuit & or · DA d'origine)
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', prise: 'A' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'lignes', bouton: 'decouvrir', prise: 'A', da: 'noir-or' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis'
 
