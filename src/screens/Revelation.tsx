@@ -299,16 +299,16 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
         <div className="absolute inset-y-0" style={{ left: 0, width: zone.width * 2, transform: `translateX(${-zone.width * 1.6 + zone.width * 2.2 * clamp((r - .04) / .45)}px)`, background: 'linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(214,226,255,.25) 45%, rgba(255,255,255,.6) 50%, rgba(220,200,255,.25) 55%, rgba(255,255,255,0) 62%)' }} />
       </div>}
 
-      {/* v4-10 (Figma 432:21072, DS « Bottom Sheet Buttons set ») : boutons empilés pleine largeur —
-          Primary rouge « Ajouter la sélection » (722) au-dessus du Ghost ALT « Rejouer » (774, texte et icône refresh blancs) */}
-      <button type="button" onClick={onAjouter} disabled={!actifs}
-        className="absolute left-[16px] top-[722px] flex h-[44px] w-[361px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] px-[20px] transition-[transform,filter,opacity] duration-200 active:scale-[0.98] active:brightness-90" style={{ opacity: actifs ? 1 : .45 }}>
-        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>{cta}</p>
-      </button>
+      {/* boutons côte à côte (Figma 359:73606, choix du 16 déc. — la propal empilée 432:21072 n'est pas retenue) :
+          ButtonSecondary ALT blanc « Rejouer » + icône refresh, ButtonPrimary rouge « Ajouter la sélection » */}
       <button type="button" onClick={onRelance} disabled={!actifs}
-        className="absolute left-[16px] top-[774px] flex h-[44px] w-[361px] cursor-pointer items-center justify-center gap-[4px] rounded-[8px] bg-transparent px-[20px] transition-[transform,opacity,background-color] duration-200 active:scale-[0.98] active:bg-white/10" style={{ opacity: actifs ? 1 : .45 }}>
-        <img alt="" src={R + 'relancer.png'} className="block size-[20px] max-w-none" style={{ filter: 'brightness(0) invert(1)' }} />
-        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>Rejouer</p>
+        className="absolute left-[16px] top-[754px] flex h-[44px] w-[128px] cursor-pointer items-center justify-center gap-[4px] rounded-[8px] bg-white transition-[transform,opacity] duration-200 active:scale-[0.97]" style={{ opacity: actifs ? 1 : .45 }}>
+        <img alt="" src={R + 'relancer.png'} className="block size-[20px] max-w-none" />
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-black`}>Rejouer</p>
+      </button>
+      <button type="button" onClick={onAjouter} disabled={!actifs}
+        className="absolute left-[152px] top-[754px] flex h-[44px] w-[225px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] transition-[transform,filter,opacity] duration-200 active:scale-[0.98] active:brightness-90" style={{ opacity: actifs ? 1 : .45 }}>
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-white`}>{cta}</p>
       </button>
 
       <div className="absolute left-0 top-[818px] flex w-[393px] flex-col items-center pb-[8px] pt-[9px]">
@@ -326,7 +326,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
  *  La liste défile entre le titre et les boutons (cas max 7 chevaux, Figma 238:48819 / 238:49206) :
  *  fondu en bas tant qu'il reste des chevaux à voir, il disparaît en fin de liste. */
 type Anim = { sortie: number; lien: number; v: number }
-const BAS_LISTE = 714   // bas de la zone qui défile (8 px au-dessus du bouton rouge, v4-10 : boutons empilés à 722)
+const BAS_LISTE = 746   // bas de la zone qui défile (au-dessus des boutons)
 const HAUT_LISTE = 85   // la liste remonte jusque sous le bandeau légal : les cartes passent sous le titre et le timer
 const ZONE_FLOU = 127   // hauteur du flou progressif sous le bandeau (jusqu'au-dessus des cartes au repos)
 /** Flou progressif façon Apple Music : couches de backdrop-filter de plus en plus fortes vers le haut,
