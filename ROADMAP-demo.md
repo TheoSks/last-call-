@@ -77,6 +77,7 @@ Analyse du flow B v4 (`359:73419`) et des propositions posées sur la page `361:
 | v4-12 | Relance : la pastille « ✦ L'IA cherche une autre sélection… » n'existe plus dans le Figma 5b → la retirer (le reflet qui balaie la liste reste) | `359:73713` | à confirmer |
 | v4-13 | Non-partant : bouton de la sheet « Relancer ma sélection » → « Rejouer la sélection » | `389:21817` | à faire |
 | v4-14 | Carte Last Call du carrousel : relief retravaillé sans le trait marron (dégradé #E8A92A → #87560F, ombre douce sous la face) | `437:21208` | en attente de validation de la propal |
+| v4-15 | Cote favorite : la cote du cheval favori s'affiche en dégradé rouge-orange (diamant #FF2200 → #FF7A4C → #FF2200, même police Heavy Italic 18), les autres restent blanches ; sur la sélection, la relance, le cas max et le non-partant. Règle proposée : le favori = le cheval qui a la plus petite cote de toute la course (Cankoura, 3,0 sur la race page) | `359:73606`, `359:74119`, `367:20607`, `359:73807` | règle à valider |
 
 Déjà alignés (rien à faire) : cotes sans libellé en Heavy Italic 18 et valeurs de la race page, « 21 combinaisons » au cas max, textes du Choix du pari, pop-in de départ.
 
@@ -85,6 +86,6 @@ Points à trancher :
 - prise A : « Choisir ma mise » reste tel quel (le Figma ne montre que la prise B) ;
 - variante `377:20593` : la ligne « En Duo gagnant, chaque paire de chevaux compte. » sous l'encart combinaisons, absente du proto ;
 - étiquettes du tirage : fixes ou qui apparaissent l'une après l'autre ;
-- cote de Cankoura « 1,1 » dans `359:73606` et `359:74119` (3,0 ailleurs et dans le proto).
+- cote favorite : dans le Figma, le rouge est sur Cankoura « 1,1 » (`359:73606`, `359:74119`) mais sur Mirage d'Or « 11 » (`367:20607`, `359:73807`), qui n'est pas la plus petite cote ; garder 3,0 pour Cankoura (valeur de la race page) ou passer à 1,1 partout.
 
 À corriger dans le Figma (pas dans le proto) : faute « séléction » sur les 5 écrans de sélection et les 3 écrans de tirage ; écrans `389:21817` et `359:74485` encore en « Relancer / Ajouter au panier / Choisir ma mise » en fond ; carte 6 bis `359:74438` encore en « L'IA choisit tes chevaux ».
