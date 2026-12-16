@@ -126,7 +126,7 @@ function Carte({ p, haute, i, np = false }: { p: Partant; haute: boolean; i: num
 const Filet = ({ m = 12 }: { m?: number }) => <div className="h-px shrink-0 bg-white/[.18]" style={{ marginLeft: m, marginRight: m }} />
 
 /** Relance (storyboard 82:26127 → 81:25859), 1,5 s, sur place :
- *  0 → 0,4 s les lignes s'estompent, un reflet balaie la sélection une fois, « L'IA cherche une autre sélection… », boutons inactifs ;
+ *  0 → 0,4 s les lignes s'estompent, un reflet balaie la sélection une fois, boutons inactifs (pastille « L'IA cherche… » retirée en v4-12, absente du Figma 5b) ;
  *  0,4 → 1,2 s les nouvelles lignes entrent une à une (80 ms, fondu + 8 px), cotes puis rapport en dernier ; 1,5 s fin. */
 const RELANCE = 1.5
 function useRelance(actif: boolean, onFin: () => void, setV: (f: (x: number) => number) => void) {
@@ -293,10 +293,6 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       {/* relance : reflet holographique qui balaie la sélection une fois + message */}
       {rel && r < .6 && <div className="pointer-events-none absolute overflow-hidden" style={{ left: zone.left, top: zone.top, width: zone.width, height: zone.height, borderRadius: zone.r }}>
         <div className="absolute inset-y-0" style={{ left: 0, width: zone.width * 2, transform: `translateX(${-zone.width * 1.6 + zone.width * 2.2 * clamp((r - .04) / .45)}px)`, background: 'linear-gradient(115deg, rgba(255,255,255,0) 38%, rgba(214,226,255,.25) 45%, rgba(255,255,255,.6) 50%, rgba(220,200,255,.25) 55%, rgba(255,255,255,0) 62%)' }} />
-      </div>}
-      {rel && r < .55 && <div className="pointer-events-none absolute left-1/2 flex h-[34px] items-center rounded-[999px] border border-solid border-[rgba(255,255,255,0.35)] bg-[rgba(255,255,255,0.14)] px-[14px] backdrop-blur-[8px]"
-        style={{ top: zone.top + Math.min(zone.height * .42, 217), opacity: Math.min(clamp(r / .12), clamp((.55 - r) / .15)), transform: `translateX(-50%) scale(${.94 + .06 * clamp(r / .15)})` }}>
-        <p className={`${sf} whitespace-nowrap text-[13px] font-bold leading-[16px] text-white`}>✦ L’IA cherche une autre sélection…</p>
       </div>}
 
       <button type="button" onClick={onRelance} disabled={!actifs}
