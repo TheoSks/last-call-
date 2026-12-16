@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import type { Partant } from '../partants'
 
 /** Bottom sheet DS « Non-partant » (v4-7, Figma 389:21817 / sheet 389:22205) : voile, feuille blanche arrondie 40 px
- *  avec la texture rouge du DS, icône statut « negative », titre, texte et bouton « Relancer ma sélection ».
+ *  avec la texture rouge du DS, icône statut « negative », titre, texte et bouton « Rejouer la sélection ».
  *  Texture et icône exportées du Figma (icône sans le reste d'animation Lottie). */
 const N = '/figma/non-partant/'
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
@@ -53,7 +53,7 @@ export default function SheetNonPartant({ cheval, onFermer, onRelancer }: { chev
           </div>
           <button ref={ok} type="button" onClick={onRelancer}
             className={`${sf} flex h-[44px] w-full cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] text-[16px] font-bold leading-[20px] text-white transition-[transform,filter] duration-100 active:scale-[0.98] active:brightness-90`}>
-            Relancer ma sélection
+            Rejouer la sélection
           </button>
         </div>
 
