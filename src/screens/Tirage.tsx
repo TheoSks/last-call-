@@ -103,7 +103,8 @@ export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone:
   const k = bd / 208
   const centre = (w: number, h: number) => ({ left: bx - w / 2, top: by - h / 2, width: w, height: h })
   const phase = t < .4 ? 0 : t < 1.9 ? 1 : t < B ? 2 : 3
-  const textes = ['Tirage en cours…', 'L’IA analyse les partants…', `L’IA choisit tes ${nChevaux} chevaux…`, 'C’est prêt !']
+  // v4-11 (Figma 4a → 4d) : un seul texte pendant tout le tirage, puis « C’est prêt ! » à l’éclat
+  const texte = phase < 3 ? 'Sélection en cours…' : 'C’est prêt !'
 
   // boule : apparition du storyboard Figma (151 → 226 px) ; le mouvement de la boule est celui de Rive
   const apparition = clamp(t / .4)
@@ -195,9 +196,9 @@ export default function Tirage({ nChevaux, onDone }: { nChevaux: number; onDone:
 
       {flash > 0 && <div className="pointer-events-none absolute inset-0" style={{ opacity: flash, background: T(`radial-gradient(circle at ${bx}px ${by}px, #fff 0%, rgba(255,255,255,.75) 25%, rgba(235,225,255,.25) 55%, rgba(235,225,255,0) 80%)`) }} />}
 
-      <p key={phase} className={`${phase < 3 ? 'lc-pop ' : ''}absolute left-0 top-[720px] w-[393px] text-center font-['Betclic'] text-[22px] font-extrabold italic leading-[26px]`}
+      <p key={phase < 3 ? 'cours' : 'pret'} className={`${phase < 3 ? 'lc-pop ' : ''}absolute left-0 top-[720px] w-[393px] text-center font-['Betclic'] text-[22px] font-extrabold italic leading-[26px]`}
         style={{ ...titleStyle(2), ...(phase === 3 && { transform: `scale(${kf(u, [[3, .7], [3.18, 1.08], [3.42, 1]], doux)})`, opacity: doux(clamp((u - 3) / .16)) }) }}>
-        {textes[phase]}
+        {texte}
       </p>
 
       <div className="absolute left-0 top-[818px] flex w-[393px] flex-col items-center pb-[8px] pt-[9px]">

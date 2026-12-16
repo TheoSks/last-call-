@@ -73,7 +73,7 @@ Analyse du flow B v4 (`359:73419`) et des propositions posées sur la page `361:
 |---|---|---|---|
 | v4-9 | Boutons de la sélection : « Relancer » → « Rejouer » (icône inchangée), « Ajouter au panier » → « Ajouter la sélection » (prise B) ; même mot dans le panneau (étape « Rejouer une autre sélection ») | `359:73606`, `359:73713`, `359:73807`, `367:20607` | ⏳ construit, à valider |
 | v4-10 | Boutons empilés : « Ajouter la sélection » (rouge, pleine largeur) au-dessus de « Rejouer » (Ghost ALT blanc + icône refresh), composant DS Bottom Sheet Buttons set, home indicator dessous ; la liste remonte d'autant | `432:21072` (DS `428:76172`) | en attente de validation de la propal |
-| v4-11 | Tirage : un seul texte « Sélection en cours… » de 0 à 3 s (au lieu de « Tirage en cours… / L'IA analyse… / L'IA choisit tes N chevaux… »), puis « C'est prêt ! » ; ajout des 3 étiquettes « Forme récente · Cotes · Jockeys » (60 % d'opacité) au-dessus du texte | `359:73525`, `359:73546`, `359:73564`, `359:73585` | à faire |
+| v4-11 | Tirage : un seul texte « Sélection en cours… » de 0 à 3 s (au lieu de « Tirage en cours… / L'IA analyse… / L'IA choisit tes N chevaux… »), qui apparaît une fois et ne change plus, puis « C'est prêt ! » à l'éclat. Les étiquettes « Forme récente · Cotes · Jockeys » du Figma (groupe « Étapes IA » `359:73537`) sont à 0 % d'opacité, donc invisibles : pas reprises | `359:73525`, `359:73546`, `359:73564`, `359:73585` | ⏳ construit, à valider |
 | v4-12 | Relance : la pastille « ✦ L'IA cherche une autre sélection… » n'existe plus dans le Figma 5b → la retirer (le reflet qui balaie la liste reste) | `359:73713` | à confirmer |
 | v4-13 | Non-partant : bouton de la sheet « Relancer ma sélection » → « Rejouer la sélection » | `389:21817` | ⏳ construit, à valider |
 | v4-14 | Carte Last Call du carrousel : relief retravaillé sans le trait marron (dégradé #E8A92A → #87560F, ombre douce sous la face) | `437:21208` | en attente de validation de la propal |
@@ -87,7 +87,6 @@ Points à trancher :
 - prise A : « Choisir ma mise » reste tel quel (le Figma ne montre que la prise B) ;
 - variante `377:20593` : la ligne « En Duo gagnant, chaque paire de chevaux compte. » sous l'encart combinaisons, absente du proto ;
 - accueil : la carte Last Call montre Cagnes-Sur-Mer · R4C2 · Prix de la Vallée du Paillon (Attelé • 2925m • 14 partants) alors que la page course qu'elle ouvre est Saint-Cloud · R1C4 · Prix Allez France → reprendre la course du parcours sur la carte, ou garder le Figma tel quel  ;
-- étiquettes du tirage : fixes ou qui apparaissent l'une après l'autre ;
 - cote favorite : dans le Figma, le rouge est sur Cankoura « 1,1 » (`359:73606`, `359:74119`) mais sur Mirage d'Or « 11 » (`367:20607`, `359:73807`), qui n'est pas la plus petite cote ; garder 3,0 pour Cankoura (valeur de la race page) ou passer à 1,1 partout.
 
 À corriger dans le Figma (pas dans le proto) : faute « séléction » sur les 5 écrans de sélection et les 3 écrans de tirage ; écrans `389:21817` et `359:74485` encore en « Relancer / Ajouter au panier / Choisir ma mise » en fond ; carte 6 bis `359:74438` encore en « L'IA choisit tes chevaux ».
