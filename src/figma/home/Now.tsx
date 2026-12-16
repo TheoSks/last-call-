@@ -1,4 +1,5 @@
 // Figma « now » (Maintenant) — node I1344:150986;1:13705 (369×148)
+import type { KeyboardEvent } from 'react'
 const A = '/figma/home/now'
 
 const FF = "font-[family-name:var(--font\\/family\\/bodytext)]"
@@ -88,7 +89,7 @@ function Infos({ icon, text, color }: { icon: string; text: string; color: strin
   )
 }
 
-/** Carte live sombre (race_cards_live) — cliquable */
+/** Carte live sombre (race_cards_live) — masquée depuis v4-16 (Figma 452:79602 caché), gardée pour revenir en arrière */
 function LiveCard({ onOpenRace }: { onOpenRace?: () => void }) {
   return (
     <div
@@ -123,13 +124,13 @@ function LiveCard({ onOpenRace }: { onOpenRace?: () => void }) {
   )
 }
 
-/** Timer rouge « 00:00 » (Match info / Right / Tactics live timer) */
-function Timer() {
+/** Timer rouge (Match info / Right / Tactics live timer) — « 00:00 » par défaut, « 3 min » sur la carte Last Call */
+function Timer({ label = '00:00' }: { label?: string }) {
   return (
     <div className="content-stretch flex items-center justify-center relative shrink-0" data-node-id="1190:2408">
       <div className="bg-[#e81e2b] content-stretch flex gap-[4px] items-center px-[4px] relative rounded-[4px] shrink-0" data-name="Timer">
         <p className={`[word-break:break-word] ${FF} ${BOLD} leading-[20px] relative shrink-0 text-white text-[14px] tracking-[0.15px] text-center whitespace-nowrap`} style={NUM}>
-          00:00
+          {label}
         </p>
       </div>
     </div>
@@ -148,23 +149,29 @@ function NeutralTag({ label }: { label: string }) {
   )
 }
 
-type Race = { id: string; flag: 'fr' | 'cl'; venue: string; right: { timer: true } | { tag: string }; code: string; name: string }
+type Race = { id: string; flag: 'fr' | 'cl'; venue: string; right: { timer: string } | { tag: string }; code: string; name: string; lastCall?: boolean }
 
 const RACES: Race[] = [
-  { id: 'I1344:150986;1:13711', flag: 'fr', venue: 'Cagnes-Sur-Mer', right: { timer: true }, code: 'R4C2', name: 'Prix de la Vallée du Paillon' },
-  { id: 'I1344:150986;1:13712', flag: 'fr', venue: 'Deauville', right: { timer: true }, code: 'R4C7', name: 'Prix De La Roque' },
+  // v4-16 (Figma 452:84599) : 1re carte = course avec Last Call (logo + « 3 min »), elle ouvre la page course
+  { id: '452:84599', flag: 'fr', venue: 'Cagnes-Sur-Mer', right: { timer: '3 min' }, code: 'R4C2', name: 'Prix de la Vallée du Paillon', lastCall: true },
+  { id: 'I1344:150986;1:13712', flag: 'fr', venue: 'Deauville', right: { timer: '00:00' }, code: 'R4C7', name: 'Prix De La Roque' },
   { id: 'I1344:150986;1:13713', flag: 'fr', venue: 'Cagnes-Sur-Mer', right: { tag: 'Player name' }, code: 'R4C3', name: 'Prix de Syracuse' },
   { id: 'I1344:150986;1:13714', flag: 'cl', venue: 'Santiago', right: { tag: '18h31' }, code: 'R4C2', name: 'Prix Imagina' },
 ]
 
-/** Carte course blanche (Race) */
-function RaceCard({ race }: { race: Race }) {
+/** Carte course blanche (Race) — cliquable quand onOpen est fourni (carte Last Call) */
+function RaceCard({ race, onOpen }: { race: Race; onOpen?: () => void }) {
+  const clic = onOpen ? {
+    role: 'button', tabIndex: 0, onClick: onOpen,
+    onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } },
+  } : {}
   return (
-    <div className="bg-white content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-[320px]" data-node-id={race.id} data-name="Race">
+    <div {...clic} className={`bg-white content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-[320px]${onOpen ? ' cursor-pointer select-none outline-none transition-transform duration-100 active:scale-[0.98]' : ''}`} data-node-id={race.id} data-name="Race">
       <div className="content-stretch flex gap-[8px] items-center justify-center pt-[12px] px-[12px] relative shrink-0 w-full" data-name="Scoreboard / Match info">
         <League flag={race.flag} venue={race.venue} color="text-[#555b69]" />
         <div className="content-stretch flex gap-[4px] items-center justify-end relative shrink-0" data-name="Match info / Right">
-          {'timer' in race.right ? <Timer /> : <NeutralTag label={race.right.tag} />}
+          {race.lastCall && <img alt="Last Call" src={`${A}/logo-last-call.svg`} className="block h-[20px] w-[33px] max-w-none shrink-0" />}
+          {'timer' in race.right ? <Timer label={race.right.timer} /> : <NeutralTag label={race.right.tag} />}
         </div>
       </div>
       <div className="content-stretch flex flex-col gap-[8px] items-start justify-center p-[12px] relative shrink-0 w-full" data-name="content">
@@ -195,9 +202,8 @@ export default function Now({ onOpenRace }: { onOpenRace?: () => void }) {
         data-node-id="I1344:150986;1:13709"
         data-name="cards"
       >
-        <LiveCard onOpenRace={onOpenRace} />
         {RACES.map((r) => (
-          <RaceCard key={r.id} race={r} />
+          <RaceCard key={r.id} race={r} onOpen={r.lastCall ? onOpenRace : undefined} />
         ))}
       </div>
     </div>
