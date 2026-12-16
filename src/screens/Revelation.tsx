@@ -302,7 +302,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       <button type="button" onClick={onRelance} disabled={!actifs}
         className="absolute left-[16px] top-[754px] flex h-[44px] w-[128px] cursor-pointer items-center justify-center gap-[4px] rounded-[8px] bg-white transition-[transform,opacity] duration-200 active:scale-[0.97]" style={{ opacity: actifs ? 1 : .45 }}>
         <img alt="" src={R + 'relancer.png'} className="block size-[20px] max-w-none" />
-        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-[#050512]`}>Relancer</p>
+        <p className={`${sf} whitespace-nowrap text-[16px] font-bold leading-[20px] text-[#050512]`}>Rejouer</p>
       </button>
       <button type="button" onClick={onAjouter} disabled={!actifs}
         className="absolute left-[152px] top-[754px] flex h-[44px] w-[225px] cursor-pointer items-center justify-center rounded-[8px] bg-[#e81e2b] transition-[transform,filter,opacity] duration-200 active:scale-[0.98] active:brightness-90" style={{ opacity: actifs ? 1 : .45 }}>

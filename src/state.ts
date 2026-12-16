@@ -26,7 +26,7 @@ export function parcours(o: Options): { id: StepId; label: string }[] {
     { id: 'config', label: 'Choix du pari' },
     { id: 'tirage', label: "L'IA choisit les chevaux" },
     { id: 'revelation', label: 'Découverte de la sélection' },
-    { id: 'relance', label: 'Relancer une autre sélection' },
+    { id: 'relance', label: 'Rejouer une autre sélection' },
     ...(o.prise === 'B' ? [
       { id: 'panier' as StepId, label: 'Panier' },
       { id: 'valide-panier' as StepId, label: 'Pari validé' },

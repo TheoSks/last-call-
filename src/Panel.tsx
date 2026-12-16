@@ -25,7 +25,7 @@ function lieu(id: StepId, o: Options): { zone: Zone; chemin: string[] } {
     case 'config': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'choix du pari'] }
     case 'tirage': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'tirage de l\'IA'] }
     case 'revelation': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA'] }
-    case 'relance': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA', 'Relancer'] }
+    case 'relance': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA', 'Rejouer'] }
     case 'mise': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'choisis ta mise'] }
     case 'panier': return { zone: 'Panier', chemin: ['Panier', 'sélection Last Call'] }
     case 'valide': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'après « Valider »', 'confirmation du pari'] }
@@ -111,7 +111,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
     <Question titre="Prise de pari" aide="Ce qui se passe après la sélection de l'IA.">
       <Seg value={o.prise} onChange={v => set({ prise: v })} items={[
         { v: 'A', tag: 'A', label: 'Mise dans Last Call', desc: '« Choisir ma mise » → montant, gains → PARI VALIDÉ ! plein écran.', reco: true },
-        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter au panier » → panier → pari validé (sheet) → Mes paris.' }]} />
+        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter la sélection » → panier → pari validé (sheet) → Mes paris.' }]} />
     </Question>
   )
 

@@ -71,7 +71,7 @@ Analyse du flow B v4 (`359:73419`) et des propositions posées sur la page `361:
 
 | Étape | Changement dans le proto | Node(s) Figma | État |
 |---|---|---|---|
-| v4-9 | Boutons de la sélection : « Relancer » → « Rejouer » (icône inchangée), « Ajouter au panier » → « Ajouter la sélection » (prise B) ; même mot dans le panneau (étape « Rejouer une autre sélection ») | `359:73606`, `359:73713`, `359:73807`, `367:20607` | à faire |
+| v4-9 | Boutons de la sélection : « Relancer » → « Rejouer » (icône inchangée), « Ajouter au panier » → « Ajouter la sélection » (prise B) ; même mot dans le panneau (étape « Rejouer une autre sélection ») | `359:73606`, `359:73713`, `359:73807`, `367:20607` | ⏳ construit, à valider |
 | v4-10 | Boutons empilés : « Ajouter la sélection » (rouge, pleine largeur) au-dessus de « Rejouer » (Ghost ALT blanc + icône refresh), composant DS Bottom Sheet Buttons set, home indicator dessous ; la liste remonte d'autant | `432:21072` (DS `428:76172`) | en attente de validation de la propal |
 | v4-11 | Tirage : un seul texte « Sélection en cours… » de 0 à 3 s (au lieu de « Tirage en cours… / L'IA analyse… / L'IA choisit tes N chevaux… »), puis « C'est prêt ! » ; ajout des 3 étiquettes « Forme récente · Cotes · Jockeys » (60 % d'opacité) au-dessus du texte | `359:73525`, `359:73546`, `359:73564`, `359:73585` | à faire |
 | v4-12 | Relance : la pastille « ✦ L'IA cherche une autre sélection… » n'existe plus dans le Figma 5b → la retirer (le reflet qui balaie la liste reste) | `359:73713` | à confirmer |
