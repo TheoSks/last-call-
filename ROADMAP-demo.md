@@ -64,3 +64,27 @@ Une étape à la fois, validation avant la suivante. L'ancienne DA (Smart Tipste
 | v4-8a | Pop-in « Les chevaux sont partis ! » (bottom sheet DS, illustration turf, « Voir la course en live » / « Fermer ») sur Choix du pari, Sélection, Relance et Mise, uniquement quand on force le départ depuis le panneau (jamais seule quand le chrono arrive à 0, demande du 15 déc.) ; timer rouge à 0 ; dans le panneau « Faire partir les chevaux » / « Chrono à 1:58 ». Les deux boutons ramènent pour l'instant à la page course (la race page live arrive en v4-8b) | `359:74485` | ✅ validé (15 déc.) |
 | v4-8b | Race page live : « Voir la course en live » (pop-in de départ) ouvre la page course avec le bloc Race en State=Live (fond #161A2E, « 71’ • MT2 » + TV live rouge, Betclic TV vertical blanc ; icônes TV live et race_sprint exportées du Figma) et le carrousel sans la carte Last Call ; nouvelle étape « Course en live (après le départ) » en fin de parcours. Écarts : en-tête de navigation gardé (retour), données de course de la page avant départ (40 000 €, 9 partants, Course D) au lieu des valeurs par défaut du DS ; « 71’ • MT2 » repris tel quel du Figma (à confirmer) | `294:57720` | ✅ validé (15 déc.) |
 | v4-8c | Race page 6 bis : même market + mêmes chevaux cochés, betslip Sport (demande Alexis) — reprend v3-6 | `359:74438` | à faire |
+
+## v4 · adaptations des changements Figma (16 déc.)
+
+Analyse du flow B v4 (`359:73419`) et des propositions posées sur la page `361:84867`, comparés au proto. Rien n'est codé : une étape à la fois, validation avant la suivante.
+
+| Étape | Changement dans le proto | Node(s) Figma | État |
+|---|---|---|---|
+| v4-9 | Boutons de la sélection : « Relancer » → « Rejouer » (icône inchangée), « Ajouter au panier » → « Ajouter la sélection » (prise B) ; même mot dans le panneau (étape « Rejouer une autre sélection ») | `359:73606`, `359:73713`, `359:73807`, `367:20607` | à faire |
+| v4-10 | Boutons empilés : « Ajouter la sélection » (rouge, pleine largeur) au-dessus de « Rejouer » (Ghost ALT blanc + icône refresh), composant DS Bottom Sheet Buttons set, home indicator dessous ; la liste remonte d'autant | `432:21072` (DS `428:76172`) | en attente de validation de la propal |
+| v4-11 | Tirage : un seul texte « Sélection en cours… » de 0 à 3 s (au lieu de « Tirage en cours… / L'IA analyse… / L'IA choisit tes N chevaux… »), puis « C'est prêt ! » ; ajout des 3 étiquettes « Forme récente · Cotes · Jockeys » (60 % d'opacité) au-dessus du texte | `359:73525`, `359:73546`, `359:73564`, `359:73585` | à faire |
+| v4-12 | Relance : la pastille « ✦ L'IA cherche une autre sélection… » n'existe plus dans le Figma 5b → la retirer (le reflet qui balaie la liste reste) | `359:73713` | à confirmer |
+| v4-13 | Non-partant : bouton de la sheet « Relancer ma sélection » → « Rejouer la sélection » | `389:21817` | à faire |
+| v4-14 | Carte Last Call du carrousel : relief retravaillé sans le trait marron (dégradé #E8A92A → #87560F, ombre douce sous la face) | `437:21208` | en attente de validation de la propal |
+
+Déjà alignés (rien à faire) : cotes sans libellé en Heavy Italic 18 et valeurs de la race page, « 21 combinaisons » au cas max, textes du Choix du pari, pop-in de départ.
+
+Points à trancher :
+- texte de la sheet non-partant : garder « Relance ta sélection… » ou passer à « Rejoue ta sélection… » ;
+- prise A : « Choisir ma mise » reste tel quel (le Figma ne montre que la prise B) ;
+- variante `377:20593` : la ligne « En Duo gagnant, chaque paire de chevaux compte. » sous l'encart combinaisons, absente du proto ;
+- étiquettes du tirage : fixes ou qui apparaissent l'une après l'autre ;
+- cote de Cankoura « 1,1 » dans `359:73606` et `359:74119` (3,0 ailleurs et dans le proto).
+
+À corriger dans le Figma (pas dans le proto) : faute « séléction » sur les 5 écrans de sélection et les 3 écrans de tirage ; écrans `389:21817` et `359:74485` encore en « Relancer / Ajouter au panier / Choisir ma mise » en fond ; carte 6 bis `359:74438` encore en « L'IA choisit tes chevaux ».
