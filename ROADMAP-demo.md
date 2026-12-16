@@ -78,6 +78,7 @@ Analyse du flow B v4 (`359:73419`) et des propositions posées sur la page `361:
 | v4-13 | Non-partant : bouton de la sheet « Relancer ma sélection » → « Rejouer la sélection » | `389:21817` | à faire |
 | v4-14 | Carte Last Call du carrousel : relief retravaillé sans le trait marron (dégradé #E8A92A → #87560F, ombre douce sous la face) | `437:21208` | en attente de validation de la propal |
 | v4-15 | Cote favorite : la cote du cheval favori s'affiche en dégradé rouge-orange (diamant #FF2200 → #FF7A4C → #FF2200, même police Heavy Italic 18), les autres restent blanches ; sur la sélection, la relance, le cas max et le non-partant. Règle proposée : le favori = le cheval qui a la plus petite cote de toute la course (Cankoura, 3,0 sur la race page) | `359:73606`, `359:74119`, `367:20607`, `359:73807` | règle à valider |
+| v4-16 | Accueil, bloc « Maintenant » : la carte sombre « Deauville · Live » (R1C6 Prix de l'Auberge Moisy) disparaît ; la 1re carte devient une carte course blanche (radius 16) avec le logo Last Call (composant `LC / Logo Last Call`, 33×20, à exporter) à côté du timer DS rouge « 00:00 » ; c'est elle qui ouvre la page course | `359:73422` (carte `452:84599`, carte live masquée `452:79602`, logo `1:17381`) | à faire |
 
 Déjà alignés (rien à faire) : cotes sans libellé en Heavy Italic 18 et valeurs de la race page, « 21 combinaisons » au cas max, textes du Choix du pari, pop-in de départ.
 
@@ -85,6 +86,7 @@ Points à trancher :
 - texte de la sheet non-partant : garder « Relance ta sélection… » ou passer à « Rejoue ta sélection… » ;
 - prise A : « Choisir ma mise » reste tel quel (le Figma ne montre que la prise B) ;
 - variante `377:20593` : la ligne « En Duo gagnant, chaque paire de chevaux compte. » sous l'encart combinaisons, absente du proto ;
+- accueil : la carte Last Call montre Cagnes-Sur-Mer · R4C2 · Prix de la Vallée du Paillon (Attelé • 2925m • 14 partants) alors que la page course qu'elle ouvre est Saint-Cloud · R1C4 · Prix Allez France → reprendre la course du parcours sur la carte, ou garder le Figma tel quel ; et le timer « 00:00 » : vrai compte à rebours synchronisé (01:58 qui défile) ou figé ;
 - étiquettes du tirage : fixes ou qui apparaissent l'une après l'autre ;
 - cote favorite : dans le Figma, le rouge est sur Cankoura « 1,1 » (`359:73606`, `359:74119`) mais sur Mirage d'Or « 11 » (`367:20607`, `359:73807`), qui n'est pas la plus petite cote ; garder 3,0 pour Cankoura (valeur de la race page) ou passer à 1,1 partout.
 
