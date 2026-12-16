@@ -148,12 +148,13 @@ export function CarteCarrouselLCOr({ onOpen }: { onOpen: () => void }) {
     <button type="button" onClick={onOpen} aria-label="Last Call : ta sélection d'expert en 1 clic. Jouer"
       className="lc-or relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px] cursor-pointer border-0 bg-transparent p-0 text-left" data-node-id="402:22050"
       style={{ filter: 'drop-shadow(0 2px 7px rgba(255,184,48,.4))' }}>
-      {/* Relief : socle or → bronze, contour or 5 px */}
+      {/* Relief (v4-14, Figma 437:21208) : socle or sans contour (le trait marron du bas disparaît),
+          dégradé vertical qui ne fonce qu'au tout dernier pixel visible */}
       <span aria-hidden className="absolute left-0 top-[30px] block h-[118px] w-[146px] rounded-[22px]"
-        style={{ border: '5px solid transparent', background: 'linear-gradient(180deg,#E8A92A,#9A600A 60%,#5C3806) padding-box, linear-gradient(180deg,#FFE58A,#F0B637 45%,#8E5A08) border-box' }} />
+        style={{ background: 'linear-gradient(180deg,#E8A92A 0%,#D99A2B 93%,#B9801F 96.5%,#87560F 100%)' }} />
       {/* Face : la scène */}
       <span aria-hidden className="absolute left-0 top-[24px] block h-[118px] w-[146px] overflow-hidden rounded-[22px]"
-        style={{ background: 'linear-gradient(180deg,#2E1F0A 0%,#1A1106 55%,#0D0904 100%)', isolation: 'isolate' }}>
+        style={{ background: 'linear-gradient(180deg,#2E1F0A 0%,#1A1106 55%,#0D0904 100%)', isolation: 'isolate', boxShadow: '0 1.5px 2px rgba(61,36,3,.45)' /* ombre douce de la face sur le socle (v4-14) */ }}>
         {lueur(130, 90, 8, 22, 'radial-gradient(closest-side, rgba(242,185,53,.38) 0%, rgba(185,122,14,.15) 55%, rgba(92,56,6,0) 100%)', 5, 'lc-ambiance')}
         {/* géométrie Figma 402:22050 (vecteurs tournés de ±12°), ramenée dans le repère de la face */}
         <Faisceau pts="5.7px 7.3px, 21.4px 4px, 94.1px 115.3px, 19.8px 131.1px" ox={13.6} oy={5.7} anim="lc-proj-g" />
