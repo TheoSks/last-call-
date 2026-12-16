@@ -27,6 +27,10 @@ export function selection(n: number, v = 0, exclus: number[] = []): Partant[] {
   return PARTANTS.filter(p => ordre.includes(p.num)).sort((a, b) => a.num - b.num)
 }
 
+/** v4-15 (Figma 359:73606) : le favori de la course = la plus petite cote Gagnant de la page course (R1C4).
+ *  Cankoura N°1 à 3,0 ; sa cote s'affiche en dégradé rouge-orange quand il est dans la sélection. */
+export const FAVORI = 1
+
 export const cote = (c: number) => (Number.isInteger(c) && c < 10 ? c.toFixed(1) : String(c)).replace('.', ',')
 
 /** Rapport probable pour 1 € : valeurs Figma pour le Duo gagnant (4, 6 chevaux et relance) ;

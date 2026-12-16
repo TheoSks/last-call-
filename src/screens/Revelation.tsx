@@ -7,7 +7,7 @@ import { VOILE, teinte } from './Tirage'
 import { INK, titleStyle, useChrono } from '../components/chrono'
 import TimerDepart from '../components/TimerDepart'
 import { betInfo, type Pari } from '../pari'
-import { cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
+import { FAVORI, cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
 
 /** Révélation (le joueur choisit ensuite sa mise dans Last Call) — 4 présentations du board Figma Last-Call :
  *  « Liste » 29:21908 (recommandée) · « Ticket holographique » C3 57:23398 / 67:23685 (cas max)
@@ -75,9 +75,13 @@ const Cote = ({ c }: { c: number }) => (
 /** Cote « information » (DS Turf « Cote selection / Results », mode Dark), sans fond de bouton.
  *  v4 (15 déc., Figma 359:73606) : sans le libellé « Cote », valeur seule en SF Pro Text Heavy Italic 18, calée à droite.
  *  Valeurs = cotes Gagnant de la page course (cohérence avec la race page). */
-const CoteInfo = ({ c, np = false }: { c: number; np?: boolean }) => (
+/** v4-15 : cote favorite (Figma 452:77015) — dégradé « diamant » #FF2200 80 % (8,7 %) → #FF7A4C (27 %) → #FF2200 80 % (43 %) → #FF2200 (67 %),
+ *  centré sur le texte et assez large pour que l'orange tombe vers les bords des chiffres ; contour 0,5 px #B41700.
+ *  Le diamant (distance |x|+|y|) n'existe pas en CSS : approché par une ellipse de même étendue (≈ 57 × 48 px). */
+const FAV: CSSProperties = { backgroundImage: 'radial-gradient(57px 48px at 52% 48%, rgba(255,34,0,.8) 8.7%, #ff7a4c 27.2%, rgba(255,34,0,.8) 43.1%, #ff2200 66.8%)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent', WebkitTextStroke: '.5px #b41700', paddingRight: 2, marginRight: -2 }
+const CoteInfo = ({ c, np = false, fav = false }: { c: number; np?: boolean; fav?: boolean }) => (
   <div className="lc-in flex h-[40px] shrink-0 flex-col items-end justify-center" style={{ animationDelay: 'calc(var(--d, 0s) + .18s)' }}>
-    <p className={`${sf} text-[18px] font-black italic leading-[22px] text-white`} style={np ? { opacity: .5 } : undefined}>{np ? '–' : cote(c)}</p>
+    <p className={`${sf} text-[18px] font-black italic leading-[22px] text-white`} style={np ? { opacity: .5 } : fav ? FAV : undefined} aria-label={fav ? `${cote(c)}, favori` : undefined}>{np ? '–' : cote(c)}</p>
   </div>
 )
 
@@ -117,7 +121,7 @@ function Carte({ p, haute, i, np = false }: { p: Partant; haute: boolean; i: num
       <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2, opacity: np ? .4 : 1 }} />
       <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[44px] pr-[12px]">
         <Infos p={p} musique np={np} />
-        <CoteInfo c={p.cote} np={np} />
+        <CoteInfo c={p.cote} np={np} fav={p.num === FAVORI} />
       </div>
     </div>
   )
