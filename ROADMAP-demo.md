@@ -90,3 +90,12 @@ Points à trancher :
 - cote favorite : dans le Figma, le rouge est aussi sur Mirage d'Or « 11 » (`367:20607`, `359:73807`), qui n'est pas la plus petite cote ; le proto suit la règle « plus petite cote de la course » (Cankoura 3,0).
 
 Corrigé dans le Figma (16 déc., demande user) : « séléction » → « sélection » (5 écrans de sélection + 3 écrans de tirage) ; boutons de fond de `389:21817` et `359:74485` → « Rejouer » / « Ajouter la sélection » ; cote favorite de `367:20607` déplacée de Mirage d'Or (11) à Cankoura (3,0), et Mirage d'Or en blanc dans `359:73807` ; carte 6 bis `359:74438` : ancienne carte « L'IA choisit tes chevaux » masquée (gardée), remplacée par une copie de la carte actuelle `409:21048` (`472:17590`). Reste au Figma : Cankoura « 1,1 » dans `359:73606` et `359:74119` (3,0 dans le proto).
+
+## Questions réglées (17 déc.)
+
+- ✅ « Rejoue ta sélection… » / « Rejoue une autre sélection » dans la feuille non-partant et la modale (proto + Figma flow v4, desktop, Design review).
+- ✅ Carte « Maintenant » de l'accueil : R1C4 Prix Allez France · Saint-Cloud · Plat • 2100m • 9 partants (proto + Figma).
+- ✅ Cote de Cankoura : 3,0 partout dans le Figma.
+- ✅ Last Call = Duo seulement (garde-fou de la page Objectif) : 4 tuiles Duo, 2 à 4 chevaux ou 2 à 7 (« Jusqu'à 7 »), cas max = Duo gagnant · 7 chevaux = 21 combinaisons. Figma : copie « Duo seulement » 499:44166 (mobile) et 499:44304 (desktop), l'original garde ses 8 tuiles.
+- ✅ Icônes de market en couleur DS dans les tuiles (Duo orange, Duo 4 vert, Tertio rouge, Quatrio rose, Quinté violet) : proto + Figma flow v4, modale, desktop.
+- À voir : les écrans Figma « Cas max » sont encore en Quinté · 7 chevaux ; le Figma n'a pas l'option « jusqu'à 7 » (variante 377:20593 = 6 max).

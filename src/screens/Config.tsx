@@ -17,14 +17,19 @@ const sfMed = 'font-[family-name:var(--font\\/family\\/bodytext)] font-medium'
 const glass = 'absolute left-[16px] w-[361px] backdrop-blur-[8px] bg-gradient-to-b from-[rgba(255,255,255,0.12)] to-[rgba(255,255,255,0.05)] border border-solid border-[rgba(255,255,255,0.18)] rounded-[20px] overflow-clip'
 const titre = { color: '#fff', WebkitTextStroke: `4px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 2px 0 ${INK}` } as const
 
+/** Couleurs des icônes de market du DS (race page, Figma 359:74438) : Duo orange, Duo 4 vert, Tertio rouge, Quatrio rose, Quinté violet. */
+const COULEUR_MARKET: Record<BetType, string> = { duo: '#e38110', duop: '#e38110', duoo: '#e38110', duo4: '#34ae7d', ter: '#e81e2b', tero: '#e81e2b', qua: '#ff0195', quao: '#ff0195', qui: '#b54cff' }
+
 function Tile({ k, selected, onPick }: { k: BetType; selected: boolean; onPick: () => void }) {
   const t = betInfo(k)
   const sizeA = t.a === 'DUO' ? 'text-[14px]' : 'text-[13px]'
   const da = useDA()
-  const icon = selected
-    ? k === 'duo' && da === 'smart-tipster' // icône Duo sélectionnée exportée en violet : en v4 elle prend l'encre via le masque
+  // 17 déc. (DA noir & or) : l'icône prend la couleur de son market, comme sur la race page du DS
+  const masque = (c: string) => <span className="block size-[22px]" style={{ background: c, WebkitMask: `url(${A + t.icon}.svg) center/contain no-repeat`, mask: `url(${A + t.icon}.svg) center/contain no-repeat` }} />
+  const icon = da !== 'smart-tipster' ? masque(COULEUR_MARKET[k]) : selected
+    ? k === 'duo' // DA d'origine : icône Duo sélectionnée exportée en violet, les autres prennent l'encre
       ? <img alt="" src={A + '44f161cc628d13bf3b021500441666cf321257cb.svg'} className="block size-[22px] max-w-none" />
-      : <span className="block size-[22px]" style={{ background: INK, WebkitMask: `url(${A + t.icon}.svg) center/contain no-repeat`, mask: `url(${A + t.icon}.svg) center/contain no-repeat` }} />
+      : masque(INK)
     : <img alt="" src={A + t.icon + '.svg'} className="block size-[22px] max-w-none" />
   return (
     <button type="button" onClick={onPick} aria-pressed={selected} aria-label={t.label}
