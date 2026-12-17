@@ -87,13 +87,13 @@ export default function Config({ variante, bouton = 'decouvrir', max = 'plus2', 
 
       {variante === 'A' ? (<>
         {/* 1 · Ton pari (sans numéro, sans règle) */}
-        <div className={`${glass} top-[346px] flex h-[128px] flex-col gap-[12px] p-[14px]`}>
+        <div className={`${glass} top-[310px] flex h-[201px] flex-col gap-[12px] p-[14px]`}>
           <p className={`${betclic} whitespace-nowrap text-[17px] leading-[20px] text-white`}>TON PARI</p>
-          {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo : 2) */}
+          {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo 2, Tertio 3, Quatrio 4) */}
           <Grille type={pari.type} set={k => setPari({ type: k, n: betInfo(k).n })} />
         </div>
         {/* Le nombre de chevaux découle du type */}
-        <div className={`${glass} top-[490px] flex h-[180px] flex-col items-center gap-[12px] pt-[16px] pb-[18px]`}>
+        <div className={`${glass} top-[527px] flex h-[180px] flex-col items-center gap-[12px] pt-[16px] pb-[18px]`}>
           <p key={pari.type} className={`${betclic} lc-pop whitespace-nowrap text-[20px] leading-[24px]`} style={titre}>{t.label.toUpperCase()} = {t.n} CHEVAUX</p>
           <div className="flex h-[60px] items-center gap-[10px]">
             {Array.from({ length: t.n }, (_, i) => (
@@ -103,10 +103,10 @@ export default function Config({ variante, bouton = 'decouvrir', max = 'plus2', 
           <p className={`${sfMed} w-[327px] text-balance text-center text-[13px] leading-[18px] text-white`}>L'IA choisit {t.n} chevaux. {t.place}</p>
         </div>
       </>) : (<>
-        {/* 1 · Ton pari — 17 déc. : Duo seulement, une ligne de 4 tuiles (bloc −73 px, les deux blocs recentrés) */}
-        <div className={`${glass} top-[357px] flex h-[158px] flex-col gap-[12px] p-[14px]`}>
+        {/* 1 · Ton pari */}
+        <div className={`${glass} top-[321px] flex h-[231px] flex-col gap-[12px] p-[14px]`}>
           <div className="flex items-center gap-[8px]"><Badge n={1} /><p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>TON PARI</p></div>
-          {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo : 2) */}
+          {/* retour Alexis (11 déc.) : en changeant de type, le nombre de chevaux revient à celui du pari (Duo 2, Tertio 3, Quatrio 4) */}
           <Grille type={pari.type} set={k => setPari({ type: k, n: betInfo(k).n })} />
           <div className="flex items-center gap-[6px] whitespace-nowrap text-white">
             <p className={`${sfBold} text-[13px]`}>ⓘ</p>
@@ -114,7 +114,7 @@ export default function Config({ variante, bouton = 'decouvrir', max = 'plus2', 
           </div>
         </div>
         {/* 2 · Nombre de chevaux */}
-        <div className={`${glass} top-[528px] flex h-[159px] flex-col gap-[12px] p-[14px]`}>
+        <div className={`${glass} top-[565px] flex h-[159px] flex-col gap-[12px] p-[14px]`}>
           <div className="flex items-center gap-[8px]">
             <Badge n={2} />
             <p className={`${betclic} whitespace-nowrap text-[17px] text-white`}>NOMBRE DE CHEVAUX</p>

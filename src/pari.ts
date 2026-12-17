@@ -14,13 +14,12 @@ export const BET_TYPES: BetInfo[] = [
   { k: 'tero', a: 'TERTIO', b: 'ordre', label: 'Tertio ordre', rule: 'les 3 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e et 3e, dans cet ordre.', icon: '0bd5bfdffb4ea957d3267166cad2ffae772e685b', n: 3, ordered: true },
   { k: 'qua', a: 'QUATRIO', b: '', label: 'Quatrio', rule: 'les 4 premiers, dans le désordre', place: "Ils doivent finir dans les 4 premiers, dans n'importe quel ordre.", icon: '2b2de7e2a706ec0fc3763ebcaee6b58a7a5fdc1a', n: 4, ordered: false },
   { k: 'quao', a: 'QUATRIO', b: 'ordre', label: 'Quatrio ordre', rule: 'les 4 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e, 3e et 4e, dans cet ordre.', icon: 'f4af7086b2a701a72c4940bfff9536768832d14b', n: 4, ordered: true },
-  // Quinté : ancien cas max (7 chevaux) ; plus proposé depuis le 17 déc. (Last Call = Duo seulement)
+  // Quinté : pas de tuile dans l'écran Choix du pari (comme le Figma) ; joignable par ?type=qui
   { k: 'qui', a: 'QUINTÉ', b: '', label: 'Quinté', rule: 'les 5 premiers, dans le désordre', place: "Ils doivent finir dans les 5 premiers, dans n'importe quel ordre.", icon: '2b2de7e2a706ec0fc3763ebcaee6b58a7a5fdc1a', n: 5, ordered: false },
 ]
-/** Types de pari proposés dans l'écran Choix du pari : le Duo seulement (décision du 17 déc., garde-fou de la page Objectif :
- *  le modèle ne couvre que le Duo). Tertio, Quatrio et Quinté restent dans BET_TYPES mais ne sont plus proposés. */
-export const BET_TYPES_GRILLE = BET_TYPES.filter(b => b.n === 2)
-export const estDuo = (k: BetType) => betInfo(k).n === 2
+/** Types de pari proposés dans l'écran Choix du pari : les 8 tuiles du Figma (tout sauf la famille Solo, ticket CXP-1195).
+ *  Le 17 déc., un essai « Duo seulement » a été fait puis abandonné pour suivre le ticket. */
+export const BET_TYPES_GRILLE = BET_TYPES.filter(b => b.k !== 'qui')
 export const betInfo = (k: BetType) => BET_TYPES.find(b => b.k === k)!
 
 /** Nombre de combinaisons jouées avec n chevaux (désordre : groupes ; ordre : tous les ordres). */
@@ -49,8 +48,8 @@ export function usePari(): [Pari, (p: Partial<Pari>) => void] {
     if (q.get('n')) u.n = Number(q.get('n'))
     let p: Pari
     try { p = { type: 'duo', n: 2, ...JSON.parse(localStorage.getItem(KEY) || '{}'), ...u } } catch { p = { type: 'duo', n: 2, ...u } }
-    // anciennes sauvegardes ou liens (Tertio, Quatrio, Quinté) : on revient au Duo gagnant
-    if (!BET_TYPES.some(b => b.k === p.type) || !estDuo(p.type)) p = { ...p, type: 'duo' }
+    // type inconnu (ancienne sauvegarde) : on revient au Duo gagnant
+    if (!BET_TYPES.some(b => b.k === p.type)) p = { ...p, type: 'duo' }
     return { ...p, n: borne(p.type, p.n) }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(p)) }, [p])

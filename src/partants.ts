@@ -11,7 +11,7 @@ export const PARTANTS: Partant[] = [
   { num: 7, nom: 'Sunly', jockey: 'Guyon M.', entr: 'Head F.', cote: 8.5, musique: ['2p', '3p', '2p', '3p', '4p'] },
   { num: 9, nom: "Mirage d'Or", jockey: 'Soumillon C.', entr: 'Ferland C.', cote: 11, musique: ['6p', '1p', '7p', '3p', '9p'] },
   { num: 11, nom: 'Tenessee John', jockey: 'Mendizabal I.', entr: 'Pantall H.', cote: 21, musique: ['6p', '1p', '7p', '3p', '9p'] },
-  // 7e cheval (cas max Duo · 7 chevaux) : partant de la page course R1C4 (Figma 180:39915). Musique provisoire (la fiche est au trot).
+  // 7e cheval (cas max · 7 chevaux) : partant de la page course R1C4 (Figma 180:39915). Musique provisoire (la fiche est au trot).
   { num: 3, nom: 'Super Zoom', jockey: 'Abrivard A.', entr: 'Duvaldestin T.', cote: 20, musique: ['2p', '1p', '5p', '3p', '1p'] },
 ]
 
