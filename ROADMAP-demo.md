@@ -96,6 +96,8 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - ✅ « Rejoue ta sélection… » / « Rejoue une autre sélection » dans la feuille non-partant et la modale (proto + Figma flow v4, desktop, Design review).
 - ✅ Carte « Maintenant » de l'accueil : R1C4 Prix Allez France · Saint-Cloud · Plat • 2100m • 9 partants (proto + Figma).
 - ✅ Cote de Cankoura : 3,0 partout dans le Figma.
-- ✅ Last Call = Duo seulement (garde-fou de la page Objectif) : 4 tuiles Duo, 2 à 4 chevaux ou 2 à 7 (« Jusqu'à 7 »), cas max = Duo gagnant · 7 chevaux = 21 combinaisons. Figma : copie « Duo seulement » 499:44166 (mobile) et 499:44304 (desktop), l'original garde ses 8 tuiles.
+- ↩️ Essai « Duo seulement » abandonné le même jour : on suit le ticket CXP-1195 (tous les types de pari sauf Solo). Proto : 8 tuiles ; nombre de chevaux 2 à 4 (pari + 2) ou jusqu'à 7 (cas max gardé, question 6 ou 7 posée en review). Figma : copies « Duo seulement » cachées (499:44166, 499:44304).
+- ✅ Tirage joué en 3 s (ticket : 3 s max) : storyboard 3,5 s accéléré ×3,5/3. Légendes Figma : 0 → 0,3 · 0,3 → 1,7 · 1,7 → 2,6 · 2,6 → 3 s.
+- ✅ Design review : couverture mise à jour avec le ticket (but, question, problème / cible / résultat attendu, principe, cadre, critères de review · décision Alexis, sources) ; questions 1 à 3 remplacées (6 ou 7 chevaux, modèle hors Duo, validation Juridique).
 - ✅ Icônes de market en couleur DS dans les tuiles (Duo orange, Duo 4 vert, Tertio rouge, Quatrio rose, Quinté violet) : proto + Figma flow v4, modale, desktop.
-- À voir : les écrans Figma « Cas max » sont encore en Quinté · 7 chevaux ; le Figma n'a pas l'option « jusqu'à 7 » (variante 377:20593 = 6 max).
+- À voir : le Figma n'a pas l'option « jusqu'à 7 » (variante 377:20593 = 6 max). Le ticket met le desktop hors périmètre.
