@@ -4,13 +4,13 @@ import { useEffect, useState } from 'react'
 export type Options = {
   entree: 'E1' | 'E2'                       // point d'entrée : carte carrousel / type de pari
   config: 'A' | 'B'                         // A : type de pari seul · B : type + nombre de chevaux
-  chevaux: 4 | 6 | 7                        // cas de test : 4 chevaux, 6 (Quatrio), cas max 7 (Quinté)
+  chevaux: 4 | 6 | 7                        // cas de test : 4 chevaux, 6, cas max 7 (Duo : 21 combinaisons, la liste défile)
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'C3' | 'lignes' | 'tuiles' | 'ticket'  // 10 déc. : seule la Liste est gardée (les autres restent dans le code, hors panneau)
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
   prise: 'A' | 'B'                          // prise de pari : A = mise dans l'XP · B = panier (flow Figma d'origine)
   da: 'noir-or' | 'smart-tipster'           // direction artistique des écrans plein écran (v4 noir nuit & or · DA d'origine)
-  maxChevaux: 'plus2' | 'six'               // Choix du pari v4 : jusqu'à 2 chevaux de plus que le pari (« 4 max » en Duo) ou jusqu'à 6 (« 6 max »)
+  maxChevaux: 'plus2' | 'sept'              // Choix du pari v4 : jusqu'à 2 chevaux de plus que le pari (« 4 max » en Duo) ou jusqu'à 7 (« 7 max »)
   timer: 'chrono' | 'imminent'              // Choix du pari v4 : timer DS « Départ dans 01:58 » ou « Départ imminent »
 }
 
@@ -48,7 +48,7 @@ export function useOptions(): [Options, (p: Partial<Options>) => void, (o: Optio
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { /* rien */ }
     const o = { ...RECOMMANDE, ...saved, ...q } as Options
     // on ne garde que les options actuelles (anciennes sauvegardes : cta « tout de suite », formatB…)
-    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'lignes' }
+    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'lignes', maxChevaux: o.maxChevaux === 'sept' ? 'sept' : 'plus2' }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(o)) }, [o])
   return [o, (p) => setO(x => ({ ...x, ...p })), setO]

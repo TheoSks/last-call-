@@ -145,7 +145,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
       <Question titre="Nombre de chevaux maximum" inactif={o.config === 'A' ? 'Avec « Le type de pari », le nombre est imposé par le pari.' : undefined}>
         <Seg cols={2} value={o.maxChevaux} onChange={v => set({ maxChevaux: v })} items={[
           { v: 'plus2', label: 'Pari + 2', desc: 'Duo : 2 à 4 (« 4 max »).', reco: true },
-          { v: 'six', label: 'Jusqu\'à 6', desc: 'Duo : 2 à 6 (« 6 max »).' }]} />
+          { v: 'sept', label: 'Jusqu\'à 7', desc: 'Duo : 2 à 7 (« 7 max »).' }]} />
       </Question>
       <Question titre="En haut de l'écran">
         <Seg cols={2} value={o.timer} onChange={v => set({ timer: v })} items={[
@@ -157,9 +157,9 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
       <Question titre="Nombre de chevaux (cas de test)" aide="Un cas normal, un cas chargé ou le cas max (la liste défile)."
         inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.' : undefined}>
         <Seg cols={3} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
-          { v: 4, label: '4 chevaux', desc: labelPari === 'Quinté' ? 'Duo gagnant' : labelPari },
-          { v: 6, label: '6 chevaux', desc: kPari + 2 >= 6 && labelPari !== 'Quinté' ? labelPari : 'Quatrio' },
-          { v: 7, label: '7 chevaux', desc: 'Cas max · Quinté' }]} />
+          { v: 4, label: '4 chevaux', desc: labelPari },
+          { v: 6, label: '6 chevaux', desc: labelPari },
+          { v: 7, label: '7 chevaux', desc: `Cas max · ${labelPari}` }]} />
       </Question>
       <Question titre="Non-partant (cas de test)" aide="Un cheval de la sélection est déclaré non-partant : carte grisée et bottom sheet « Rejouer la sélection ». Rejouer le remplace.">
         <button onClick={onNonPartant} disabled={step === 'relance' || !!np?.sheet}

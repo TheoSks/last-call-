@@ -149,11 +149,12 @@ function NeutralTag({ label }: { label: string }) {
   )
 }
 
-type Race = { id: string; flag: 'fr' | 'cl'; venue: string; right: { timer: string } | { tag: string }; code: string; name: string; lastCall?: boolean }
+type Race = { id: string; flag: 'fr' | 'cl'; venue: string; right: { timer: string } | { tag: string }; code: string; name: string; infos?: string; lastCall?: boolean }
 
 const RACES: Race[] = [
   // v4-16 (Figma 452:84599) : 1re carte = course avec Last Call (logo + « 3 min »), elle ouvre la page course
-  { id: '452:84599', flag: 'fr', venue: 'Cagnes-Sur-Mer', right: { timer: '3 min' }, code: 'R4C2', name: 'Prix de la Vallée du Paillon', lastCall: true },
+  // 17 déc. : même course que tout le flow (R1C4 Prix Allez France, Saint-Cloud), infos de la page course
+  { id: '452:84599', flag: 'fr', venue: 'Saint-Cloud', right: { timer: '3 min' }, code: 'R1C4', name: 'Prix Allez France', infos: 'Plat • 2100m • 9 partants', lastCall: true },
   { id: 'I1344:150986;1:13712', flag: 'fr', venue: 'Deauville', right: { timer: '00:00' }, code: 'R4C7', name: 'Prix De La Roque' },
   { id: 'I1344:150986;1:13713', flag: 'fr', venue: 'Cagnes-Sur-Mer', right: { tag: 'Player name' }, code: 'R4C3', name: 'Prix de Syracuse' },
   { id: 'I1344:150986;1:13714', flag: 'cl', venue: 'Santiago', right: { tag: '18h31' }, code: 'R4C2', name: 'Prix Imagina' },
@@ -176,7 +177,7 @@ function RaceCard({ race, onOpen }: { race: Race; onOpen?: () => void }) {
       </div>
       <div className="content-stretch flex flex-col gap-[8px] items-start justify-center p-[12px] relative shrink-0 w-full" data-name="content">
         <Course code={race.code} name={race.name} nameColor="text-[#050512]" />
-        <Infos icon={`${A}/race-harness.svg`} text="Attelé • 2925m • 14 partants" color="text-[#555b69]" />
+        <Infos icon={`${A}/race-harness.svg`} text={race.infos ?? 'Attelé • 2925m • 14 partants'} color="text-[#555b69]" />
       </div>
     </div>
   )

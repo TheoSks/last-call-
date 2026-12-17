@@ -8,7 +8,7 @@ const betclic = "font-['Betclic'] font-extrabold italic"
 
 const ETAPES = [
   'Choisis ton type de pari et le nombre de chevaux.',
-  "Découvre ta sélection d'expert. Elle ne te plaît pas ? Relance une autre sélection.",
+  "Découvre ta sélection d'expert. Elle ne te plaît pas ? Rejoue une autre sélection.",
   'Choisis ta mise et valide ton pari avant le départ de la course.',
 ]
 

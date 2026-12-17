@@ -48,7 +48,7 @@ export default function SheetNonPartant({ cheval, onFermer, onRelancer }: { chev
           <div className="flex w-full flex-col gap-[8px] text-center">
             <h2 id="lc-np-titre" className={`${betclic} text-[22px] leading-[24px] text-[#050512]`}>Un cheval ne prendra pas le départ</h2>
             <p className={`${sf} text-[16px] font-medium leading-[20px] text-[#555b69]`}>
-              {cheval.nom} (N°{cheval.num}) est déclaré non-partant. Relance ta sélection pour le remplacer par un autre cheval.
+              {cheval.nom} (N°{cheval.num}) est déclaré non-partant. Rejoue ta sélection pour le remplacer par un autre cheval.
             </p>
           </div>
           <button ref={ok} type="button" onClick={onRelancer}

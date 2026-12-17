@@ -15,7 +15,7 @@ import Valide from './screens/Valide'
 import MesParis from './screens/MesParis'
 import CourseLive from './screens/CourseLive'
 import { selection } from './partants'
-import { usePari, betInfo } from './pari'
+import { usePari, betInfo, estDuo } from './pari'
 import { parcours, useOptions, type StepId } from './state'
 import { DAProvider } from './components/FondXP'
 import PopinDepart from './components/PopinDepart'
@@ -45,11 +45,10 @@ export default function App() {
   const nChevaux = o.config === 'B' ? pari.n : betInfo(pari.type).n
   // panneau « Nombre de chevaux » (4 / 6 / 7) → règle le pari B ; et inversement
   const premier = useRef(true)
-  // cas de test : 7 chevaux = Quinté (cas max) ; 6 chevaux passe en Quatrio si le pari ne le permet pas (k + 2) ; 4 quitte le Quinté
+  // cas de test : 4, 6 ou 7 chevaux (cas max) sur le Duo en cours — Last Call = Duo seulement (17 déc.)
   useEffect(() => {
     if (premier.current) { premier.current = false; return }
-    const k = betInfo(pari.type).n
-    const type = o.chevaux === 7 ? 'qui' : o.chevaux === 6 && k + 2 < 6 ? 'qua' : o.chevaux === 4 && pari.type === 'qui' ? 'duo' : pari.type
+    const type = estDuo(pari.type) ? pari.type : 'duo'
     setPari({ type, n: o.chevaux })
     if (o.config !== 'B') set({ config: 'B' })
   }, [o.chevaux])
