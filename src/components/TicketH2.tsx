@@ -105,7 +105,7 @@ export default function SelectionH2({ type, titre, sousTitre, chevaux, v, sortie
       <div className="flex flex-col items-center gap-[30px]" style={{ paddingTop: PAD_HAUT, paddingBottom: 24 }}>
         <div className="flex flex-col items-center gap-[8px] text-center">
           <div className="flex h-[28px] items-center gap-[4px]">
-            <IconePari k={type} />
+            <IconePari k={type} taille={28} />
             <p className="m-0 text-[22px] font-bold leading-[28px] text-white" style={{ fontFamily: DISPLAY }}>{titre}</p>
           </div>
           <p className={`${sf} m-0 text-[14px] font-bold leading-[17px] text-white/75`}>{sousTitre}</p>
