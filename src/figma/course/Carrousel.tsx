@@ -1,16 +1,15 @@
 /** Carrousel race page — Figma 1439:90403 (393×152, frame « 2 · Race page classique · avant le départ »).
  *  Cartes 146×148 (x = 12 + 154·i, y = 4). Défilement horizontal bord à bord. Last Call reste toujours en premier.
- *  Refonte en code carte par carte (30 déc., voir CartesCarrousel.tsx) : Paris Live est faite ; les autres sont encore
+ *  Refonte en code carte par carte (30 déc., voir CartesCarrousel.tsx) : Paris Live et Boost sont faites ; les autres sont encore
  *  des images Figma @3x (166×168, carte à 10,10 dans l'image). */
 const CARDS = [
-  { file: '2-boost', label: 'Mega boost : +20 % sur Duo gagnant' },
   { file: '3-smart-tipster', label: 'Smart Tipster : leader' },
   { file: '4-top-jockey', label: 'Top jockey : Guyon M.' },
   { file: '5-challenger', label: 'Top jockey : Soumillon C.' },
 ]
 
 import { CarteCarrouselLC } from '../../components/LastCallEntrees'
-import { CarteParisLive } from '../../components/CartesCarrousel'
+import { CarteBoost, CarteParisLive } from '../../components/CartesCarrousel'
 
 export default function Carrousel({ lastCall }: { lastCall?: () => void }) {
   return (
@@ -18,6 +17,7 @@ export default function Carrousel({ lastCall }: { lastCall?: () => void }) {
       <div className="flex w-max gap-[8px] px-[12px] pt-[4px]">
         {lastCall && <CarteCarrouselLC onOpen={lastCall} />}
         <CarteParisLive />
+        <CarteBoost />
         {CARDS.map(c => (
           <div key={c.file} role="img" aria-label={c.label} className="relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px]">
             <img src={`/figma/course/carrousel/${c.file}.png`} alt="" draggable={false}

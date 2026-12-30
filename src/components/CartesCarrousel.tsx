@@ -1,4 +1,6 @@
 import type { ReactNode } from 'react'
+import IconePari from './IconePari'
+import type { BetType } from '../pari'
 
 /** Cartes du carrousel race page, construites en code — Figma « Live betting » 6002:87298 (cartes ×3) et composant
  *  « Turf / Carte carrousel race page » 3923:192887 (146×148 : badge hippodrome à cheval sur une carte de 146×124).
@@ -13,6 +15,8 @@ type Theme = {
   lueurs: [string, string] // grande lueur (150 px), petite lueur (70 px)
   halo: string         // halo de la carte (35 %)
   haloBadge: string    // halo du badge (50 %)
+  badge?: Stops        // liseré du badge propre à la carte : horizontal, 2 px (sinon le même que la carte)
+  dedans?: boolean     // liseré à l'intérieur de la carte (sinon à cheval sur le bord)
 }
 
 const css = (s: Stops) => s.map(([c, p]) => `${c} ${p}%`).join(', ')
@@ -21,9 +25,9 @@ const diagonale = (s: Stops) => `linear-gradient(to bottom right, ${css(s.map(([
 const reflet = (o: number) => `linear-gradient(90deg, rgba(255,255,255,0), rgba(255,255,255,${o}) 50%, rgba(255,255,255,0))`
 
 /** Contour en dégradé, sans fond (l'intérieur est évidé par un masque). */
-function Lisere({ bg, r, inset = 0 }: { bg: string; r: number; inset?: number }) {
+function Lisere({ bg, r, inset = 0, trait = 1.75 }: { bg: string; r: number; inset?: number; trait?: number }) {
   return (
-    <span aria-hidden className="absolute block" style={{ inset, borderRadius: r, padding: 1.75, background: bg,
+    <span aria-hidden className="absolute block" style={{ inset, borderRadius: r, padding: trait, background: bg,
       WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor',
       mask: 'linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)' }} />
   )
@@ -56,14 +60,14 @@ function Coque({ theme, label, badge, badgeFond, badgeClass = 'px-[16px]', id, c
         <div className="absolute inset-[3px]">{children}</div>
       </div>
       <span aria-hidden className="absolute inset-x-0 bottom-0 top-[24px] block" style={{ filter: `drop-shadow(0 0 8px ${theme.halo})` }}>
-        <Lisere bg={bord} r={12.875} inset={-.875} />
+        {theme.dedans ? <Lisere bg={bord} r={12} /> : <Lisere bg={bord} r={12.875} inset={-.875} />}
       </span>
       <span aria-hidden className="absolute inset-x-[16px] top-[27px] block h-px" style={{ background: reflet(.25) }} />
       <div className={`absolute left-1/2 top-[10px] flex h-[28px] -translate-x-1/2 items-start overflow-hidden pt-[8px] whitespace-nowrap rounded-[14px] text-white ${badgeClass}`}
         style={{ background: 'linear-gradient(180deg, #262c4d, #11152a)', boxShadow: `0 0 7px ${theme.haloBadge}, 0 2px 4px rgba(0,0,0,.35)`, font: 'italic 800 12px/16px Betclic' }}>
         {badgeFond}
-        <span aria-hidden className="absolute inset-x-[12px] top-px block h-px" style={{ background: reflet(.35) }} />
-        <Lisere bg={bord} r={12} />
+        <span aria-hidden className={`absolute inset-x-[12px] block h-px ${theme.badge ? 'top-[2px]' : 'top-px'}`} style={{ background: reflet(.35) }} />
+        {theme.badge ? <Lisere bg={`linear-gradient(90deg, ${css(theme.badge)})`} r={12} trait={2} /> : <Lisere bg={bord} r={12} />}
         {badge}
       </div>
     </article>
@@ -92,6 +96,45 @@ export function CarteParisLive() {
         </div>
         <span className="flex h-[33px] items-center justify-center rounded-[8px] bg-white text-black"
           style={{ font: '700 12px/16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}>En savoir plus</span>
+      </div>
+    </Coque>
+  )
+}
+
+const BOOST: Theme = {
+  bord: [['#ffd36b', 0], ['#ff8a00', 30], ['#ffb020', 60], ['#ffe29a', 82], ['#ffa200', 100]],
+  lueurs: ['#ff8a00', '#ffb020'], halo: 'rgba(255,138,0,.35)', haloBadge: 'rgba(255,138,0,.5)',
+  badge: [['#ff8a00', 0], ['#ffd126', 50], ['#ffcc00', 100]], dedans: true,
+}
+
+/** Montant ou pourcentage en Betclic Condensed 28/32, dégradé vertical dans le texte. */
+function Montant({ de, a, children }: { de: string; a: string; children: ReactNode }) {
+  // 2 px de marge à droite, reprise en négatif : l'italique dépasse de sa boîte et serait coupée par le dégradé
+  return <span className="-mr-[2px] block whitespace-nowrap bg-clip-text pr-[2px] text-transparent"
+    style={{ font: 'italic 700 28px/32px "Betclic Condensed"', backgroundImage: `linear-gradient(180deg, ${de}, ${a})` }}>{children}</span>
+}
+
+/** Pastille du pari : icône du marché 24 px + nom. */
+function Marche({ k, couleur, children }: { k: BetType; couleur?: string; children: ReactNode }) {
+  return (
+    <span className="flex h-[30px] items-center gap-[6px] whitespace-nowrap rounded-[8px] bg-white/10 pl-[6px] pr-[10px] text-white"
+      style={{ font: '700 12px/16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}>
+      <IconePari k={k} couleur={couleur} taille={24} />{children}
+    </span>
+  )
+}
+
+/** 2 · Boost — Figma 6002:88994 (composant 3923:191685). Niveaux du PRD : Super, Mega ou Giga Boost. */
+export function CarteBoost({ niveau = 'Mega Boost', pourcent = '+20 %', k = 'duo', pari = 'Duo Gagnant' }: { niveau?: 'Super Boost' | 'Mega Boost' | 'Giga Boost'; pourcent?: string; k?: BetType; pari?: string }) {
+  return (
+    <Coque id="6002:88994" theme={BOOST} label={niveau} badge={<span className="relative">{niveau.toUpperCase()}</span>}>
+      <div className="flex h-full flex-col items-center gap-[10px] pt-[28px]">
+        <div className="flex h-[32px] items-center gap-[4px]">
+          {/* jeton fusée 30 px : le SVG est déjà tourné de 6° (33×32), pour garder des bords nets */}
+          <img src={`${A}/fusee.svg`} alt="" draggable={false} className="block shrink-0 max-w-none" style={{ filter: 'drop-shadow(0 1.4px 4px rgba(0,0,0,.45))' }} />
+          <Montant de="#fde241" a="#fe8000">{pourcent}</Montant>
+        </div>
+        <Marche k={k}>{pari}</Marche>
       </div>
     </Coque>
   )
