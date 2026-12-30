@@ -115,3 +115,4 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - Nom d'entraîneur long : coupé avec « … », jockey entier, cote fixe ; option panneau « Nom d'entraîneur (cas de test) ».
 - Anciennes images de la boule gardées dans public/figma/tirage (plus utilisées).
 - Panneau : les cas de sélection passent en premier (nombre de chevaux 2 / 4 / 6 / 7, non-partant, départ, cotes, nom long), puis la prise de pari ; la direction artistique est repliée tout en bas. Le nombre de chevaux est branché sur le pari affiché (avant, « 4 » pouvait être coché avec 2 chevaux à l'écran).
+- Panneau refait (30 déc.) : fond neutre et accent or, liste des écrans sur 2 colonnes, un réglage par ligne, retour au recommandé toujours visible en bas ; « Présentation » devient « Tutorial » (5 étapes).
