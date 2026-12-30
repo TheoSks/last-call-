@@ -63,7 +63,7 @@ function Coque({ theme, label, badge, badgeFond, badgeClass = 'px-[16px]', id, c
         {theme.dedans ? <Lisere bg={bord} r={12} /> : <Lisere bg={bord} r={12.875} inset={-.875} />}
       </span>
       <span aria-hidden className="absolute inset-x-[16px] top-[27px] block h-px" style={{ background: reflet(.25) }} />
-      <div className={`absolute left-1/2 top-[10px] flex h-[28px] -translate-x-1/2 items-start overflow-hidden pt-[8px] whitespace-nowrap rounded-[14px] text-white ${badgeClass}`}
+      <div className={`absolute left-1/2 top-[10px] flex h-[28px] -translate-x-1/2 items-start overflow-hidden pt-[7px] whitespace-nowrap rounded-[14px] text-white ${badgeClass}`}
         style={{ background: 'linear-gradient(180deg, #262c4d, #11152a)', boxShadow: `0 0 7px ${theme.haloBadge}, 0 2px 4px rgba(0,0,0,.35)`, font: 'italic 800 12px/16px Betclic' }}>
         {badgeFond}
         <span aria-hidden className={`absolute inset-x-[12px] block h-px ${theme.badge ? 'top-[2px]' : 'top-px'}`} style={{ background: reflet(.35) }} />
@@ -83,7 +83,7 @@ const LIVE: Theme = {
 export function CarteParisLive() {
   const ombre = { textShadow: '0 1px 1.5px rgba(0,0,0,.45)' }
   return (
-    <Coque id="6002:88563" theme={LIVE} label="Paris Live" badgeClass="w-[106px] pl-[13px]"
+    <Coque id="6002:88563" theme={LIVE} label="Paris Live" badgeClass="w-[106px] pl-[9px]"
       badge={<>
         <span className="relative">PARIS <span className="text-[#f00]">LIVE</span></span>
         <img src={`${A}/live.svg`} alt="" draggable={false} className="absolute left-[76.5px] top-[-2px] block max-w-none" />
