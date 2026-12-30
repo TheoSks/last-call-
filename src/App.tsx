@@ -15,7 +15,7 @@ import Valide from './screens/Valide'
 import MesParis from './screens/MesParis'
 import CourseLive from './screens/CourseLive'
 import { selection } from './partants'
-import { usePari, betInfo } from './pari'
+import { usePari, betInfo, choixChevaux } from './pari'
 import { parcours, useOptions, type StepId } from './state'
 import { DAProvider } from './components/FondXP'
 import PopinDepart from './components/PopinDepart'
@@ -43,8 +43,8 @@ export default function App() {
   const steps = parcours(o)
   // nombre de chevaux montrés : celui du choix du pari (B : choisi par le joueur · A : imposé par le type)
   const nChevaux = o.config === 'B' ? pari.n : betInfo(pari.type).n
-  // panneau « Nombre de chevaux » (2 cas min / 4 / 6 / 7 cas max) : règle directement le pari en cours ; si le pari demande plus de chevaux (Tertio à 2), on passe au Duo gagnant
-  const testerChevaux = (n: number) => setPari({ type: betInfo(pari.type).n <= n ? pari.type : 'duo', n })
+  // panneau « Nombre de chevaux » (2 cas min / 4 / 6 / 7 cas max) : garde le pari en cours s'il accepte ce nombre, sinon prend celui qui va avec (30 déc. : 7 chevaux = Quinté)
+  const testerChevaux = (n: number) => setPari({ type: choixChevaux(pari.type).includes(n) ? pari.type : n <= 4 ? 'duo' : n === 6 ? 'qua' : 'qui', n })
   // si l'étape courante disparaît du parcours (ex. panier en prise A), on revient à la révélation
   useEffect(() => { if (!steps.some(s => s.id === step)) setStep('revelation') }, [o])
   const i = steps.findIndex(s => s.id === step)
@@ -61,7 +61,7 @@ export default function App() {
   const screen =
     step === 'home' ? <Home onOpenRace={() => setStep('course')} /> :
     step === 'course' ? <Course key={o.entree} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} /> :
-    step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} max={o.maxChevaux} timer={o.timer} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
+    step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} timer={o.timer} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setNp(null); setIntro(true); setStep('revelation') }} /> :
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} cotesLongues={o.cotes === 'longues'} nomsLongs={o.noms === 'longs'} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} np={np} onFermerNP={() => setNp(x => x && { ...x, sheet: false })} onRelancerNP={() => { setNp(x => x && { ...x, sheet: false }); relancer() }} onClose={() => setStep('course')} onRelance={relancer} onRelanceFin={() => setStep('revelation')} cta={o.prise === 'B' ? 'Ajouter la sélection' : 'Choisir ma mise'} onAjouter={() => setStep(o.prise === 'B' ? 'panier' : 'mise')} /> :
     step === 'mise' ? <Mise pari={pari} chevaux={sel()} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :

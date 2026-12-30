@@ -1,9 +1,9 @@
 import FondXP, { useDA, LogoLC } from '../components/FondXP'
 import BoutonAide from '../components/BoutonAide'
-import { useEffect } from 'react'
 import StatusLegal from '../components/StatusLegal'
 import TimerDepart from '../components/TimerDepart'
-import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, maxChevaux, type BetType, type MaxChevaux, type Pari } from '../pari'
+import IconePari from '../components/IconePari'
+import { BET_TYPES_GRILLE, betInfo, choixChevaux, combinaisons, maxChevaux, type BetType, type Pari } from '../pari'
 
 /** « Choix du pari » — Figma Last-Call : Config A 27:21692 (type de pari seul)
  *  et Config B 27:21893 (type de pari + nombre de chevaux). Haut d'écran repris du prototype v1.
@@ -17,25 +17,20 @@ const sfMed = 'font-[family-name:var(--font\\/family\\/bodytext)] font-medium'
 const glass = 'absolute left-[16px] w-[361px] backdrop-blur-[8px] bg-gradient-to-b from-[rgba(255,255,255,0.12)] to-[rgba(255,255,255,0.05)] border border-solid border-[rgba(255,255,255,0.18)] rounded-[20px] overflow-clip'
 const titre = { color: '#fff', WebkitTextStroke: `4px ${INK}`, paintOrder: 'stroke fill', textShadow: `0 2px 0 ${INK}` } as const
 
-/** Couleurs des icônes de market du DS (race page, Figma 359:74438) : Duo orange, Duo 4 vert, Tertio rouge, Quatrio rose, Quinté violet. */
-const COULEUR_MARKET: Record<BetType, string> = { duo: '#e38110', duop: '#e38110', duoo: '#e38110', duo4: '#34ae7d', ter: '#e81e2b', tero: '#e81e2b', qua: '#ff0195', quao: '#ff0195', qui: '#b54cff' }
-
 function Tile({ k, selected, onPick }: { k: BetType; selected: boolean; onPick: () => void }) {
   const t = betInfo(k)
-  const sizeA = t.a === 'DUO' ? 'text-[14px]' : 'text-[13px]'
   const da = useDA()
   // 17 déc. (DA noir & or) : l'icône prend la couleur de son market, comme sur la race page du DS
-  const masque = (c: string) => <span className="block size-[22px]" style={{ background: c, WebkitMask: `url(${A + t.icon}.svg) center/contain no-repeat`, mask: `url(${A + t.icon}.svg) center/contain no-repeat` }} />
-  const icon = da !== 'smart-tipster' ? masque(COULEUR_MARKET[k]) : selected
+  const icon = da !== 'smart-tipster' ? <IconePari k={k} /> : selected
     ? k === 'duo' // DA d'origine : icône Duo sélectionnée exportée en violet, les autres prennent l'encre
       ? <img alt="" src={A + '44f161cc628d13bf3b021500441666cf321257cb.svg'} className="block size-[22px] max-w-none" />
-      : masque(INK)
+      : <IconePari k={k} couleur={INK} />
     : <img alt="" src={A + t.icon + '.svg'} className="block size-[22px] max-w-none" />
   return (
     <button type="button" onClick={onPick} aria-pressed={selected} aria-label={t.label}
-      className={`relative flex h-[66px] w-[77px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[3px] overflow-clip rounded-[12px] transition-[transform,background-color] duration-150 active:scale-[0.96] ${selected ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
+      className={`relative flex h-[66px] w-[61px] shrink-0 cursor-pointer flex-col items-center justify-center gap-[3px] overflow-clip rounded-[12px] transition-[transform,background-color] duration-150 active:scale-[0.96] ${selected ? 'bg-white shadow-[0px_2px_6px_0px_rgba(26,11,61,0.25)]' : 'border border-solid border-[rgba(255,255,255,0.16)] bg-[rgba(0,0,0,0.3)]'}`}>
       {icon}
-      <p className={`${betclic} ${sizeA} whitespace-nowrap ${selected ? 'text-[var(--lc-ink)]' : 'text-white'}`}>{t.a}</p>
+      <p className={`${betclic} text-[12px] whitespace-nowrap ${selected ? 'text-[var(--lc-ink)]' : 'text-white'}`}>{t.a}</p>
       {t.b && <p className={`${sfBold} whitespace-nowrap text-[10px] ${selected ? 'text-[var(--lc-ink)]' : 'text-white'}`}>{t.b}</p>}
     </button>
   )
@@ -46,20 +41,18 @@ function Badge({ n }: { n: number }) {
 }
 
 const Grille = ({ type, set }: { type: BetType; set: (k: BetType) => void }) => (
-  <div className="flex w-[331px] flex-wrap content-start items-start gap-[7px]">
+  <div className="flex w-[331px] flex-wrap content-start items-start justify-between gap-y-[7px]">
     {BET_TYPES_GRILLE.map(b => <Tile key={b.k} k={b.k} selected={type === b.k} onPick={() => set(b.k)} />)}
   </div>
 )
 
-export default function Config({ variante, bouton = 'decouvrir', max = 'plus2', timer = 'chrono', pari, setPari, onClose, onLaunch }: {
-  variante: 'A' | 'B'; bouton?: 'decouvrir' | 'parti'; max?: MaxChevaux; timer?: 'chrono' | 'imminent'; pari: Pari; setPari: (p: Partial<Pari>) => void; onClose: () => void; onLaunch: () => void
+export default function Config({ variante, bouton = 'decouvrir', timer = 'chrono', pari, setPari, onClose, onLaunch }: {
+  variante: 'A' | 'B'; bouton?: 'decouvrir' | 'parti'; timer?: 'chrono' | 'imminent'; pari: Pari; setPari: (p: Partial<Pari>) => void; onClose: () => void; onLaunch: () => void
 }) {
   const t = betInfo(pari.type)
   const nb = combinaisons(pari.type, pari.n)
-  const nMax = maxChevaux(pari.type, max)
-  // en repassant à « 4 max », un nombre choisi au-delà revient au maximum
-  useEffect(() => { if (pari.n > nMax) setPari({ n: nMax }) }, [nMax])
-  const choix = choixChevaux(pari.type, max)
+  const nMax = maxChevaux(pari.type)
+  const choix = choixChevaux(pari.type)
   const da = useDA()
   return (
     <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={variante === 'A' ? '27:21692' : '27:21893'}>

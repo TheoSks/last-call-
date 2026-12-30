@@ -119,3 +119,4 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - Page course : la variante « Type de pari » (E2) est retirée du panneau, l'entrée se fait par la carte du carrousel ; le code reste en réserve.
 - Prise de pari : « Mise dans Last Call » (A) retirée du panneau, le pari passe toujours par le panier Betclic ; le code reste en réserve.
 - Panneau : boutons sélectionnés en rouge Betclic (#e81e2b) à la place du dégradé bleu-violet.
+- Combinaisons et Quinté (30 déc.) : tableau X / X+1 / X+2 appliqué (« ordre » = même nombre) ; maximum = pari + 2, option « jusqu'à 7 » retirée ; tuiles Quinté et Quinté ordre (10 tuiles, 5 par ligne) ; cas max = Quinté 7 chevaux ; titre de la sélection = icône du pari + nom (Figma Last-Call-flow 41:23945).

@@ -224,7 +224,7 @@ export default function Revelation({ cotesLongues = false, nomsLongs = false, fo
       </>}
 
       <Entree.Provider value={entreeCtx}>
-      {format === 'h2' ? <SelectionH2 titre={`${t.label} · ${n} chevaux`} sousTitre={`${n} chevaux · ${nbCombinaisons(pari.type, n)} ${nbCombinaisons(pari.type, n) > 1 ? 'combinaisons' : 'combinaison'}`}
+      {format === 'h2' ? <SelectionH2 type={pari.type} titre={t.label} sousTitre={`${n} chevaux · ${nbCombinaisons(pari.type, n)} ${nbCombinaisons(pari.type, n) > 1 ? 'combinaisons' : 'combinaison'}`}
           chevaux={chevaux.map((p, i) => ({ ...p, ...(cotesLongues && i === 1 ? { cote: 999 } : cotesLongues && i === 2 ? { cote: 120 } : {}), ...(nomsLongs && i === 1 ? { entr: 'Delacroix-Montmorency J.-B.' } : {}) }))} v={v} sortie={sortie} npNum={npNum} base={entreeCtx.base} pas={entreeCtx.pas} enTete={f => <FlouHaut force={f} />} /> :
        format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} npNum={npNum} {...anim} /> :
        format === 'tuiles' ? <Tuiles chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> : <>

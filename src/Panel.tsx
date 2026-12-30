@@ -65,7 +65,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['config', 'bouton', 'maxChevaux', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   // flèches ← → du clavier : écran précédent / suivant (sauf pendant le tutorial ou sur un champ, un curseur)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -99,9 +99,6 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
           { v: 'A', label: 'Pari seulement', desc: 'Le nombre de chevaux est celui du pari' }]} />
       </Groupe>
       <Groupe titre="Réglages">
-        <Ligne nom="Chevaux maximum" aide={impose ? 'Imposé par le pari' : 'En Duo : 4 ou 7'}>
-          <Seg nom="Chevaux maximum" inactif={impose} value={o.maxChevaux} onChange={v => set({ maxChevaux: v })} items={[['plus2', 'Pari + 2'], ['sept', '7']]} />
-        </Ligne>
         <Ligne nom="Chrono">
           <Seg nom="Chrono" value={o.timer} onChange={v => set({ timer: v })} items={[['chrono', 'Décompte'], ['imminent', 'Imminent']]} />
         </Ligne>
@@ -112,7 +109,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
       </Groupe>
     </>) : (step === 'revelation' || step === 'relance') ? (
       <Groupe titre="Cas à tester">
-        <Ligne nom="Nombre de chevaux" aide={impose ? 'Imposé par le pari' : `${betInfo(pari.type).label}, de 2 à 7`}>
+        <Ligne nom="Nombre de chevaux" aide={impose ? 'Imposé par le pari' : '6 : Quatrio · 7 : Quinté'}>
           <Seg nom="Nombre de chevaux" inactif={impose} value={impose ? betInfo(pari.type).n : pari.n} onChange={onChevaux} items={[[2, '2'], [4, '4'], [6, '6'], [7, '7']]} />
         </Ligne>
         <Ligne nom="Non-partant" aide="Un cheval est retiré">

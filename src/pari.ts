@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /** Le pari en cours de construction (type + nombre de chevaux), gardé dans le navigateur. */
-export type BetType = 'duo' | 'duop' | 'duoo' | 'duo4' | 'ter' | 'tero' | 'qua' | 'quao' | 'qui'
+export type BetType = 'duo' | 'duop' | 'duoo' | 'duo4' | 'ter' | 'tero' | 'qua' | 'quao' | 'qui' | 'quio'
 export type BetInfo = { k: BetType; a: string; b: string; label: string; rule: string; place: string; icon: string; n: number; ordered: boolean }
 
 // icônes : exports Figma (bet_duo, bet_duo_ordre…) dans public/figma/config/
@@ -14,12 +14,13 @@ export const BET_TYPES: BetInfo[] = [
   { k: 'tero', a: 'TERTIO', b: 'ordre', label: 'Tertio ordre', rule: 'les 3 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e et 3e, dans cet ordre.', icon: '0bd5bfdffb4ea957d3267166cad2ffae772e685b', n: 3, ordered: true },
   { k: 'qua', a: 'QUATRIO', b: '', label: 'Quatrio', rule: 'les 4 premiers, dans le désordre', place: "Ils doivent finir dans les 4 premiers, dans n'importe quel ordre.", icon: '2b2de7e2a706ec0fc3763ebcaee6b58a7a5fdc1a', n: 4, ordered: false },
   { k: 'quao', a: 'QUATRIO', b: 'ordre', label: 'Quatrio ordre', rule: 'les 4 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e, 3e et 4e, dans cet ordre.', icon: 'f4af7086b2a701a72c4940bfff9536768832d14b', n: 4, ordered: true },
-  // Quinté : pas de tuile dans l'écran Choix du pari (comme le Figma) ; joignable par ?type=qui
-  { k: 'qui', a: 'QUINTÉ', b: '', label: 'Quinté', rule: 'les 5 premiers, dans le désordre', place: "Ils doivent finir dans les 5 premiers, dans n'importe quel ordre.", icon: '2b2de7e2a706ec0fc3763ebcaee6b58a7a5fdc1a', n: 5, ordered: false },
+  { k: 'qui', a: 'QUINTÉ', b: '', label: 'Quinté', rule: 'les 5 premiers, dans le désordre', place: "Ils doivent finir dans les 5 premiers, dans n'importe quel ordre.", icon: 'bet_quinte', n: 5, ordered: false },
+  { k: 'quio', a: 'QUINTÉ', b: 'ordre', label: 'Quinté ordre', rule: 'les 5 premiers, dans l’ordre', place: 'Ils doivent finir 1er, 2e, 3e, 4e et 5e, dans cet ordre.', icon: 'bet_quinte_ordre', n: 5, ordered: true },
 ]
-/** Types de pari proposés dans l'écran Choix du pari : les 8 tuiles du Figma (tout sauf la famille Solo, ticket CXP-1195).
- *  Le 17 déc., un essai « Duo seulement » a été fait puis abandonné pour suivre le ticket. */
-export const BET_TYPES_GRILLE = BET_TYPES.filter(b => b.k !== 'qui')
+/** Types de pari proposés dans l'écran Choix du pari : 10 tuiles (30 déc. : Quinté et Quinté ordre ajoutés), tout sauf la famille Solo (ticket CXP-1195). */
+export const BET_TYPES_GRILLE = BET_TYPES
+/** Couleurs des marchés du DS (foreground/duo-one, duo-four, tertio, quatrio, quinte). */
+export const COULEUR_MARKET: Record<BetType, string> = { duo: '#e38110', duop: '#e38110', duoo: '#e38110', duo4: '#34ae7d', ter: '#e81e2b', tero: '#e81e2b', qua: '#ff0195', quao: '#ff0195', qui: '#b54cff', quio: '#b54cff' }
 export const betInfo = (k: BetType) => BET_TYPES.find(b => b.k === k)!
 
 /** Nombre de combinaisons jouées avec n chevaux : les groupes de chevaux possibles, y compris pour les paris « ordre »
@@ -32,13 +33,10 @@ export function combinaisons(k: BetType, n: number): number {
 }
 
 export type Pari = { type: BetType; n: number }
-/** Nombre de chevaux possible : de k (chevaux du pari) à k + 2 — Duo 2 à 4 (« plus2 », Figma 359:73449),
- *  ou jusqu'à 7 — Duo 2 à 7 (« sept », 17 déc. : remplace « jusqu'à 6 » de la variante Figma 377:20593 ; 7 = le cas max). */
-export type MaxChevaux = 'plus2' | 'sept'
-export const maxChevaux = (k: BetType, mode: MaxChevaux = 'plus2') => mode === 'sept' ? Math.max(7, betInfo(k).n + 2) : betInfo(k).n + 2
-export const choixChevaux = (k: BetType, mode: MaxChevaux = 'plus2') => { const n = betInfo(k).n; return Array.from({ length: maxChevaux(k, mode) - n + 1 }, (_, i) => n + i) }
-// borne large (7 max) : l'écran Choix du pari ramène le nombre au maximum de l'option choisie
-const borne = (k: BetType, n: number) => Math.min(maxChevaux(k, 'sept'), Math.max(betInfo(k).n, n))
+/** Nombre de chevaux possible : de k (chevaux du pari) à k + 2 (tableau du 30 déc.) — Duo 2 à 4, Tertio 3 à 5, Quatrio 4 à 6, Quinté 5 à 7. */
+export const maxChevaux = (k: BetType) => betInfo(k).n + 2
+export const choixChevaux = (k: BetType) => { const n = betInfo(k).n; return [n, n + 1, n + 2] }
+const borne = (k: BetType, n: number) => Math.min(maxChevaux(k), Math.max(betInfo(k).n, n))
 const KEY = 'lc-demo-pari-v3' // clé changée le 11 déc. : par défaut, le nombre de chevaux du pari (Duo 2)
 export function usePari(): [Pari, (p: Partial<Pari>) => void] {
   const [p, setP] = useState<Pari>(() => {

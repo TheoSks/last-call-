@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LogoLC } from './FondXP'
+import IconePari from './IconePari'
+import { type BetType } from '../pari'
 import { FAVORI, cote, type Partant } from '../partants'
 
 /** Sélection · ticket H2 (retenu le 28 déc.) — Figma 760:24798 (flow mobile), template « Last Call / Sélection » 803:31391.
- *  Titre « Duo gagnant · 4 chevaux » (typo/h1/bold, SF Pro Display Bold 22/28) + « 4 chevaux · 6 combinaisons »
+ *  Titre : icône du pari 22 px + « Duo gagnant » (30 déc., Figma Last-Call-flow 41:23945 ; typo/h1/bold, SF Pro Display Bold 22/28) + « 4 chevaux · 6 combinaisons »
  *  (typo/textlarge/bold 14, blanc 75 %), puis le ticket verre (r18) : course + logo, numéros joués en carrés blancs 40 px,
  *  filet, une ligne de 52 px par cheval (numéro 28 px, casaque, nom, jockey · entraîneur, cote) séparée par un filet.
  *  Le titre et le ticket défilent ensemble entre le bandeau légal et les boutons (cas max 7 chevaux, Figma 757:24732). */
@@ -81,8 +83,8 @@ export function Ticket({ chevaux, v, sortie = 1, npNum = null, base = .25, pas =
 }
 
 /** Titre + ticket dans la zone qui défile, avec l'en-tête « fond pattern » au défilement et le fondu bas. */
-export default function SelectionH2({ titre, sousTitre, chevaux, v, sortie, npNum, base, pas, enTete }: {
-  titre: string; sousTitre: string; chevaux: Partant[]; v: number; sortie: number; npNum: number | null; base: number; pas: number
+export default function SelectionH2({ type, titre, sousTitre, chevaux, v, sortie, npNum, base, pas, enTete }: {
+  type: BetType; titre: string; sousTitre: string; chevaux: Partant[]; v: number; sortie: number; npNum: number | null; base: number; pas: number
   /** en-tête qui apparaît au défilement (même que la Liste : fond pattern fondu) */
   enTete: (force: number) => JSX.Element
 }) {
@@ -102,7 +104,10 @@ export default function SelectionH2({ titre, sousTitre, chevaux, v, sortie, npNu
       style={{ top: HAUT_ZONE, height: BAS_ZONE - HAUT_ZONE, WebkitMaskImage: masque, maskImage: masque }}>
       <div className="flex flex-col items-center gap-[30px]" style={{ paddingTop: PAD_HAUT, paddingBottom: 24 }}>
         <div className="flex flex-col items-center gap-[8px] text-center">
-          <p className="m-0 text-[22px] font-bold leading-[28px] text-white" style={{ fontFamily: DISPLAY }}>{titre}</p>
+          <div className="flex h-[28px] items-center gap-[4px]">
+            <IconePari k={type} />
+            <p className="m-0 text-[22px] font-bold leading-[28px] text-white" style={{ fontFamily: DISPLAY }}>{titre}</p>
+          </div>
           <p className={`${sf} m-0 text-[14px] font-bold leading-[17px] text-white/75`}>{sousTitre}</p>
         </div>
         <Ticket chevaux={chevaux} v={v} sortie={sortie} npNum={npNum} base={base} pas={pas} />
