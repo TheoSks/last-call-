@@ -30,9 +30,9 @@ export default function App() {
   const [mise, setMise] = useState(1)
   // v4-7 · non-partant (cas de test, bouton du panneau) : `?np=7` le déclare d'office en capture, `&npferme` sans la bottom sheet
   const [np, setNp] = useState<NonPartant | null>(() => { const q = new URLSearchParams(location.search); return q.has('np') ? { num: Number(q.get('np')) || 7, tirage: 0, sheet: !q.has('npferme') } : null })
-  // tutorial du panneau : à la première visite, puis via « Tutorial »
+  // tutorial du panneau : à la première visite, puis via « ? Tutorial »
   // règle : elle ne s'ouvre seule qu'une fois. Dès qu'elle s'affiche, elle est notée « vue » (même si on recharge
-  // ou ferme l'onglet en cours de route) ; ensuite elle ne revient que par le bouton « Tutorial ».
+  // ou ferme l'onglet en cours de route) ; ensuite elle ne revient que par le bouton « ? Tutorial ».
   const [tour, setTour] = useState(() => !localStorage.getItem('lc-demo-tour'))
   useEffect(() => { if (tour) localStorage.setItem('lc-demo-tour', '1') }, [tour])
   const finTour = () => setTour(false)
@@ -77,7 +77,7 @@ export default function App() {
     return <DAProvider da={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{ecran}</div></DAProvider>
 
   return (
-    <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 56, padding: 24, boxSizing: 'border-box', background: '#e9ebef' }}>
+    <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 56, padding: 24, boxSizing: 'border-box', background: 'radial-gradient(1200px 800px at 50% 45%, #1d1640, #0f0d17)' }}>
       {/* téléphone et panneau groupés au centre, côte à côte, même hauteur */}
       <main data-tour="phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <Phone><DAProvider da={o.da}>{ecran}</DAProvider></Phone>
