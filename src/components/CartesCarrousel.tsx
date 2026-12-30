@@ -92,7 +92,7 @@ export function CarteParisLive() {
     <Coque id="6002:88563" theme={LIVE} label="Paris Live" badgeClass="w-[106px] pl-[9px]"
       badge={<>
         <span className="relative">PARIS <span className="text-[#f00]">LIVE</span></span>
-        <img src={`${A}/live.svg`} alt="" draggable={false} className="absolute left-[76.5px] top-[-2px] block max-w-none" />
+        <img src={`${A}/live.svg`} alt="" draggable={false} className="absolute left-[76.17px] top-[-2.33px] block max-w-none" />
       </>}
       badgeFond={<span aria-hidden className="absolute inset-0 block" style={{ background: 'linear-gradient(90deg, rgba(255,0,0,0) 48.1%, rgba(255,0,0,.3) 86.8%, rgba(255,0,0,.36))' }} />}>
       <div className="flex h-full flex-col gap-[8px] px-[6px] pt-[28px] text-center text-white">
@@ -100,7 +100,7 @@ export function CarteParisLive() {
           <span className="block whitespace-nowrap" style={{ font: 'italic 800 14px/16px Betclic' }}>55 s pour parier</span>
           <span className="block whitespace-nowrap" style={{ font: 'italic 500 10.5px/13px Betclic' }}>pendant la course</span>
         </div>
-        <span className="flex h-[33px] items-center justify-center rounded-[8px] bg-white text-black"
+        <span className="flex h-[32.33px] items-center justify-center rounded-[8px] bg-white text-black"
           style={{ font: '700 12px/16px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}>En savoir plus</span>
       </div>
     </Coque>
@@ -169,7 +169,7 @@ function Partant({ numero, casaque, fond, police = 14, x, grande, children }: { 
         </span>
         <span className={`absolute block text-white ${x == null ? 'left-0 w-[26px] pr-[1px] text-center' : ''}`} style={{ left: x, top: police === 16 ? 5 : 6, font: `italic 800 ${police}px/${police + 2}px Betclic` }}>{numero}</span>
       </span>
-      <span className="block min-w-0 truncate text-white" style={{ font: '700 12px/14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}>{children}</span>
+      <span className="relative top-[-.33px] block min-w-0 truncate text-white" style={{ font: '700 12px/14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}>{children}</span>
     </div>
   )
 }
@@ -178,13 +178,13 @@ function Partant({ numero, casaque, fond, police = 14, x, grande, children }: { 
 export function CarteSmartTipster() {
   const course = useCourse(), p = partant(course, course.leader), numero = p.num, cheval = p.nom
   return (
-    <Coque id="6002:85782" theme={TIPSTER} label={`Smart Tipster, leader : ${numero} ${cheval}`} badge={<span className="relative">SMART TIPSTER</span>}>
+    <Coque id="6002:85782" theme={TIPSTER} label={`Smart Tipster, leader : ${numero} ${cheval}`} badge={<span className="relative left-[.33px]">SMART TIPSTER</span>}>
       <div className="flex h-full flex-col gap-[10px] px-[6px] pt-[28px]">
         <Partant numero={numero} casaque={casaque(p)} fond={biseau('#9500ff', '#5c9cff')}>{cheval}</Partant>
         <div className="flex h-[32px] items-center justify-center pl-[15.5px]">
           <span className="relative block h-[20px] w-[77px] rounded-[4px] pl-[18px] text-white" style={{ background: 'linear-gradient(90deg, #5c9cff, #9500ff)' }}>
-            <span className="block whitespace-nowrap pt-[2.67px]" style={{ font: 'italic 800 14px/16px Betclic' }}>LEADER</span>
-            <img src={`${A}/leader.svg`} alt="" draggable={false} className="absolute left-[-19.5px] top-[-8.9px] block max-w-none" />
+            <span className="relative left-[.33px] block whitespace-nowrap pt-[1.83px]" style={{ font: 'italic 800 14px/16px Betclic' }}>LEADER</span>
+            <img src={`${A}/leader.svg`} alt="" draggable={false} className="absolute left-[-19.17px] top-[-8.9px] block max-w-none" />
           </span>
         </div>
       </div>
@@ -237,15 +237,15 @@ export function CarteTopJockey({ v }: { v: keyof typeof JOCKEYS }) {
         <Partant numero={j.numero} {...(v === 'bleu' ? { x: 5, grande: true } : { police: 16 as const })} casaque={casaque(p)} fond={j.fond}>{j.nom}</Partant>
         <div className="flex h-[32px] items-center justify-between pr-[2px] text-white" style={{ font: `500 10px/12px ${SF}`, letterSpacing: -.08 }}>
           <div className="flex h-[32.67px] shrink-0 flex-col items-center gap-[1px] rounded-[8px] bg-white/10 px-[10px] pt-[2px]">
-            <span className="relative top-[-.5px] block">Class.</span>
+            <span className="relative top-[-.17px] block">Class.</span>
             <span className="flex items-start gap-[1px]">
-              <span className="block" style={{ font: `700 13px/15.67px ${SF}` }}>{j.classement}</span>
+              <span className="relative top-[-.33px] block" style={{ font: `700 13px/15.67px ${SF}` }}>{j.classement}</span>
               <span className="block" style={{ font: `500 9px/10.67px ${SF}` }}>{e}</span>
             </span>
           </div>
           <div className="relative top-[-.5px] flex shrink-0 flex-col items-end gap-[1px]">
-            <span className="block whitespace-nowrap">20 dernières</span>
-            <span className="flex gap-[4px]"><Perf n={j.victoires} lettre="V" /><Perf n={j.places} lettre="P" /></span>
+            <span className="relative top-[.33px] block whitespace-nowrap">20 dernières</span>
+            <span className="relative top-[.33px] flex gap-[4.5px]"><Perf n={j.victoires} lettre="V" /><Perf n={j.places} lettre="P" /></span>
           </div>
         </div>
       </div>
@@ -268,7 +268,7 @@ export function CarteCagnotte({ v }: { v: 'tirelire' | 'report' }) {
   return (
     <Coque id={c.id} theme={v === 'tirelire' ? { ...MAUVE, haloBadge: '#e1b6ff' } : MAUVE} label={`${c.titre} : ${c.texte.toLowerCase()} ${c.montant}, ${c.pari}`} badgeClass={v === 'tirelire' ? 'w-[85px] justify-center' : 'w-[80px] justify-center'} badge={<span className="relative">{c.titre.toUpperCase()}</span>}>
       <div className="flex h-full flex-col items-center gap-[6px] pt-[20px]">
-        <span className="relative top-[.5px] block whitespace-nowrap text-white" style={{ font: 'italic 500 12px/18px Betclic' }}>{c.texte}</span>
+        <span className="relative top-[.17px] block whitespace-nowrap text-white" style={{ font: 'italic 500 12px/18px Betclic' }}>{c.texte}</span>
         <div className="flex h-[32px] items-center gap-[4px]">
           {/* jeton cagnotte 26 px, déjà tourné de 6° dans le SVG */}
           <img src={`${A}/cagnotte.svg`} alt="" draggable={false} className="block shrink-0 max-w-none" style={{ filter: 'drop-shadow(0 1.4px 4px rgba(0,0,0,.45))' }} />
@@ -297,14 +297,14 @@ export function CarteTesParis() {
     <Coque id="5511:72354" theme={VERT} label={`Tes paris : 3 paris, ${TES_PARIS.map(p => `${p.nom} ${p.chevaux}`).join(', ')}`} badge={<span className="relative">TES PARIS · 3</span>}>
       <div className="flex flex-col gap-[3px] px-[8px] pt-[19px]">
         {TES_PARIS.map(p => (
-          <div key={p.nom} className="flex h-[22px] shrink-0 items-center justify-between rounded-[6px] pl-[5px] pr-[8px] text-white"
-            style={{ background: 'rgba(10,13,28,.75)', backdropFilter: 'blur(4px)', font: `700 10.5px/12.67px ${SF}`,
+          <div key={p.nom} className="flex h-[22px] shrink-0 items-center justify-between rounded-[6px] pl-[5px] pr-[8.4px] text-white"
+            style={{ background: 'linear-gradient(rgba(10,13,28,.75), rgba(10,13,28,.75)), rgba(0,0,0,.45)', backdropFilter: 'blur(4px)', font: `700 10.5px/12.67px ${SF}`,
               boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.28), 0 2px 6px rgba(0,0,0,.45)' }}>
-            <span className="flex items-center gap-[5px] whitespace-nowrap" style={{ color: p.couleur }}>{p.icone}<span className="relative top-[-.4px]" style={{ letterSpacing: -.1 }}>{p.nom}</span></span>
-            <span className="relative top-[-.4px]">{p.chevaux}</span>
+            <span className="flex items-center gap-[5px] whitespace-nowrap" style={{ color: p.couleur }}>{p.icone}<span style={{ letterSpacing: -.1 }}>{p.nom}</span></span>
+            <span>{p.chevaux}</span>
           </div>
         ))}
-        <span className="mt-[1px] block text-right text-white" style={{ font: `700 11px/13px ${SF}` }}>Voir plus ›</span>
+        <span className="relative left-[-.2px] mt-[1.33px] block text-right text-white" style={{ font: `700 11px/13px ${SF}` }}>Voir plus ›</span>
       </div>
     </Coque>
   )
