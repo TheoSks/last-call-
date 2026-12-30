@@ -7,7 +7,7 @@ export type Options = {
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'h2' | 'C3' | 'lignes' | 'tuiles' | 'ticket'  // 29 déc. : ticket H2 (retenu le 28 déc.) ; les autres restent dans le code, hors panneau
   bouton: 'decouvrir' | 'parti'             // libellé du bouton de l'écran Choix du pari
-  prise: 'A' | 'B'                          // prise de pari : A = mise dans l'XP · B = panier (flow Figma d'origine)
+  prise: 'A' | 'B'                          // prise de pari : B = panier Betclic (retenue) ; A « mise dans Last Call » reste dans le code, hors panneau (30 déc.)
   da: 'noir-or' | 'smart-tipster'           // direction artistique des écrans plein écran (v4 noir nuit & or · DA d'origine)
   maxChevaux: 'plus2' | 'sept'              // Choix du pari v4 : jusqu'à 2 chevaux de plus que le pari (« 4 max » en Duo) ou jusqu'à 7 (« 7 max »)
   timer: 'chrono' | 'imminent'              // Choix du pari v4 : timer DS « Départ dans 01:58 » ou « Départ imminent »
@@ -49,7 +49,7 @@ export function useOptions(): [Options, (p: Partial<Options>) => void, (o: Optio
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { /* rien */ }
     const o = { ...RECOMMANDE, ...saved, ...q } as Options
     // on ne garde que les options actuelles (anciennes sauvegardes : cta « tout de suite », formatB…)
-    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'h2', entree: 'E1', maxChevaux: o.maxChevaux === 'sept' ? 'sept' : 'plus2' }
+    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'h2', entree: 'E1', prise: 'B', maxChevaux: o.maxChevaux === 'sept' ? 'sept' : 'plus2' }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(o)) }, [o])
   return [o, (p) => setO(x => ({ ...x, ...p })), setO]

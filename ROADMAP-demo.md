@@ -117,3 +117,4 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - Panneau : les cas de sélection passent en premier (nombre de chevaux 2 / 4 / 6 / 7, non-partant, départ, cotes, nom long), puis la prise de pari ; la direction artistique est repliée tout en bas. Le nombre de chevaux est branché sur le pari affiché (avant, « 4 » pouvait être coché avec 2 chevaux à l'écran).
 - Panneau : look d'origine gardé (sombre, bleu-violet ; essais or et clair abandonnés), usage revu : un réglage par ligne, liste des écrans sur 2 colonnes, haut et bas fixes, flèches ← → du clavier ; « Présentation » devient « Tutorial ».
 - Page course : la variante « Type de pari » (E2) est retirée du panneau, l'entrée se fait par la carte du carrousel ; le code reste en réserve.
+- Prise de pari : « Mise dans Last Call » (A) retirée du panneau, le pari passe toujours par le panier Betclic ; le code reste en réserve.

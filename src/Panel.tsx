@@ -6,7 +6,7 @@ import './panel.css'
 
 /** Panneau de contrôle de la démo.
  *  En haut (fixe) : l'écran affiché et le Tutorial · au milieu : le parcours, puis les réglages de l'écran
- *  (cas à tester d'abord, choix de parcours ensuite, direction artistique repliée) · en bas (fixe) : retour au recommandé. */
+ *  (cas à tester d'abord, direction artistique repliée) · en bas (fixe) : retour au recommandé. */
 
 /** Nom court de chaque écran dans la liste, et son chemin dans l'app Betclic. */
 const COURT: Record<StepId, string> = { home: 'Accueil Turf', course: 'Page course', config: 'Choix du pari', tirage: 'Tirage', revelation: 'Sélection', relance: 'Rejouer', mise: 'Mise', panier: 'Panier', valide: 'Pari validé', 'valide-panier': 'Pari validé', mesparis: 'Mes paris', live: 'Course en live' }
@@ -57,7 +57,7 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 /** Écrans qui ont des réglages (repère ◆ dans la liste). */
-const REGLABLES: StepId[] = ['config', 'revelation', 'relance', 'mise', 'panier', 'valide', 'valide-panier']
+const REGLABLES: StepId[] = ['config', 'revelation', 'relance']
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
@@ -65,7 +65,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['config', 'bouton', 'prise', 'maxChevaux', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['config', 'bouton', 'maxChevaux', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   // flèches ← → du clavier : écran précédent / suivant (sauf pendant le tutorial ou sur un champ, un curseur)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -80,13 +80,6 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   )
   const impose = o.config === 'A' // nombre de chevaux imposé par le pari
 
-  const prise = (
-    <Groupe titre="Prise de pari">
-      <Cartes nom="Prise de pari" value={o.prise} onChange={v => set({ prise: v })} items={[
-        { v: 'B', label: 'Panier Betclic', desc: 'Sélection → panier → pari validé', reco: true },
-        { v: 'A', label: 'Mise dans Last Call', desc: 'Sélection → mise et gains → pari validé' }]} />
-    </Groupe>
-  )
   // v4-8a : départ de la course (chrono à 0) → pop-in « Les chevaux sont partis ! », jamais ouverte toute seule
   const depart = (
     <Ligne nom="Départ de la course" aide="Ouvre la modale de départ">
@@ -117,7 +110,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
         </Ligne>
         {depart}
       </Groupe>
-    </>) : (step === 'revelation' || step === 'relance') ? (<>
+    </>) : (step === 'revelation' || step === 'relance') ? (
       <Groupe titre="Cas à tester">
         <Ligne nom="Nombre de chevaux" aide={impose ? 'Imposé par le pari' : `${betInfo(pari.type).label}, de 2 à 7`}>
           <Seg nom="Nombre de chevaux" inactif={impose} value={impose ? betInfo(pari.type).n : pari.n} onChange={onChevaux} items={[[2, '2'], [4, '4'], [6, '6'], [7, '7']]} />
@@ -133,11 +126,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
           <Seg nom="Nom d'entraîneur" value={o.noms ?? 'normaux'} onChange={v => set({ noms: v })} items={[['normaux', 'Normal'], ['longs', 'Long']]} />
         </Ligne>
       </Groupe>
-      {prise}
-    </>) : (step === 'mise' || step === 'valide' || step === 'panier' || step === 'valide-panier') ? (<>
-      {step === 'mise' && <Groupe titre="Cas à tester">{depart}</Groupe>}
-      {prise}
-    </>) : <p className="pc-vide">Rien à régler sur cet écran.</p>
+    ) : <p className="pc-vide">Rien à régler sur cet écran.</p>
 
   return (
     <aside className="pc" aria-label="Panneau de contrôle">
