@@ -114,3 +114,4 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - Tirage : l'hippodrome (Figma 665:62434) remplace la boule de cristal. Scène 3D du Figma redessinée dans un canvas ; le Figma est fixe, le mouvement est une proposition de code (données qui défilent, un trait de lumière par cheval, arrivée, voile). 1,4 s, 60 images/s. Textes des lices = vrais partants de la R1C4. Version calme si « réduire les animations » est activé.
 - Nom d'entraîneur long : coupé avec « … », jockey entier, cote fixe ; option panneau « Nom d'entraîneur (cas de test) ».
 - Anciennes images de la boule gardées dans public/figma/tirage (plus utilisées).
+- Panneau : les cas de sélection passent en premier (nombre de chevaux 2 / 4 / 6 / 7, non-partant, départ, cotes, nom long), puis la prise de pari ; la direction artistique est repliée tout en bas. Le nombre de chevaux est branché sur le pari affiché (avant, « 4 » pouvait être coché avec 2 chevaux à l'écran).

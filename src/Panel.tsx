@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { departForce, forcerDepart, relancerChrono, useSecondes } from './components/chrono'
+import { betInfo, type Pari } from './pari'
 import { parcours, RECOMMANDE, type Options, type StepId } from './state'
 
 /** Panneau de contrôle de la démo.
@@ -77,6 +78,11 @@ function Bloc({ titre, children, tour }: { titre: string; children: ReactNode; t
   )
 }
 
+/** Sous-titre qui sépare les cas à tester des choix de parcours. */
+function SousTitre({ children }: { children: ReactNode }) {
+  return <div style={{ font: `600 12px/1.3 ${SF}`, color: BLEU, marginBottom: -2 }}>{children}</div>
+}
+
 /** Une question : titre, aide, options. */
 function Question({ titre, aide, children, inactif }: { titre: string; aide?: string; children: ReactNode; inactif?: string }) {
   return (
@@ -89,18 +95,18 @@ function Question({ titre, aide, children, inactif }: { titre: string; aide?: st
   )
 }
 
-/** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours). */
-const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 6, tirage: 1, revelation: 5, relance: 5, mise: 3, panier: 1, valide: 2, 'valide-panier': 1 }
+/** Nombre de variantes réglables sur chaque écran (pastille dans la liste du parcours), sans la direction artistique. */
+const NB_OPTIONS: Partial<Record<StepId, number>> = { course: 1, config: 5, revelation: 6, relance: 6, mise: 2, panier: 1, valide: 1, 'valide-panier': 1 }
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
 const bouton = (actif: boolean) => ({ flex: 1, padding: '9px 10px', borderRadius: 10, border: '1px solid rgba(255,255,255,.16)', background: actif ? 'rgba(255,255,255,.1)' : 'rgba(255,255,255,.04)', color: actif ? '#fff' : 'rgba(255,255,255,.4)', cursor: actif ? 'pointer' : 'default', font: `600 12.5px/1.2 ${SF}`, textAlign: 'left' as const })
 
-export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, labelPari, np, onNonPartant }: { kPari: number; labelPari: string; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
+export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onChevaux, onReco, np, onNonPartant }: { pari: Pari; onChevaux: (n: number) => void; onReco: () => void; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const nav = (d: number) => { const s = steps[i + d]; if (s) goStep(s.id) }
   const fleche = (d: number, txt: string) => (
     <button onClick={() => nav(d)} disabled={!steps[i + d]} style={{ width: 34, height: 34, flex: 'none', borderRadius: 10, border: '1px solid rgba(255,255,255,.14)', background: 'rgba(255,255,255,.06)', color: '#fff', cursor: steps[i + d] ? 'pointer' : 'default', opacity: steps[i + d] ? 1 : .3, font: `600 15px/1 ${SF}` }}>{txt}</button>
@@ -110,17 +116,32 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
   const prise = (
     <Question titre="Prise de pari" aide="Ce qui se passe après la sélection.">
       <Seg value={o.prise} onChange={v => set({ prise: v })} items={[
-        { v: 'A', tag: 'A', label: 'Mise dans Last Call', desc: '« Choisir ma mise » → montant, gains → PARI VALIDÉ ! plein écran.', reco: true },
-        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter la sélection » → panier → pari validé (modale) → Mes paris.' }]} />
+        { v: 'A', tag: 'A', label: 'Mise dans Last Call', desc: '« Choisir ma mise » → montant, gains → PARI VALIDÉ ! plein écran.' },
+        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter la sélection » → panier → pari validé (modale) → Mes paris.', reco: true }]} />
     </Question>
   )
 
-  // direction artistique : se règle sur tous les écrans plein écran Last Call
+  // direction artistique : choix secondaire, repliée tout en bas du panneau (demande du 30 déc.)
   const da = (
-    <Question titre="Direction artistique" aide="L'habillage des écrans Last Call (plein écran).">
-      <Seg value={o.da} onChange={v => set({ da: v })} items={[
-        { v: 'noir-or', tag: 'v4', label: 'Noir nuit & or', desc: 'Fond noir, texture et motif or (piste Casino Elite, 15 déc.).', reco: true },
-        { v: 'smart-tipster', tag: 'v3', label: 'Smart Tipster (d\'origine)', desc: 'Fond violet et bleu des premières versions.' }]} />
+    <details style={{ borderTop: '1px solid rgba(255,255,255,.08)', paddingTop: 12 }}>
+      <summary style={{ cursor: 'pointer', font: `500 12px/1.4 ${SF}`, color: 'rgba(255,255,255,.55)' }}>
+        Direction artistique : {o.da === 'noir-or' ? 'Noir nuit & or' : 'Smart Tipster'}
+      </summary>
+      <div style={{ marginTop: 10 }}>
+        <Seg value={o.da} onChange={v => set({ da: v })} items={[
+          { v: 'noir-or', tag: 'v4', label: 'Noir nuit & or', desc: 'Fond noir, texture et motif or.', reco: true },
+          { v: 'smart-tipster', tag: 'v3', label: 'Smart Tipster (d\'origine)', desc: 'Fond violet et bleu des premières versions.' }]} />
+      </div>
+    </details>
+  )
+
+  // v4-8a : départ de la course (chrono à 0) → pop-in « Les chevaux sont partis ! »
+  const depart = (
+    <Question titre="Départ de la course" aide="Met le chrono à 0 et ouvre la pop-in « Les chevaux sont partis ! ». Elle ne s'ouvre jamais seule quand le chrono arrive à 0.">
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button onClick={forcerDepart} disabled={departForce()} style={bouton(!departForce())}>Faire partir les chevaux</button>
+        <button onClick={relancerChrono} style={bouton(true)}>Chrono à 1:58</button>
+      </div>
     </Question>
   )
 
@@ -153,30 +174,31 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
           { v: 'imminent', label: 'Départ imminent', desc: 'Sans chiffres.' }]} />
       </Question>
     </>) : (step === 'revelation' || step === 'relance') ? (<>
-      {prise}
-      <Question titre="Nombre de chevaux (cas de test)" aide="Un cas normal, un cas chargé ou le cas max (la liste défile)."
+      <SousTitre>Cas de sélection à tester</SousTitre>
+      <Question titre="Nombre de chevaux" aide={`En ce moment : ${betInfo(pari.type).label}, ${o.config === 'A' ? betInfo(pari.type).n : pari.n} chevaux. À 7, la liste défile.`}
         inactif={o.config === 'A' ? 'Avec « Le type de pari » (écran Choix du pari), le nombre est imposé par le pari.' : undefined}>
-        <Seg cols={3} value={o.chevaux} onChange={v => set({ chevaux: v })} items={[
-          { v: 4, label: '4 chevaux', desc: labelPari },
-          { v: 6, label: '6 chevaux', desc: labelPari },
-          { v: 7, label: '7 chevaux', desc: `Cas max · ${labelPari}` }]} />
+        <Seg cols={4} value={pari.n} onChange={onChevaux} items={[
+          { v: 2, label: '2', desc: 'Cas min' }, { v: 4, label: '4', desc: 'Normal' }, { v: 6, label: '6', desc: 'Chargé' }, { v: 7, label: '7', desc: 'Cas max' }]} />
       </Question>
-      <Question titre="Cotes (cas de test)" aide="Cas max des cotes : des cotes à 3 chiffres restent calées à droite du ticket.">
-        <Seg cols={2} value={o.cotes ?? 'normales'} onChange={v => set({ cotes: v })} items={[
-          { v: 'normales', label: 'Cotes de la course', desc: 'R1C4 Saint-Cloud.', reco: true },
-          { v: 'longues', label: 'Cotes longues', desc: 'Cas max : 999 et 120.' }]} />
-      </Question>
-      <Question titre="Nom d'entraîneur (cas de test)" aide="Nom long et fictif sur le 2e cheval : le jockey reste entier, l'entraîneur est coupé avec « … », la cote ne bouge pas.">
-        <Seg cols={2} value={o.noms ?? 'normaux'} onChange={v => set({ noms: v })} items={[
-          { v: 'normaux', label: 'Noms de la course', reco: true },
-          { v: 'longs', label: 'Nom long', desc: 'Delacroix-Montmorency J.-B.' }]} />
-      </Question>
-      <Question titre="Non-partant (cas de test)" aide="Un cheval de la sélection est déclaré non-partant : ligne grisée dans le ticket et modale « Rejouer la sélection ». Rejouer le remplace.">
+      <Question titre="Non-partant" aide="Un cheval de la sélection est déclaré non-partant : ligne grisée dans le ticket et modale « Rejouer la sélection ». Rejouer le remplace.">
         <button onClick={onNonPartant} disabled={step === 'relance' || !!np?.sheet}
           style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,.16)', background: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.1)', color: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.4)' : '#fff', cursor: step === 'relance' || np?.sheet ? 'default' : 'pointer', font: `600 12.5px/1.2 ${SF}`, textAlign: 'left' }}>
           {np?.sheet ? 'Non-partant annoncé' : 'Déclarer un non-partant'}
         </button>
       </Question>
+      {depart}
+      <Question titre="Cotes" aide="Cas max des cotes : des cotes à 3 chiffres restent calées à droite du ticket.">
+        <Seg cols={2} value={o.cotes ?? 'normales'} onChange={v => set({ cotes: v })} items={[
+          { v: 'normales', label: 'Cotes de la course', desc: 'R1C4 Saint-Cloud.', reco: true },
+          { v: 'longues', label: 'Cotes longues', desc: 'Cas max : 999 et 120.' }]} />
+      </Question>
+      <Question titre="Nom d'entraîneur" aide="Nom long et fictif sur le 2e cheval : le jockey reste entier, l'entraîneur est coupé avec « … », la cote ne bouge pas.">
+        <Seg cols={2} value={o.noms ?? 'normaux'} onChange={v => set({ noms: v })} items={[
+          { v: 'normaux', label: 'Noms de la course', reco: true },
+          { v: 'longs', label: 'Nom long', desc: 'Delacroix-Montmorency J.-B.' }]} />
+      </Question>
+      <SousTitre>Choix de parcours</SousTitre>
+      {prise}
     </>) : (step === 'mise' || step === 'valide' || step === 'panier' || step === 'valide-panier') ? (<>
       {prise}
       {step === 'mise' && <div style={{ display: 'flex', gap: 8, alignItems: 'flex-start', font: `400 12.5px/1.4 ${SF}`, color: 'rgba(255,255,255,.75)' }}>
@@ -189,16 +211,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
       </div>
     )
 
-  // v4-8a : départ de la course (chrono à 0) → pop-in « Les chevaux sont partis ! »
-  const depart = (
-    <Question titre="Départ de la course (cas de test)" aide="Met le chrono à 0 et ouvre la pop-in « Les chevaux sont partis ! ». Elle ne s'ouvre jamais seule quand le chrono arrive à 0.">
-      <div style={{ display: 'flex', gap: 8 }}>
-        <button onClick={forcerDepart} disabled={departForce()} style={bouton(!departForce())}>Faire partir les chevaux</button>
-        <button onClick={relancerChrono} style={bouton(true)}>Chrono à 1:58</button>
-      </div>
-    </Question>
-  )
-  const options = XP.includes(step) ? <>{da}{step === 'tirage' ? null : optionsEcran}{['config', 'revelation', 'relance', 'mise'].includes(step) && depart}</> : optionsEcran
+  const options = <>{optionsEcran}{['config', 'mise'].includes(step) && depart}{XP.includes(step) && da}</>
 
   return (
     <aside style={{
@@ -259,7 +272,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
         {options}
       </Bloc>
 
-      <button data-tour="reco" onClick={() => { setAll(RECOMMANDE); goStep('home') }} disabled={ecarts === 0 && o.chevaux === RECOMMANDE.chevaux}
+      <button data-tour="reco" onClick={() => { setAll(RECOMMANDE); onReco(); goStep('home') }} disabled={ecarts === 0}
         style={{ padding: '10px 12px', borderRadius: 10, border: 'none', cursor: ecarts ? 'pointer' : 'default', background: ecarts ? '#fff' : 'rgba(255,255,255,.06)', color: ecarts ? INK : BLEU, font: `700 12.5px/1.2 ${SF}` }}>
         {ecarts ? `★ Revenir au parcours recommandé (${ecarts} option${ecarts > 1 ? 's' : ''} différente${ecarts > 1 ? 's' : ''})` : '★ Tu vois le parcours recommandé'}
       </button>

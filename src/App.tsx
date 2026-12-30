@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Phone from './Phone'
 import Panel from './Panel'
 import Onboarding from './Onboarding'
@@ -43,16 +43,8 @@ export default function App() {
   const steps = parcours(o)
   // nombre de chevaux montrés : celui du choix du pari (B : choisi par le joueur · A : imposé par le type)
   const nChevaux = o.config === 'B' ? pari.n : betInfo(pari.type).n
-  // panneau « Nombre de chevaux » (4 / 6 / 7) → règle le pari B ; et inversement
-  const premier = useRef(true)
-  // cas de test : 4, 6 ou 7 chevaux (cas max) sur le pari en cours ; s'il demande plus de chevaux (Quinté à 4), on passe au Duo gagnant
-  useEffect(() => {
-    if (premier.current) { premier.current = false; return }
-    const type = betInfo(pari.type).n <= o.chevaux ? pari.type : 'duo'
-    setPari({ type, n: o.chevaux })
-    if (o.config !== 'B') set({ config: 'B' })
-  }, [o.chevaux])
-  useEffect(() => { if ((pari.n === 4 || pari.n === 6 || pari.n === 7) && pari.n !== o.chevaux) set({ chevaux: pari.n as 4 | 6 | 7 }) }, [pari.n])
+  // panneau « Nombre de chevaux » (2 cas min / 4 / 6 / 7 cas max) : règle directement le pari en cours ; si le pari demande plus de chevaux (Tertio à 2), on passe au Duo gagnant
+  const testerChevaux = (n: number) => setPari({ type: betInfo(pari.type).n <= n ? pari.type : 'duo', n })
   // si l'étape courante disparaît du parcours (ex. panier en prise A), on revient à la révélation
   useEffect(() => { if (!steps.some(s => s.id === step)) setStep('revelation') }, [o])
   const i = steps.findIndex(s => s.id === step)
@@ -90,7 +82,7 @@ export default function App() {
       <main data-tour="phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <Phone><DAProvider da={o.da}>{ecran}</DAProvider></Phone>
       </main>
-      <Panel kPari={betInfo(pari.type).n} labelPari={betInfo(pari.type).label} o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} np={np} onNonPartant={declarerNP} />
+      <Panel pari={pari} onChevaux={testerChevaux} onReco={() => setPari({ type: 'duo', n: 2 })} o={o} set={set} setAll={setAll} step={step} goStep={setStep} onAide={() => setTour(true)} np={np} onNonPartant={declarerNP} />
       {tour && <Onboarding step={step} goStep={setStep} onFin={finTour} />}
     </div>
   )
