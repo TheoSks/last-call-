@@ -23,7 +23,7 @@ export default function Phone({ children }: { children: ReactNode }) {
           width: 393, height: 852, transform: `scale(${scale})`, transformOrigin: 'top left',
           position: 'relative', overflow: 'hidden', background: '#fff',
           borderRadius: mobile ? 0 : 44,
-          boxShadow: mobile ? 'none' : '0 0 0 10px #050408, 0 0 0 11px #2c2838, 0 30px 80px rgba(0,0,0,.6)',
+          boxShadow: mobile ? 'none' : '0 0 0 10px #050408, 0 16px 40px rgba(20,21,43,.18)',
         }}
       >
         {children}

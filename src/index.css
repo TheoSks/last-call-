@@ -27,7 +27,7 @@
 }
 
 html, body, #root { height: 100%; margin: 0; }
-body { background: #0c0b0a; -webkit-font-smoothing: antialiased; overflow: hidden; }
+body { background: #e9ebef; -webkit-font-smoothing: antialiased; overflow: hidden; }
 * { -webkit-tap-highlight-color: transparent; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }

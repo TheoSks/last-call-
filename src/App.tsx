@@ -77,7 +77,7 @@ export default function App() {
     return <DAProvider da={o.da}><div className="lc-capture" style={{ width: 393, height: 852, position: 'relative', overflow: 'hidden' }}>{ecran}</div></DAProvider>
 
   return (
-    <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 56, padding: 24, boxSizing: 'border-box', background: '#0c0b0a' }}>
+    <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 56, padding: 24, boxSizing: 'border-box', background: '#e9ebef' }}>
       {/* téléphone et panneau groupés au centre, côte à côte, même hauteur */}
       <main data-tour="phone" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 'none' }}>
         <Phone><DAProvider da={o.da}>{ecran}</DAProvider></Phone>

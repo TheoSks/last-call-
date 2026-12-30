@@ -53,7 +53,7 @@ function Cartes<T extends string>({ nom, value, items, onChange }: { nom: string
   )
 }
 function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
-  return <section className="pc-groupe"><h2>{titre}</h2>{children}</section>
+  return <section className="pc-groupe"><h2>{titre}</h2><div className="pc-bloc">{children}</div></section>
 }
 
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
@@ -139,7 +139,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
       <header className="pc-haut">
         <div className="pc-tete">
           <h1>Last Call · démo</h1>
-          <button className="pc-tuto" onClick={onAide}><i>?</i>Tutorial</button>
+          <button className="pc-tuto" onClick={onAide}>Tutorial</button>
         </div>
         <div className="pc-nav" data-tour="nav">
           {fleche(-1, '←', 'Écran précédent')}
