@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import IconePari from './IconePari'
 import type { BetType } from '../pari'
-import { casaque, partant, useCourse } from '../courses'
+import { casaque, partant, useCourse, type TagTipster } from '../courses'
 
 /** Cartes du carrousel race page, construites en code — Figma « Live betting » 6002:87298 (cartes ×3) et composant
  *  « Turf / Carte carrousel race page » 3923:192887 (146×148 : badge hippodrome à cheval sur une carte de 146×124).
@@ -174,17 +174,20 @@ function Partant({ numero, casaque, fond, police = 14, x, grande, children }: { 
   )
 }
 
-/** 3 · Smart Tipster — Figma 6002:85782 (composant 3923:192078), tag « Leader » du DS. Le leader est un partant de la course ouverte. */
-export function CarteSmartTipster() {
-  const course = useCourse(), p = partant(course, course.leader), numero = p.num, cheval = p.nom
+/** 3 · Smart Tipster — Figma 5691:62141 (Leader), 5691:62364 (Challenger), 5691:62587 (Outsider) : une carte par cheval du
+ *  classement (PRD). Ce sont les chevaux mis en avant avec le même tag dans la liste des partants. */
+export const TIPSTERS = { leader: ['LEADER', 77, '6002:85782'], challenger: ['CHALLENGER', 116, '5691:62364'], outsider: ['OUTSIDER', 92, '5691:62587'] } as const
+export function CarteSmartTipster({ tag = 'leader' }: { tag?: TagTipster }) {
+  const [texte, largeur, id] = TIPSTERS[tag]
+  const course = useCourse(), p = partant(course, course.tipster[tag]), numero = p.num, cheval = p.nom
   return (
-    <Coque id="6002:85782" theme={TIPSTER} label={`Smart Tipster, leader : ${numero} ${cheval}`} badge={<span className="relative left-[.33px]">SMART TIPSTER</span>}>
+    <Coque id={id} theme={TIPSTER} label={`Smart Tipster, ${tag} : ${numero} ${cheval}`} badge={<span className="relative left-[.33px]">SMART TIPSTER</span>}>
       <div className="flex h-full flex-col gap-[10px] px-[6px] pt-[28px]">
         <Partant numero={numero} casaque={casaque(p)} fond={biseau('#9500ff', '#5c9cff')}>{cheval}</Partant>
         <div className="flex h-[32px] items-center justify-center pl-[15.5px]">
-          <span className="relative block h-[20px] w-[77px] rounded-[4px] pl-[18px] text-white" style={{ background: 'linear-gradient(90deg, #5c9cff, #9500ff)' }}>
-            <span className="relative left-[.33px] block whitespace-nowrap pt-[1.83px]" style={{ font: 'italic 800 14px/16px Betclic' }}>LEADER</span>
-            <img src={`${A}/leader.svg`} alt="" draggable={false} className="absolute left-[-19.17px] top-[-8.9px] block max-w-none" />
+          <span className="relative block h-[20px] shrink-0 rounded-[4px] pl-[18px] text-white" style={{ width: largeur, background: 'linear-gradient(90deg, #5c9cff, #9500ff)' }}>
+            <span className="relative left-[.33px] block whitespace-nowrap pt-[1.83px]" style={{ font: 'italic 800 14px/16px Betclic' }}>{texte}</span>
+            <img src={`${A}/${tag}.svg`} alt="" draggable={false} className="absolute left-[-19.17px] top-[-8.9px] block max-w-none" />
           </span>
         </div>
       </div>

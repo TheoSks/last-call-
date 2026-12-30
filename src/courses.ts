@@ -8,8 +8,8 @@ export type Partant = {
   casaque: string        // public/figma/casaques/<casaque>.png
   fiche: string          // sexe et âge
   gains: string
-  outsider?: boolean     // tag « Outsider » de Smart Tipster sur la page course
 }
+export type TagTipster = 'leader' | 'challenger' | 'outsider'
 type Jockey = { num: number; classement: number; victoires: number; places: number }
 export type Course = {
   id: string; code: string; nom: string; hippodrome: string; pays: 'fr' | 'cl'
@@ -20,13 +20,14 @@ export type Course = {
   partants: Partant[]
   /** Les 7 chevaux que Last Call peut proposer, du plus au moins probable. */
   choix: [number, number, number, number, number, number, number]
-  leader: number                   // carte Smart Tipster
+  /** Smart Tipster (PRD MDP-4833) : 3 chevaux au plus, un par tag. Mêmes chevaux dans le carrousel et dans la liste des partants. */
+  tipster: Record<TagTipster, number>
   jockeys: { rouge: Jockey; bleu: Jockey; gris: Jockey }   // cartes Top Jockey
 }
 
 /** Une ligne par partant : n°, nom, jockey, entraîneur, cote, musique, casaque, sexe et âge, gains. */
-const p = (num: number, nom: string, jockey: string, entr: string, cote: number, musique: string, casaque: string, fiche: string, gains: string, outsider?: boolean): Partant =>
-  ({ num, nom, jockey, entr, cote, musique: musique.split(' '), casaque, fiche, gains, outsider })
+const p = (num: number, nom: string, jockey: string, entr: string, cote: number, musique: string, casaque: string, fiche: string, gains: string): Partant =>
+  ({ num, nom, jockey, entr, cote, musique: musique.split(' '), casaque, fiche, gains })
 
 export const COURSES: Course[] = [
   {
@@ -42,9 +43,9 @@ export const COURSES: Course[] = [
       p(7, 'Sunly', 'Guyon M.', 'Head F.', 8.5, '2p 3p 2p 3p 4p', 'etoile', 'F4', '52 615 €'),
       p(8, 'Looping Griff', 'Mottier M.', 'Robert J.', 31, '7p 8p 5p 4p 9p', 'soleil', 'H8', '22 140 €'),
       p(9, "Mirage d'Or", 'Soumillon C.', 'Ferland C.', 11, '6p 1p 7p 3p 9p', 'losange', 'H6', '44 325 €'),
-      p(11, 'Tenessee John', 'Mendizabal I.', 'Pantall H.', 21, '6p 1p 7p 3p 9p', 'raye', 'M5', '33 870 €', true),
+      p(11, 'Tenessee John', 'Mendizabal I.', 'Pantall H.', 21, '6p 1p 7p 3p 9p', 'raye', 'M5', '33 870 €'),
     ],
-    choix: [1, 4, 7, 9, 2, 11, 3], leader: 1,
+    choix: [1, 4, 7, 9, 2, 11, 3], tipster: { leader: 1, challenger: 4, outsider: 11 },
     jockeys: { rouge: { num: 7, classement: 5, victoires: 2, places: 5 }, bleu: { num: 9, classement: 2, victoires: 3, places: 6 }, gris: { num: 2, classement: 8, victoires: 1, places: 4 } },
   },
   {
@@ -58,11 +59,11 @@ export const COURSES: Course[] = [
       p(5, 'Rivage Doré', 'Grandval M.', 'Caron P.', 5.2, '2p 1p 2p 5p 1p', 'orange', 'M4', '58 300 €'),
       p(6, 'Baie Des Vents', 'Ferrand L.', 'Vasseur D.', 27, '8p 6p 4p 9p 5p', 'bleu', 'F6', '19 750 €'),
       p(7, 'Écume', 'Roger C.', 'Caron P.', 7.4, '2p 4p 1p 3p 2p', 'emeraude', 'F4', '46 815 €'),
-      p(8, "Nuit d'Orage", 'Nolin P.', 'Hardouin E.', 22, '7p 2p 9p 6p 4p', 'raye', 'F5', '24 630 €', true),
+      p(8, "Nuit d'Orage", 'Nolin P.', 'Hardouin E.', 22, '7p 2p 9p 6p 4p', 'raye', 'F5', '24 630 €'),
       p(9, 'Vent Debout', 'Mary P.', 'Texier G.', 35, '9p 7p 8p 5p 0p', 'etoile', 'H7', '15 990 €'),
       p(10, 'Marée Haute', 'Costa J.', 'Texier G.', 41, '0p 9p 6p 8p 7p', 'lime', 'F6', '12 480 €'),
     ],
-    choix: [2, 5, 7, 1, 3, 8, 4], leader: 2,
+    choix: [2, 5, 7, 1, 3, 8, 4], tipster: { leader: 2, challenger: 5, outsider: 8 },
     jockeys: { rouge: { num: 5, classement: 3, victoires: 4, places: 5 }, bleu: { num: 7, classement: 6, victoires: 2, places: 7 }, gris: { num: 1, classement: 9, victoires: 1, places: 5 } },
   },
   {
@@ -71,20 +72,20 @@ export const COURSES: Course[] = [
     partants: [
       p(1, 'Jazz Du Vivier', 'Rossi M.', 'Garcin L.', 12, '3a 5a 2a Da 4a', 'raye-bleu', 'H7', '84 510 €'),
       p(2, 'Kalinka Bleue', 'Lambert T.', 'Lambert T.', 16, '4a 2a 6a 3a 7a', 'bleu', 'F6', '71 230 €'),
-      p(3, 'Joyau Du Cap', 'Garnier P.', 'Bellini S.', 4.1, '1a 2a 1a 4a 1a', 'rouge', 'M7', '118 600 €'),
+      p(3, 'Joyau Rare', 'Garnier P.', 'Bellini S.', 4.1, '1a 2a 1a 4a 1a', 'rouge', 'M7', '118 600 €'),
       p(4, "Kiwi d'Azur", 'Moreau J.', 'Garcin L.', 6.8, '2a 1a 3a 2a 5a', 'lime', 'H6', '96 480 €'),
       p(5, 'Java Des Pins', 'Bellini S.', 'Bellini S.', 24, '6a Da 4a 5a 3a', 'vert', 'F7', '58 720 €'),
       p(6, 'Kador Vif', 'Faure D.', 'Perrin G.', 3.4, '1a 1a 2a 1a 3a', 'etoile', 'H6', '124 950 €'),
       p(7, 'Jupiter Royal', 'Chevalier E.', 'Roux N.', 9.1, '3a 4a 1a 6a 2a', 'soleil', 'H7', '89 340 €'),
       p(8, 'Kenza De Mai', 'Roux N.', 'Roux N.', 38, '8a 7a Da 9a 6a', 'mauve', 'F6', '41 870 €'),
-      p(9, 'Jasmin Noir', 'Marchetti L.', 'Perrin G.', 19, '5a 3a 7a 2a Da', 'losange', 'H7', '66 150 €', true),
+      p(9, 'Jasmin Noir', 'Marchetti L.', 'Perrin G.', 19, '5a 3a 7a 2a Da', 'losange', 'H7', '66 150 €'),
       p(10, 'Kéops Du Lys', 'Perrin G.', 'Perrin G.', 45, '9a 8a 6a Da 7a', 'orange', 'H6', '37 520 €'),
       p(11, "Junon d'Estérel", 'Blanc V.', 'Dumas F.', 52, 'Da 9a 8a 7a 0a', 'etoile-mauve', 'F7', '33 280 €'),
       p(12, 'Karma Du Port', 'Olivier R.', 'Garcin L.', 61, '0a 8a Da 9a 8a', 'emeraude', 'F6', '28 910 €'),
       p(13, 'Jolly Sun', 'Simonet K.', 'Dumas F.', 74, '7a 0a 9a Da 9a', 'raye', 'M7', '25 440 €'),
       p(14, 'Kyrie Du Bois', 'Dumas F.', 'Dumas F.', 88, 'Da Da 0a 8a 0a', 'marine', 'F6', '21 060 €'),
     ],
-    choix: [6, 3, 4, 7, 1, 9, 2], leader: 6,
+    choix: [6, 3, 4, 7, 1, 9, 2], tipster: { leader: 6, challenger: 3, outsider: 9 },
     jockeys: { rouge: { num: 3, classement: 4, victoires: 3, places: 7 }, bleu: { num: 4, classement: 1, victoires: 5, places: 6 }, gris: { num: 7, classement: 7, victoires: 2, places: 4 } },
   },
   {
@@ -97,17 +98,18 @@ export const COURSES: Course[] = [
       p(4, 'Don Aurelio', 'Araya F.', 'Bravo E.', 11, '4p 1p 6p 3p 5p', 'losange', 'H6', '28 340 €'),
       p(5, 'Cordillera', 'Soto M.', 'Salinas V.', 3.2, '1p 1p 2p 1p 4p', 'rouge', 'F4', '45 180 €'),
       p(6, 'Estrella Fugaz', 'Contreras J.', 'Bravo E.', 26, '7p 5p 8p 4p 6p', 'etoile', 'F5', '16 890 €'),
-      p(7, 'Mapocho', 'Fuentes R.', 'Ibarra O.', 18, '6p 4p 3p 7p 2p', 'bleu', 'H5', '21 470 €', true),
+      p(7, 'Mapocho', 'Fuentes R.', 'Ibarra O.', 18, '6p 4p 3p 7p 2p', 'bleu', 'H5', '21 470 €'),
       p(8, 'Fuego Lento', 'Pizarro L.', 'Ibarra O.', 33, '8p 9p 5p 6p 7p', 'soleil', 'H7', '13 620 €'),
       p(9, 'La Serena', 'Tapia N.', 'Castro H.', 47, '9p 8p 7p 9p 8p', 'mauve', 'F5', '9 850 €'),
     ],
-    choix: [5, 1, 3, 4, 2, 7, 6], leader: 5,
+    choix: [5, 1, 3, 4, 2, 7, 6], tipster: { leader: 5, challenger: 1, outsider: 7 },
     jockeys: { rouge: { num: 1, classement: 2, victoires: 4, places: 6 }, bleu: { num: 3, classement: 5, victoires: 3, places: 4 }, gris: { num: 4, classement: 10, victoires: 1, places: 6 } },
   },
 ]
 
 export const trouverCourse = (id?: string | null) => COURSES.find(c => c.id === id) ?? COURSES[0]
 export const partant = (c: Course, num: number) => c.partants.find(x => x.num === num)!
+export const tagTipster = (c: Course, num: number) => (Object.keys(c.tipster) as TagTipster[]).find(t => c.tipster[t] === num)
 export const casaque = (x: Partant) => `/figma/casaques/${x.casaque}.png`
 /** « Plat • 40 000€ • 2100m • 9 partants » (page course) ; sans la dotation sur l'accueil. */
 export const infosCourse = (c: Course, dotation = true) => [c.discipline, ...(dotation ? [c.dotation] : []), `${c.distance}m`, `${c.partants.length} partants`].join(' • ')

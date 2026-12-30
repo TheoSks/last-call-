@@ -20,7 +20,8 @@ export const RECOMMANDE: Options = { entree: 'E1', config: 'B', cta: 'A', format
 
 /** Cartes du carrousel, dans l'ordre d'affichage (Last Call toujours en premier, absente du live). */
 export const CARTES = [
-  ['lastcall', 'Last Call'], ['live', 'Paris Live'], ['boost', 'Mega Boost'], ['tipster', 'Smart Tipster'],
+  ['lastcall', 'Last Call'], ['live', 'Paris Live'], ['boost', 'Mega Boost'], 
+  ['leader', 'Tipster Leader'], ['challenger', 'Tipster Challenger'], ['outsider', 'Tipster Outsider'],
   ['jockey-rouge', 'Top Jockey rouge'], ['jockey-bleu', 'Top Jockey bleu'], ['jockey-gris', 'Top Jockey gris'],
   ['tirelire', 'Tirelire'], ['report', 'Report'], ['tesparis', 'Tes paris'],
 ] as const
