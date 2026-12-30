@@ -28,7 +28,7 @@ const entree = (i: number, base: number, pas: number) => ({ animationDelay: `${b
 function Ligne({ p, i, np, base, pas }: { p: Partant; i: number; np: boolean; base: number; pas: number }) {
   const fav = p.num === FAVORI
   return <>
-    <div className="lc-in flex h-[52px] items-center gap-[10px] px-[16px] py-[7px]" style={entree(i, base, pas)} aria-label={np ? `${p.nom}, non partant` : undefined}>
+    <div className="lc-in flex h-[52px] items-center gap-[10px] pl-[32px] pr-[16px] py-[7px]" style={entree(i, base, pas)} aria-label={np ? `${p.nom}, non partant` : undefined}>
       <div className="flex size-[28px] shrink-0 items-center justify-center rounded-[8px] bg-white" style={np ? { opacity: .45 } : undefined}>
         <p className={`${betclic} text-[16px]`} style={{ color: NUM_INK }}>{p.num}</p>
       </div>

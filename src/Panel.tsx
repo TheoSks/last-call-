@@ -161,6 +161,11 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
           { v: 6, label: '6 chevaux', desc: labelPari },
           { v: 7, label: '7 chevaux', desc: `Cas max · ${labelPari}` }]} />
       </Question>
+      <Question titre="Cotes (cas de test)" aide="Cas max des cotes : des cotes à 3 chiffres restent calées à droite du ticket.">
+        <Seg cols={2} value={o.cotes ?? 'normales'} onChange={v => set({ cotes: v })} items={[
+          { v: 'normales', label: 'Cotes de la course', desc: 'R1C4 Saint-Cloud.', reco: true },
+          { v: 'longues', label: 'Cotes longues', desc: 'Cas max : 999 et 120.' }]} />
+      </Question>
       <Question titre="Non-partant (cas de test)" aide="Un cheval de la sélection est déclaré non-partant : ligne grisée dans le ticket et modale « Rejouer la sélection ». Rejouer le remplace.">
         <button onClick={onNonPartant} disabled={step === 'relance' || !!np?.sheet}
           style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,.16)', background: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.1)', color: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.4)' : '#fff', cursor: step === 'relance' || np?.sheet ? 'default' : 'pointer', font: `600 12.5px/1.2 ${SF}`, textAlign: 'left' }}>

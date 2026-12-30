@@ -107,3 +107,4 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - Tirage complet joué en 1,4 s (décision : 1,3 à 1,5 s max) ; relance inchangée.
 - Les bottom sheets deviennent des modales centrées (361 px, rayon 24) : non-partant, « Les chevaux sont partis », pari validé (panier).
 - Textes sans le mot « IA » dans le panneau.
+- Alignement sur Figma Last-Call-flow (30 déc.) : numéros des lignes décalés à 32 px, cotes calées à droite à 16 px ; option panneau « Cotes (cas de test) » : cotes longues 999 / 120 (cas max).

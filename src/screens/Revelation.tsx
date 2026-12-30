@@ -160,8 +160,10 @@ function useRelance(actif: boolean, onFin: () => void, setV: (f: (x: number) => 
 /** Non-partant (v4-7) : cheval déclaré au tirage `tirage` ; `sheet` = bottom sheet ouverte. */
 export type NonPartant = { num: number; tirage: number; sheet: boolean }
 
-export default function Revelation({ format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, cta = 'Choisir ma mise', np = null, onFermerNP, onRelancerNP, onClose, onRelance, onRelanceFin, onAjouter }: {
+export default function Revelation({ cotesLongues = false, format, pari, nChevaux, tirage, setTirage, relance = false, intro = false, cta = 'Choisir ma mise', np = null, onFermerNP, onRelancerNP, onClose, onRelance, onRelanceFin, onAjouter }: {
   np?: NonPartant | null; onFermerNP?: () => void; onRelancerNP?: () => void
+  /** cas de test : cotes à 3 chiffres sur le 2e et le 3e cheval (Figma Last-Call-flow, 30 déc.) */
+  cotesLongues?: boolean
   /** arrivée depuis le tirage : l'écran sort du voile clair sur lequel finit l'animation de la boule */
   intro?: boolean
   format: FormatA; pari: Pari; nChevaux: number; tirage: number; setTirage: (f: (x: number) => number) => void; relance?: boolean
@@ -221,7 +223,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
 
       <Entree.Provider value={entreeCtx}>
       {format === 'h2' ? <SelectionH2 titre={`${t.label} · ${n} chevaux`} sousTitre={`${n} chevaux · ${nbCombinaisons(pari.type, n)} ${nbCombinaisons(pari.type, n) > 1 ? 'combinaisons' : 'combinaison'}`}
-          chevaux={chevaux} v={v} sortie={sortie} npNum={npNum} base={entreeCtx.base} pas={entreeCtx.pas} enTete={f => <FlouHaut force={f} />} /> :
+          chevaux={cotesLongues ? chevaux.map((p, i) => i === 1 ? { ...p, cote: 999 } : i === 2 ? { ...p, cote: 120 } : p) : chevaux} v={v} sortie={sortie} npNum={npNum} base={entreeCtx.base} pas={entreeCtx.pas} enTete={f => <FlouHaut force={f} />} /> :
        format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} npNum={npNum} {...anim} /> :
        format === 'tuiles' ? <Tuiles chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> : <>
       <div className="lc-ticket pointer-events-none absolute left-0 top-0 h-full w-full" style={{ transformOrigin: `196.5px ${TOP + H / 2}px` }}>
