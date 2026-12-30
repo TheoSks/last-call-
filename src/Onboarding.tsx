@@ -66,7 +66,7 @@ export default function Onboarding({ step, goStep, onFin }: { step: StepId; goSt
           </div>
           <div style={{ display: 'flex', gap: 6 }}>
             {i < ecran - 1 && <button onClick={fin} style={{ border: 'none', background: 'transparent', color: '#5d6172', cursor: 'pointer', font: `600 13px/1 ${SF}`, padding: '9px 8px' }}>Passer</button>}
-            <button onClick={suivant} style={{ border: 'none', borderRadius: 10, cursor: 'pointer', padding: '9px 14px', color: '#fff', font: `700 13px/1 ${SF}`, background: 'linear-gradient(135deg,#3d6df2,#7b3cff)' }}>{i < ecran - 1 ? 'Suivant' : 'C’est parti'}</button>
+            <button onClick={suivant} style={{ border: 'none', borderRadius: 10, cursor: 'pointer', padding: '9px 14px', color: '#fff', font: `700 13px/1 ${SF}`, background: '#e81e2b' }}>{i < ecran - 1 ? 'Suivant' : 'C’est parti'}</button>
           </div>
         </div>
         {/* petite flèche vers la zone */}

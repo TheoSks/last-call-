@@ -1,5 +1,5 @@
-/* Panneau de contrôle de la démo (30 déc.) : look d'origine (sombre, sélection bleu-violet), un réglage par ligne, haut et bas toujours visibles. Grille de 8 px. */
-.pc { --txt: #fff; --txt2: rgba(255,255,255,.62); --trait: rgba(255,255,255,.08); --gris: rgba(255,255,255,.05); --bleu: #a9c2ff; --choix: linear-gradient(135deg,#3d6df2,#7b3cff);
+/* Panneau de contrôle de la démo (30 déc.) : look d'origine (sombre, sélection rouge Betclic), un réglage par ligne, haut et bas toujours visibles. Grille de 8 px. */
+.pc { --txt: #fff; --txt2: rgba(255,255,255,.62); --trait: rgba(255,255,255,.08); --gris: rgba(255,255,255,.05); --bleu: #a9c2ff; --choix: #e81e2b;
   width: 384px; flex: none; height: min(876px, calc(100vh - 48px)); box-sizing: border-box; display: flex; flex-direction: column; overflow: hidden;
   background: rgba(20,16,38,.92); border: 1px solid var(--trait); border-radius: 28px; box-shadow: 0 30px 80px rgba(0,0,0,.45); color: var(--txt); font: 400 13px/1.35 "SF Pro Text", -apple-system, sans-serif; }
 .pc button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; transition: background .15s, color .15s; }
@@ -41,7 +41,7 @@
 .pc .pc-carte { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 6px 0; }
 .pc-carte > span { flex: 1; }
 .pc-carte > i { order: 1; flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.35); }
-.pc-carte[aria-pressed=true] > i { border: 6px solid #6f6bff; background: #fff; }
+.pc-carte[aria-pressed=true] > i { border: 6px solid var(--choix); background: #fff; }
 .pc-carte b { font-weight: 500; }
 .pc-carte[aria-pressed=true] b { font-weight: 600; }
 .pc-carte em { font-style: normal; font-size: 11.5px; color: var(--txt2); }
