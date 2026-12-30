@@ -1,57 +1,55 @@
+import { useEffect, useRef } from 'react'
 import Course from './Course'
-import { betInfo, type Pari } from '../pari'
+import type { Pari } from '../pari'
 import { nbCombinaisons, type Partant } from '../partants'
 import { eur } from './Panier'
-import { useDA } from '../components/FondXP'
 
-/** Pari validé (A) · modale — Figma 74:25145, modale du 29 déc. (Last Call / Modale) : la page course en fond, voile sombre, modale blanche centrée.
- *  Illustration de confirmation, montant misé, bandeau « Lets go ! » Last Call, récap Mise / Combinaisons / Chevaux. */
-const K = '/figma/panier/'
+/** Pari validé · bottom sheet classique du design system (30 déc., remplace la modale centrée du 29 déc.)
+ *  Figma « Mobile - Betslip flow » 23984:139452 (Sport / Modals, Bottom-sheet · Basic, 393×300) : la page course en fond,
+ *  voile #050512 à 90 %, illustration, « Super, ton pari est validé ! », « Mise totale » et le montant.
+ *  On ferme (croix, voile, Échap ou glissement vers le bas) pour revenir à la course ; « Mes paris » s'ouvre par la barre du bas. */
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
 
-export default function Valide({ pari, chevaux, mise, entree, onClose, onMesParis }: {
-  pari: Pari; chevaux: Partant[]; mise: number; entree: 'E1' | 'E2'; onClose: () => void; onMesParis: () => void
+export default function Valide({ pari, chevaux, mise, entree, onClose }: {
+  pari: Pari; chevaux: Partant[]; mise: number; entree: 'E1' | 'E2'; onClose: () => void
 }) {
-  const t = betInfo(pari.type)
-  const da = useDA()
   const total = mise * nbCombinaisons(pari.type, chevaux.length)
-  const nums = chevaux.map(c => c.num).join(' · ')
+  const sheet = useRef<HTMLDivElement>(null), croix = useRef<HTMLButtonElement>(null)
+  const depart = useRef<number | null>(null)
+  useEffect(() => {
+    croix.current?.focus({ preventScroll: true })
+    const echap = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', echap)
+    return () => window.removeEventListener('keydown', echap)
+  }, [])
+  // glisser vers le bas : la feuille suit le doigt, se ferme au-delà de 80 px, sinon revient en place
+  const glisse = (dy: number, fluide: boolean) => { const el = sheet.current; if (el) { el.style.transition = fluide ? 'translate .2s ease-out' : 'none'; el.style.translate = `0 ${dy}px` } }
+  const fin = (y: number) => { if (depart.current === null) return; const dy = y - depart.current; depart.current = null; if (dy > 80) onClose(); else glisse(0, true) }
   return (
-    <div className="absolute inset-0 overflow-hidden" data-node-id="74:25145">
+    <div className="absolute inset-0 overflow-hidden" data-node-id="23984:139452">
       <div className="pointer-events-none absolute inset-0 isolate"><Course entree={entree} onBack={() => {}} onOpenLC={() => {}} /></div>
-      <div className="lc-voile absolute inset-0 bg-[rgba(8,8,20,0.6)]" onClick={onClose} />
+      <div className="lc-voile absolute inset-0 z-30 bg-[rgba(5,5,18,0.9)]" onClick={onClose} />
 
-      <div className={`${sf} lc-modal absolute left-[16px] top-[132px] h-[588px] w-[361px] overflow-hidden rounded-[24px] bg-white shadow-[0_16px_40px_rgba(0,0,0,0.35)]`}>
-        <img alt="" src="/figma/course/header/texture-background.svg" className="pointer-events-none absolute -top-[8px] left-0 h-[103px] w-[538px] max-w-none rotate-180 opacity-60" />
-        <button type="button" onClick={onClose} aria-label="Fermer"
-          className="absolute left-[309px] top-[16px] flex size-[36px] cursor-pointer items-center justify-center rounded-[24px] border-[0.5px] border-solid border-[#d9d9d9] bg-white/40 shadow-[inset_0_0_4px_rgba(255,255,255,0.15)] backdrop-blur-[25px]">
-          <svg width="20" height="20" viewBox="0 0 20 20"><path d="M5 5l10 10M15 5L5 15" stroke="#050512" strokeWidth="1.8" strokeLinecap="round" /></svg>
+      <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby="lc-valide-titre"
+        onPointerDown={e => { if ((e.target as HTMLElement).closest('button')) return; depart.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId) }}
+        onPointerMove={e => { if (depart.current !== null) glisse(Math.max(0, e.clientY - depart.current), false) }}
+        onPointerUp={e => fin(e.clientY)} onPointerCancel={() => fin(depart.current ?? 0)}
+        className={`${sf} lc-sheet absolute bottom-0 left-0 z-30 h-[300px] w-[393px] touch-none overflow-hidden rounded-t-[40px] bg-white`}>
+        <img alt="" draggable={false} src="/figma/non-partant/texture-sheet.png" className="pointer-events-none absolute left-0 top-0 block h-[179px] w-[393px] max-w-none" />
+        <div aria-hidden className="absolute left-[179px] top-[16px] h-[4px] w-[35px] rounded-[2px] bg-[#eff0f1]" />
+        <button ref={croix} type="button" onClick={onClose} aria-label="Fermer"
+          className="absolute left-[333px] top-[16px] flex size-[44px] cursor-pointer items-center justify-center rounded-full border border-solid border-white/10 outline-offset-2 backdrop-blur-[12px] transition-transform duration-100 active:scale-[0.94]"
+          style={{ background: 'linear-gradient(90deg, rgba(117,132,158,.18), rgba(117,132,158,.15) 50%, rgba(117,132,158,.06))' }}>
+          <img alt="" draggable={false} src="/figma/mesparis/close.svg" className="block size-[24px] max-w-none" />
         </button>
 
-        {/* illustration 74:25191 avec ses étoiles qui débordent du cadre 80×80 (export sans recadrage, 4×) */}
-        <img alt="" src={K + 'confirmation.png'} className="lc-confirm absolute left-[126.5px] top-[54px] block h-[84px] w-[107.5px] max-w-none" />
+        {/* illustration DS my_bet_confirmation (cadre 80×80 à 156,5 / 56 ; ses étoiles débordent, export sans recadrage) */}
+        <img alt="" draggable={false} src="/figma/panier/confirmation.png" className="lc-confirm pointer-events-none absolute left-[142.5px] top-[54px] block h-[84px] w-[107.5px] max-w-none" />
 
-        <p className="absolute left-[16px] top-[212px] w-[329px] text-center text-[16px] font-medium leading-[20px] text-[#555b69]">{t.label} · misés</p>
-        <p className="absolute left-[16px] top-[240px] w-[329px] text-center font-['Betclic_Condensed'] text-[46px] font-bold italic leading-[50px] text-[#050512]">{eur(total)}</p>
-        {/* v4 : bandeau noir et or (export 3× de Figma 359:74043 : scène, contour métal, fer à cheval or) */}
-        <img alt="Last Call · Lets go !" src={da === 'noir-or' ? '/figma/fond-v4/letsgo-or-2026.png' : K + 'letsgo.png'} className="lc-letsgo absolute left-[20px] top-[298px] block h-[54px] w-[321px] max-w-none" />
-
-        <div className="absolute left-[16px] top-[372px] h-px w-[329px] bg-[#eff0f1]" />
-        {/* plus de 4 chevaux : la colonne « Chevaux » prend la place libre pour rester dans la modale */}
-        <div className={`absolute left-[16px] top-[384px] grid w-[329px] text-center text-[16px] leading-[20px] ${chevaux.length > 4 ? 'grid-cols-[72px_108px_1fr]' : 'grid-cols-3'}`}>
-          <div><p className="font-medium text-[#555b69]">Mise</p><p className="mt-[8px] font-bold text-[#050512]">{eur(total).replace(',00', '')}</p></div>
-          <div><p className="font-medium text-[#555b69]">Combinaisons</p><p className="mt-[8px] font-bold text-[#050512]">{nbCombinaisons(pari.type, chevaux.length)}</p></div>
-          <div><p className="font-medium text-[#555b69]">Chevaux</p><p className={`mt-[8px] whitespace-nowrap font-bold text-[#050512] ${chevaux.length > 4 ? 'text-[14px]' : ''}`}>{nums}</p></div>
-        </div>
-        <div className="absolute left-[16px] top-[448px] h-px w-[329px] bg-[#eff0f1]" />
-
-        <button type="button" className="absolute left-[16px] top-[468px] flex h-[44px] w-[329px] cursor-pointer items-center justify-center gap-[4px] rounded-[8px] bg-[#e81e2b] transition-[transform,filter] duration-150 active:scale-[0.98] active:brightness-90">
-          <img alt="" src={K + 'partager.png'} className="block size-[20px] max-w-none" />
-          <p className="whitespace-nowrap text-[16px] font-bold leading-[20px] text-white">Partager</p>
-        </button>
-        <button type="button" onClick={onMesParis} className="absolute left-[16px] top-[520px] flex h-[44px] w-[329px] cursor-pointer items-center justify-center rounded-[8px]">
-          <p className="whitespace-nowrap text-[16px] font-bold leading-[20px] text-[#d2161e]">Voir dans Mes paris</p>
-        </button>
+        <h2 id="lc-valide-titre" className="absolute left-[16px] top-[156px] m-0 w-[361px] text-center font-['Betclic'] text-[22px] font-extrabold italic leading-[24px] text-[#050512]">Super, ton pari est validé !</h2>
+        <p className="absolute left-[16px] top-[188px] w-[361px] text-center text-[16px] font-medium leading-[20px] text-[#555b69]">Mise totale</p>
+        <p className="absolute left-[16px] top-[216px] w-[361px] text-center font-['Betclic_Condensed'] text-[46px] font-bold italic leading-[50px] text-[#050512]">{eur(total)}</p>
+        <div aria-hidden className="absolute bottom-[8px] left-[129.5px] h-[5px] w-[134px] rounded-[8px] bg-[#272a30]" />
       </div>
     </div>
   )

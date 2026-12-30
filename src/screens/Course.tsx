@@ -13,7 +13,7 @@ import { EncartLC } from '../components/LastCallEntrees'
  *  - E2 (Figma 21:21423) : chip « Last Call » en tête de « Choisis ton pari ». Au tap, l'encart Last Call
  *    s'ouvre sous les types de pari et la page défile de 96 px pour qu'il passe au-dessus de la tab bar
  *    (même position que sur la frame Figma). En E2, la page s'ouvre directement avec l'encart déplié. */
-export default function Course({ entree, onBack, onOpenLC }: { entree: 'E1' | 'E2'; onBack: () => void; onOpenLC: () => void }) {
+export default function Course({ entree, onBack, onOpenLC, onMesParis }: { entree: 'E1' | 'E2'; onBack: () => void; onOpenLC: () => void; onMesParis?: () => void }) {
   const [lcOn, setLcOn] = useState(entree === 'E2') // E2 : l'encart Last Call est déjà ouvert à l'arrivée
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => { if (entree === 'E2') scroller.current?.scrollTo({ top: 96 }) }, [entree])
@@ -37,7 +37,7 @@ export default function Course({ entree, onBack, onOpenLC }: { entree: 'E1' | 'E
         </div>
       </div>
       <div className="absolute left-0 top-0 z-20 h-[137px] w-[393px]"><Header onBack={onBack} /></div>
-      <div className="absolute left-0 top-[770px] z-20 h-[82px] w-[393px]"><TabBar /></div>
+      <div className="absolute left-0 top-[770px] z-20 h-[82px] w-[393px]"><TabBar onMesParis={onMesParis} /></div>
     </div>
   )
 }

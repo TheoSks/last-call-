@@ -16,7 +16,8 @@ const GLASS_STROKE: React.CSSProperties = {
   maskComposite: 'exclude',
 }
 
-export default function TabBar() {
+/** `onMesParis` : l'onglet « Mes paris » devient cliquable (une fois le pari validé). */
+export default function TabBar({ onMesParis }: { onMesParis?: () => void }) {
   return (
     <div className="content-stretch flex flex-col items-center justify-end pt-[8px] relative size-full" data-node-id="I1351:159796;1:14049" data-name="tab-bar">
       <div className="grid grid-cols-[repeat(3,minmax(0,1fr))] grid-rows-[repeat(1,fit-content(100%))] px-[8px] relative shrink-0 w-full" data-node-id="I1351:159796;1:14049;45033:52884" data-name="Tab bar container">
@@ -35,7 +36,8 @@ export default function TabBar() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgTurfBinoculars} />
             </div>
           </div>
-          <div className="content-stretch flex flex-col items-center justify-center p-[12px] relative shrink-0 size-[56px]" data-node-id={`${P}43082:10512`} data-name="third item">
+          <div {...(onMesParis ? { role: 'button', tabIndex: 0, 'aria-label': 'Mes paris', onClick: onMesParis, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter') onMesParis() } } : {})}
+            className={`content-stretch flex flex-col items-center justify-center p-[12px] relative shrink-0 size-[56px] ${onMesParis ? 'cursor-pointer' : ''}`} data-node-id={`${P}43082:10512`} data-name="third item">
             <div className="relative shrink-0 size-[32px]" data-node-id={`${P}43082:10512;44924:60335`} data-name="mybets">
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMybets} />
             </div>
