@@ -8,12 +8,14 @@ import { INK, titleStyle, useChrono } from '../components/chrono'
 import TimerDepart from '../components/TimerDepart'
 import { betInfo, type Pari } from '../pari'
 import { FAVORI, cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
+import SelectionH2, { TOP_TICKET, hauteurTicket } from '../components/TicketH2'
 
-/** Révélation (le joueur choisit ensuite sa mise dans Last Call) — 4 présentations du board Figma Last-Call :
+/** Révélation (le joueur choisit ensuite sa mise dans Last Call). Depuis le 29 déc. : « ticket H2 » (Figma 760:24798), retenu le 28 déc.
+ *  Anciennes présentations gardées dans le code (hors panneau) :
  *  « Liste » 29:21908 (recommandée) · « Ticket holographique » C3 57:23398 / 67:23685 (cas max)
  *  · « Tuiles » 47:22534 · « Ticket simple » 48:22804.
  *  Jusqu'à 4 chevaux : avec la musique ; au-delà : version compacte sans musique (comme le cas max du board). */
-export type FormatA = 'lignes' | 'C3' | 'tuiles' | 'ticket'
+export type FormatA = 'h2' | 'lignes' | 'C3' | 'tuiles' | 'ticket'
 const C = '/figma/config/'
 const R = '/figma/revelation/'
 const betclic = "font-['Betclic'] font-extrabold italic leading-[normal]"
@@ -190,12 +192,13 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
   const simple = format === 'ticket'                   // ticket simple 48:22804 : pleine largeur, bord dégradé, sans aura
   const X = simple ? 16 : 24, W = simple ? 361 : 345, P = simple ? 16 : 12
   const bas = TOP + H + (simple ? 0 : 8)
-  const zone = format === 'lignes' ? { left: 16, top: TOP, width: 361, height: Math.min(n * (haute ? 88 : 62) - (haute ? 8 : 6), BAS_LISTE - TOP), r: 16 }
+  const zone = format === 'h2' ? { left: 16, top: TOP_TICKET, width: 361, height: hauteurTicket(n), r: 18 }
+    : format === 'lignes' ? { left: 16, top: TOP, width: 361, height: Math.min(n * (haute ? 88 : 62) - (haute ? 8 : 6), BAS_LISTE - TOP), r: 16 }
     : format === 'tuiles' ? (() => { const c = haute ? 2 : 3, rg = Math.ceil(n / c); return { left: 16, top: TOP, width: 361, height: rg * (haute ? 223 : 176) - (haute ? 9 : 8), r: 16 } })()
     : { left: X, top: TOP, width: W, height: H, r: 20 }
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={{ lignes: '29:21908', tuiles: '47:22534', ticket: '48:22804', C3: haute ? '57:23398' : '67:23685' }[format]}>
+    <div className="absolute inset-0 overflow-hidden bg-[#062519]" data-node-id={{ h2: '760:24798', lignes: '29:21908', tuiles: '47:22534', ticket: '48:22804', C3: haute ? '57:23398' : '67:23685' }[format]}>
       <FondXP />
 
       <button type="button" onClick={onClose} aria-label="Fermer"
@@ -206,6 +209,7 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
 
       {/* v3 : timer du DS (tag rouge, comme sur la race page) — Figma 294:57481 */}
       <TimerDepart />
+      {format !== 'h2' && <>
       <p className={`${betclic} pointer-events-none absolute left-0 top-[158px] z-10 w-[393px] text-center text-[22px]`} style={titleStyle(2)}>
         {t.label} · {n} chevaux
       </p>
@@ -213,9 +217,12 @@ export default function Revelation({ format, pari, nChevaux, tirage, setTirage, 
       <p className={`${sf} pointer-events-none absolute left-0 top-[186px] z-10 m-0 w-[393px] text-center text-[14px] font-bold leading-[18px] text-white`} style={{ textShadow: '0 1px 1px rgba(5,4,3,.8)' }}>
         {nbCombinaisons(pari.type, n)} {nbCombinaisons(pari.type, n) > 1 ? 'combinaisons' : 'combinaison'}
       </p>
+      </>}
 
       <Entree.Provider value={entreeCtx}>
-      {format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} npNum={npNum} {...anim} /> :
+      {format === 'h2' ? <SelectionH2 titre={`${t.label} · ${n} chevaux`} sousTitre={`${n} chevaux · ${nbCombinaisons(pari.type, n)} ${nbCombinaisons(pari.type, n) > 1 ? 'combinaisons' : 'combinaison'}`}
+          chevaux={chevaux} v={v} sortie={sortie} npNum={npNum} base={entreeCtx.base} pas={entreeCtx.pas} enTete={f => <FlouHaut force={f} />} /> :
+       format === 'lignes' ? <Liste chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} npNum={npNum} {...anim} /> :
        format === 'tuiles' ? <Tuiles chevaux={chevaux} haute={haute} combis={nbCombinaisons(pari.type, n)} rapport={rapportTxt} chrono={chrono} {...anim} /> : <>
       <div className="lc-ticket pointer-events-none absolute left-0 top-0 h-full w-full" style={{ transformOrigin: `196.5px ${TOP + H / 2}px` }}>
         {simple ? <>

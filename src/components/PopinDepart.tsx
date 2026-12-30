@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 
 /** Pop-in « Les chevaux sont partis ! » (v4-8a, Figma 359:74485 / Bottom Sheet 359:74580) : s'ouvre dans l'XP
- *  quand le chrono arrive à 0. Bottom sheet DS (rayon 24), texture rouge du DS, illustration « turf » du DS (80 px),
+ *  quand le chrono arrive à 0. Modale centrée (29 déc., ex-bottom sheet DS rayon 24), texture rouge du DS, illustration « turf » du DS (80 px),
  *  « Voir la course en live » (Primary) et « Fermer » (Ghost). Texture et illustration exportées du Figma. */
 const D = '/figma/depart/'
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
@@ -9,9 +9,9 @@ const betclic = "font-['Betclic'] font-extrabold italic"
 
 const CSS = `
 @keyframes lc-dep-voile { from { opacity: 0 } to { opacity: 1 } }
-@keyframes lc-dep-sheet { from { transform: translateY(100%) } to { transform: translateY(0) } }
+@keyframes lc-dep-sheet { from { opacity: 0; transform: scale(.94) } to { opacity: 1; transform: scale(1) } }
 .lc-dep-voile { animation: lc-dep-voile .25s ease-out both }
-.lc-dep-sheet { animation: lc-dep-sheet .36s cubic-bezier(.2,.85,.25,1) both }
+.lc-dep-sheet { animation: lc-dep-sheet .28s cubic-bezier(.2,.9,.25,1) both }
 @media (prefers-reduced-motion: reduce) { .lc-dep-voile, .lc-dep-sheet { animation: none } }
 `
 
@@ -26,16 +26,15 @@ export default function PopinDepart({ course = 'Prix Allez France', onLive, onFe
   }, [])
 
   return (
-    <div className="absolute left-0 top-0 z-50 h-[852px] w-[393px] overflow-hidden">
+    <div className="absolute left-0 top-0 z-50 flex h-[852px] w-[393px] items-center justify-center overflow-hidden">
       <style>{CSS}</style>
       <div className="lc-dep-voile absolute inset-0 bg-[rgba(8,8,20,0.6)]" />
       <div role="alertdialog" aria-modal="true" aria-labelledby="lc-dep-titre" aria-describedby="lc-dep-texte"
-        className="lc-dep-sheet absolute bottom-0 left-0 flex w-[393px] flex-col overflow-hidden rounded-t-[24px] bg-white px-[16px] pt-[16px]">
+        className="lc-dep-sheet relative flex w-[361px] flex-col overflow-hidden rounded-[24px] bg-white px-[16px] pb-[24px] pt-[16px] shadow-[0_16px_40px_rgba(0,0,0,0.35)]">
         <img alt="" src={D + 'texture-sheet.png'} className="pointer-events-none absolute left-0 top-0 block h-[147px] w-[393px] max-w-none" />
 
-        {/* poignée + fermer (Back Button DS, 36 px, blanc 40 %) */}
+        {/* fermer (Back Button DS, 36 px, blanc 40 %) */}
         <div className="relative h-[40px] shrink-0">
-          <div className="absolute left-1/2 top-0 h-[4px] w-[35px] -translate-x-1/2 rounded-[2px] bg-[#eff0f1]" />
           <button type="button" aria-label="Fermer" onClick={onFermer}
             className="absolute right-0 top-0 flex size-[36px] cursor-pointer items-center justify-center rounded-[24px] border-[0.5px] border-solid border-[#d9d9d9] bg-[rgba(255,255,255,0.4)] backdrop-blur-[25px] transition-transform duration-100 active:scale-[0.94]"
             style={{ boxShadow: 'inset 4px 2px 4px rgba(255,255,255,.15), inset -4px -4px 4px rgba(255,255,255,.15)' }}>
@@ -61,11 +60,6 @@ export default function PopinDepart({ course = 'Prix Allez France', onLive, onFe
               Fermer
             </button>
           </div>
-        </div>
-
-        {/* home indicator (thème clair) */}
-        <div className="flex h-[34px] shrink-0 items-end justify-center pb-[8px]">
-          <div className="h-[5px] w-[134px] rounded-[8px] bg-[#272a30]" />
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@ import FondXP, { LogoLC, useDA, type DA } from '../components/FondXP'
 import StatusLegal from '../components/StatusLegal'
 import { titleStyle } from '../components/chrono'
 
-/** Tirage IA · boule de cristal — storyboard Figma Last-Call, écrit sur 3,5 s et joué en 3 s (ticket CXP-1195 : « 3 s max », 17 déc.) :
+/** Tirage IA · boule de cristal — storyboard Figma Last-Call, écrit sur 3,5 s et joué en 1,4 s (décision du 29 déc. : tirage complet en 1,3 à 1,5 s max) :
  *  103:26738 (0 → 0,4 s apparition) · 103:27001 (0,4 → 2 s analyse) · 103:27272 (2 → 3 s sélection)
  *  · 103:27548 (3 → 3,5 s éclat → révélation). Animation native pilotée par le temps t (secondes) :
  *  chaque image du storyboard est une image clé ; `?t=2.5` fige l'écran à cet instant (captures). */
@@ -11,8 +11,8 @@ import { titleStyle } from '../components/chrono'
  *  seul le dernier gonflement est un peu plus vif (×1,1) et la boule explose à son sommet. */
 const B = 2.6
 const DUREE = B + .9 // 3,5 s : éclat + retombée qui finit dans un voile clair (les résultats en sortent)
-/** Le storyboard (3,5 s) est joué un peu plus vite pour tenir en 3 s : temps du storyboard = temps réel × VITESSE. */
-const VITESSE = DUREE / 3
+/** Le storyboard (3,5 s) est joué 2,5 fois plus vite pour tenir en 1,4 s : temps du storyboard = temps réel × VITESSE. */
+const VITESSE = DUREE / 1.4
 /** Temps de la séquence Rive → n° d'image (30 i/s d'origine) : rebond · pulse 1 · pause · pulse 2 jusqu'au
  *  sommet (image 80) · puis la boule dégonfle sous la lumière, à vitesse normale. */
 const IMG: [number, number][] = [[0, 0], [.77, 23], [2, 60], [2.1, 63], [B, 80], [B + .6, 98]]

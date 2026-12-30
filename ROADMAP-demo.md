@@ -101,3 +101,9 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - ✅ Design review : couverture mise à jour avec le ticket (but, question, problème / cible / résultat attendu, principe, cadre, critères de review · décision Alexis, sources) ; questions 1 à 3 remplacées (6 ou 7 chevaux, modèle hors Duo, validation Juridique).
 - ✅ Icônes de market en couleur DS dans les tuiles (Duo orange, Duo 4 vert, Tertio rouge, Quatrio rose, Quinté violet) : proto + Figma flow v4, modale, desktop.
 - À voir : le Figma n'a pas l'option « jusqu'à 7 » (variante 377:20593 = 6 max). Le ticket met le desktop hors périmètre.
+
+## v4-17 · Mise à jour design review (29–30 déc.)
+- Ticket H2 (verre, titre typo h1) branché sur la sélection, la relance et le non-partant ; recommandé par défaut avec la prise de pari B (panier).
+- Tirage complet joué en 1,4 s (décision : 1,3 à 1,5 s max) ; relance inchangée.
+- Les bottom sheets deviennent des modales centrées (361 px, rayon 24) : non-partant, « Les chevaux sont partis », pari validé (panier).
+- Textes sans le mot « IA » dans le panneau.

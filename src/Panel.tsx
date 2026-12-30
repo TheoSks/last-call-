@@ -23,9 +23,9 @@ function lieu(id: StepId, o: Options): { zone: Zone; chemin: string[] } {
     case 'home': return { zone: 'Turf', chemin: ['Turf', 'Accueil Turf'] }
     case 'course': return { zone: 'Turf', chemin: [...course, o.entree === 'E1' ? 'carte Last Call dans le carrousel' : 'type de pari « Last Call »'] }
     case 'config': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'choix du pari'] }
-    case 'tirage': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'tirage de l\'IA'] }
-    case 'revelation': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA'] }
-    case 'relance': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection de l\'IA', 'Rejouer'] }
+    case 'tirage': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'tirage'] }
+    case 'revelation': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection'] }
+    case 'relance': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'sélection', 'Rejouer'] }
     case 'mise': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'choisis ta mise'] }
     case 'panier': return { zone: 'Panier', chemin: ['Panier', 'sélection Last Call'] }
     case 'valide': return { zone: 'Last Call', chemin: [...course, 'Last Call', 'après « Valider »', 'confirmation du pari'] }
@@ -108,10 +108,10 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
 
   // prise de pari : se règle depuis la révélation et sur tous les écrans du flow de mise
   const prise = (
-    <Question titre="Prise de pari" aide="Ce qui se passe après la sélection de l'IA.">
+    <Question titre="Prise de pari" aide="Ce qui se passe après la sélection.">
       <Seg value={o.prise} onChange={v => set({ prise: v })} items={[
         { v: 'A', tag: 'A', label: 'Mise dans Last Call', desc: '« Choisir ma mise » → montant, gains → PARI VALIDÉ ! plein écran.', reco: true },
-        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter la sélection » → panier → pari validé (sheet) → Mes paris.' }]} />
+        { v: 'B', tag: 'B', label: 'Panier Betclic', desc: '« Ajouter la sélection » → panier → pari validé (modale) → Mes paris.' }]} />
     </Question>
   )
 
@@ -135,7 +135,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
     ) : step === 'config' ? (<>
       <Question titre="Ce que le joueur choisit">
         <Seg value={o.config} onChange={v => set({ config: v })} items={[
-          { v: 'A', tag: 'A', label: 'Le type de pari', desc: 'L\'IA prend le nombre de chevaux du pari (2 en Duo).' },
+          { v: 'A', tag: 'A', label: 'Le type de pari', desc: 'Last Call prend le nombre de chevaux du pari (2 en Duo).' },
           { v: 'B', tag: 'B', label: 'Le type de pari + le nombre de chevaux', desc: 'Jusqu\'à 2 chevaux de plus que le pari (Duo : 2 à 4). Plus de chevaux = plus de combinaisons.', reco: true }]} />
       </Question>
       <Question titre="Texte du bouton">
@@ -161,7 +161,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, kPari, lab
           { v: 6, label: '6 chevaux', desc: labelPari },
           { v: 7, label: '7 chevaux', desc: `Cas max · ${labelPari}` }]} />
       </Question>
-      <Question titre="Non-partant (cas de test)" aide="Un cheval de la sélection est déclaré non-partant : carte grisée et bottom sheet « Rejouer la sélection ». Rejouer le remplace.">
+      <Question titre="Non-partant (cas de test)" aide="Un cheval de la sélection est déclaré non-partant : ligne grisée dans le ticket et modale « Rejouer la sélection ». Rejouer le remplace.">
         <button onClick={onNonPartant} disabled={step === 'relance' || !!np?.sheet}
           style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(255,255,255,.16)', background: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.04)' : 'rgba(255,255,255,.1)', color: step === 'relance' || np?.sheet ? 'rgba(255,255,255,.4)' : '#fff', cursor: step === 'relance' || np?.sheet ? 'default' : 'pointer', font: `600 12.5px/1.2 ${SF}`, textAlign: 'left' }}>
           {np?.sheet ? 'Non-partant annoncé' : 'Déclarer un non-partant'}
