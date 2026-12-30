@@ -37,10 +37,11 @@ export default function Valide({ pari, chevaux, mise, entree, onClose, onMesPari
         <img alt="Last Call · Lets go !" src={da === 'noir-or' ? '/figma/fond-v4/letsgo-or-2026.png' : K + 'letsgo.png'} className="lc-letsgo absolute left-[20px] top-[298px] block h-[54px] w-[321px] max-w-none" />
 
         <div className="absolute left-[16px] top-[372px] h-px w-[329px] bg-[#eff0f1]" />
-        <div className="absolute left-[16px] top-[384px] grid w-[329px] grid-cols-3 text-center text-[16px] leading-[20px]">
+        {/* plus de 4 chevaux : la colonne « Chevaux » prend la place libre pour rester dans la modale */}
+        <div className={`absolute left-[16px] top-[384px] grid w-[329px] text-center text-[16px] leading-[20px] ${chevaux.length > 4 ? 'grid-cols-[72px_108px_1fr]' : 'grid-cols-3'}`}>
           <div><p className="font-medium text-[#555b69]">Mise</p><p className="mt-[8px] font-bold text-[#050512]">{eur(total).replace(',00', '')}</p></div>
           <div><p className="font-medium text-[#555b69]">Combinaisons</p><p className="mt-[8px] font-bold text-[#050512]">{nbCombinaisons(pari.type, chevaux.length)}</p></div>
-          <div><p className="font-medium text-[#555b69]">Chevaux</p><p className={`mt-[4px] whitespace-nowrap font-bold text-[#050512] ${chevaux.length >= 7 ? 'text-[12px]' : chevaux.length > 4 ? 'text-[14px]' : ''}`}>{nums}</p></div>
+          <div><p className="font-medium text-[#555b69]">Chevaux</p><p className={`mt-[8px] whitespace-nowrap font-bold text-[#050512] ${chevaux.length > 4 ? 'text-[14px]' : ''}`}>{nums}</p></div>
         </div>
         <div className="absolute left-[16px] top-[448px] h-px w-[329px] bg-[#eff0f1]" />
 
