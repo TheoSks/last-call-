@@ -38,6 +38,15 @@
 .pc-actions { flex: none; display: flex; gap: 6px; }
 .pc .pc-action { height: 32px; padding: 0 12px; border-radius: 10px; background: rgba(255,255,255,.12); font-size: 12.5px; font-weight: 600; white-space: nowrap; }
 
+/* interrupteurs des cartes du carrousel, sur deux colonnes */
+.pc-inters { display: grid; grid-auto-flow: column; grid-template-columns: 1fr 1fr; gap: 0 16px; padding-bottom: 8px; }
+.pc-inters button { height: 32px; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; font-size: 12.5px; white-space: nowrap; }
+.pc-inters button[aria-checked=false] { color: var(--txt2); }
+.pc-inters i { flex: none; width: 28px; height: 16px; box-sizing: border-box; padding: 2px; border-radius: 8px; background: rgba(255,255,255,.2); transition: background .15s; }
+.pc-inters i::before { content: ''; display: block; width: 12px; height: 12px; border-radius: 6px; background: #fff; transition: transform .15s; }
+.pc-inters button[aria-checked=true] i { background: var(--choix); }
+.pc-inters button[aria-checked=true] i::before { transform: translateX(12px); }
+
 .pc .pc-carte { width: 100%; min-height: 50px; display: flex; align-items: center; gap: 12px; text-align: left; padding: 6px 0; }
 .pc-carte > span { flex: 1; }
 .pc-carte > i { order: 1; flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.35); }

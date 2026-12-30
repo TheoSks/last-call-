@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import { departForce, forcerDepart, relancerChrono, useSecondes } from './components/chrono'
 import { betInfo, type Pari } from './pari'
 import { COURSES, mmss, type Course } from './courses'
-import { parcours, RECOMMANDE, type Options, type StepId } from './state'
+import { basculerCarte, CARTES, estMasquee, parcours, RECOMMANDE, type Options, type StepId } from './state'
 import './panel.css'
 
 /** Panneau de contrôle de la démo.
@@ -66,7 +66,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'carrousel', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length + (course.id === COURSES[0].id ? 0 : 1)
+  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'carrousel', 'masquees', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length + (course.id === COURSES[0].id ? 0 : 1)
   // flèches ← → du clavier : écran précédent / suivant (sauf pendant le tutorial ou sur un champ, un curseur)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -79,6 +79,8 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const fleche = (d: number, txt: string, nom: string) => (
     <button className="pc-fleche" aria-label={nom} disabled={!steps[i + d]} onClick={() => goStep(steps[i + d].id)}>{txt}</button>
   )
+  const cartes = CARTES.filter(([id]) => id !== 'lastcall' || step === 'course') // pas de carte Last Call en live
+  const affichees = cartes.filter(([id]) => !estMasquee(o.masquees, id)).length
   const impose = o.config === 'A' // nombre de chevaux imposé par le pari
 
   // v4-8a : départ de la course (chrono à 0) → pop-in « Les chevaux sont partis ! », jamais ouverte toute seule
@@ -129,6 +131,16 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
         <Ligne nom="Affichage" aide="Skeleton : chargement">
           <Seg nom="Affichage du carrousel" value={o.carrousel ?? 'cartes'} onChange={v => set({ carrousel: v })} items={[['cartes', 'Cartes'], ['skeleton', 'Skeleton']]} />
         </Ligne>
+        <div className="pc-choix">
+          <Ligne nom="Cartes affichées" aide={o.carrousel === 'skeleton' ? 'Inactif avec le skeleton' : `${affichees} sur ${cartes.length}`}>
+            <button className="pc-action" disabled={affichees === cartes.length || o.carrousel === 'skeleton'} onClick={() => set({ masquees: '' })}>Tout afficher</button>
+          </Ligne>
+          <div className="pc-inters" role="group" aria-label="Cartes affichées" style={{ gridTemplateRows: `repeat(${Math.ceil(cartes.length / 2)}, auto)` }}>
+            {cartes.map(([id, nom]) => (
+              <button key={id} role="switch" aria-checked={!estMasquee(o.masquees, id)} disabled={o.carrousel === 'skeleton'} onClick={() => set({ masquees: basculerCarte(o.masquees, id) })}>{nom}<i /></button>
+            ))}
+          </div>
+        </div>
       </Groupe>
     ) : <p className="pc-vide">Rien à régler sur cet écran.</p>
 

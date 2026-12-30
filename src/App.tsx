@@ -76,15 +76,15 @@ export default function App() {
 
   const screen =
     step === 'home' ? <Home onOpenRace={id => { ouvrir(id); setStep('course') }} /> :
-    step === 'course' ? <Course key={o.entree} skeleton={o.carrousel === 'skeleton'} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} onMesParis={joues.length ? () => setStep('mesparis') : undefined} /> :
+    step === 'course' ? <Course key={o.entree} masquees={o.masquees} skeleton={o.carrousel === 'skeleton'} entree={o.entree} onBack={() => setStep('home')} onOpenLC={() => setStep('config')} onMesParis={joues.length ? () => setStep('mesparis') : undefined} /> :
     step === 'config' ? <Config key={o.config} variante={o.config} bouton={o.bouton} timer={o.timer} pari={pari} setPari={setPari} onClose={() => setStep('course')} onLaunch={() => setStep('tirage')} /> :
     step === 'tirage' ? <Tirage nChevaux={nChevaux} onDone={() => { setTirage(0); setNp(null); setIntro(true); setStep('revelation') }} /> :
     (step === 'revelation' || step === 'relance') ? <Revelation key={o.formatA} cotesLongues={o.cotes === 'longues'} nomsLongs={o.noms === 'longs'} format={o.formatA} pari={pari} nChevaux={nChevaux} tirage={tirage} setTirage={setTirage} relance={step === 'relance'} intro={intro} np={np} onFermerNP={() => setNp(x => x && { ...x, sheet: false })} onRelancerNP={() => { setNp(x => x && { ...x, sheet: false }); relancer() }} onClose={() => setStep('course')} onRelance={relancer} onRelanceFin={() => setStep('revelation')} cta={o.prise === 'B' ? 'Ajouter la sélection' : 'Choisir ma mise'} onAjouter={() => setStep(o.prise === 'B' ? 'panier' : 'mise')} /> :
     step === 'mise' ? <Mise pari={pari} chevaux={sel()} mise={mise} setMise={setMise} onClose={() => setStep('course')} onValider={() => setStep('valide')} /> :
     step === 'panier' ? <Panier pari={pari} nums={sel().map(p => p.num)} mise={mise} setMise={setMise} onBack={() => setStep('revelation')} onParier={() => setStep('valide-panier')} /> :
     step === 'valide' ? <ValideXP pari={pari} chevaux={sel()} mise={mise} onClose={() => setStep('course')} onMesParis={() => setStep('mesparis')} /> :
-    step === 'valide-panier' ? <Valide pari={pari} chevaux={sel()} mise={mise} entree={o.entree} onClose={() => setStep('course')} /> :
-    step === 'live' ? <CourseLive skeleton={o.carrousel === 'skeleton'} onBack={() => setStep('home')} /> :
+    step === 'valide-panier' ? <Valide pari={pari} chevaux={sel()} mise={mise} entree={o.entree} masquees={o.masquees} onClose={() => setStep('course')} /> :
+    step === 'live' ? <CourseLive masquees={o.masquees} skeleton={o.carrousel === 'skeleton'} onBack={() => setStep('home')} /> :
     step === 'mesparis' ? <MesParis joues={joues.length ? joues : [enCours()]} onClose={() => setStep('home')} /> :
     <Todo step={step} o={o} next={next} />
   // v4-8a · « Les chevaux sont partis ! » : par-dessus l'XP, seulement sur départ forcé depuis le panneau (les deux boutons quittent l'XP)

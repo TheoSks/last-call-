@@ -12,10 +12,23 @@ export type Options = {
   timer: 'chrono' | 'imminent'              // Choix du pari v4 : timer DS « Départ dans 01:58 » ou « Départ imminent »
   noms?: 'normaux' | 'longs'                // cas de test (30 déc.) : nom d'entraîneur long (fictif) sur le 2e cheval
   cotes?: 'normales' | 'longues'            // cas de test (30 déc., Figma Last-Call-flow) : cotes à 3 chiffres (999, 120) calées à droite
+  masquees: string                          // page course : cartes du carrousel retirées depuis le panneau, ex. « boost,report »
   carrousel?: 'cartes' | 'skeleton'         // page course : cartes du carrousel, ou skeleton de chargement forcé (30 déc.)
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', cta: 'A', formatA: 'h2', bouton: 'decouvrir', prise: 'B', da: 'noir-or', timer: 'chrono', cotes: 'normales', noms: 'normaux', carrousel: 'cartes' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', cta: 'A', formatA: 'h2', bouton: 'decouvrir', prise: 'B', da: 'noir-or', timer: 'chrono', cotes: 'normales', noms: 'normaux', carrousel: 'cartes', masquees: '' }
+
+/** Cartes du carrousel, dans l'ordre d'affichage (Last Call toujours en premier, absente du live). */
+export const CARTES = [
+  ['lastcall', 'Last Call'], ['live', 'Paris Live'], ['boost', 'Mega Boost'], ['tipster', 'Smart Tipster'],
+  ['jockey-rouge', 'Top Jockey rouge'], ['jockey-bleu', 'Top Jockey bleu'], ['jockey-gris', 'Top Jockey gris'],
+  ['tirelire', 'Tirelire'], ['report', 'Report'], ['tesparis', 'Tes paris'],
+] as const
+export type CarteId = typeof CARTES[number][0]
+export const estMasquee = (masquees: string, id: CarteId) => masquees.split(',').includes(id)
+/** Retire ou remet une carte ; la liste suit toujours l'ordre d'affichage. */
+export const basculerCarte = (masquees: string, id: CarteId) =>
+  CARTES.map(c => c[0]).filter(c => estMasquee(masquees, c) !== (c === id)).join(',')
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis' | 'live'
 

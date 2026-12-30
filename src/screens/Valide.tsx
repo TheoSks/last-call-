@@ -10,8 +10,8 @@ import { eur } from './Panier'
  *  On ferme (croix, voile, Échap ou glissement vers le bas) pour revenir à la course ; « Mes paris » s'ouvre par la barre du bas. */
 const sf = 'font-[family-name:var(--font\\/family\\/bodytext)]'
 
-export default function Valide({ pari, chevaux, mise, entree, onClose }: {
-  pari: Pari; chevaux: Partant[]; mise: number; entree: 'E1' | 'E2'; onClose: () => void
+export default function Valide({ pari, chevaux, mise, entree, masquees, onClose }: {
+  pari: Pari; chevaux: Partant[]; mise: number; entree: 'E1' | 'E2'; masquees?: string; onClose: () => void
 }) {
   const total = mise * nbCombinaisons(pari.type, chevaux.length)
   const sheet = useRef<HTMLDivElement>(null), croix = useRef<HTMLButtonElement>(null)
@@ -27,7 +27,7 @@ export default function Valide({ pari, chevaux, mise, entree, onClose }: {
   const fin = (y: number) => { if (depart.current === null) return; const dy = y - depart.current; depart.current = null; if (dy > 80) onClose(); else glisse(0, true) }
   return (
     <div className="absolute inset-0 overflow-hidden" data-node-id="23984:139452">
-      <div className="pointer-events-none absolute inset-0 isolate"><Course entree={entree} onBack={() => {}} onOpenLC={() => {}} /></div>
+      <div className="pointer-events-none absolute inset-0 isolate"><Course entree={entree} masquees={masquees} onBack={() => {}} onOpenLC={() => {}} /></div>
       <div className="lc-voile absolute inset-0 z-30 bg-[rgba(5,5,18,0.9)]" onClick={onClose} />
 
       <div ref={sheet} role="dialog" aria-modal="true" aria-labelledby="lc-valide-titre"

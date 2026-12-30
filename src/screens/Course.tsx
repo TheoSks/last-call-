@@ -13,7 +13,7 @@ import { EncartLC } from '../components/LastCallEntrees'
  *  - E2 (Figma 21:21423) : chip « Last Call » en tête de « Choisis ton pari ». Au tap, l'encart Last Call
  *    s'ouvre sous les types de pari et la page défile de 96 px pour qu'il passe au-dessus de la tab bar
  *    (même position que sur la frame Figma). En E2, la page s'ouvre directement avec l'encart déplié. */
-export default function Course({ entree, onBack, onOpenLC, onMesParis, skeleton }: { skeleton?: boolean; entree: 'E1' | 'E2'; onBack: () => void; onOpenLC: () => void; onMesParis?: () => void }) {
+export default function Course({ entree, onBack, onOpenLC, onMesParis, skeleton, masquees }: { skeleton?: boolean; masquees?: string; entree: 'E1' | 'E2'; onBack: () => void; onOpenLC: () => void; onMesParis?: () => void }) {
   const [lcOn, setLcOn] = useState(entree === 'E2') // E2 : l'encart Last Call est déjà ouvert à l'arrivée
   const scroller = useRef<HTMLDivElement>(null)
   useEffect(() => { if (entree === 'E2') scroller.current?.scrollTo({ top: 96 }) }, [entree])
@@ -26,7 +26,7 @@ export default function Course({ entree, onBack, onOpenLC, onMesParis, skeleton 
       <div ref={scroller} className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden">
         <div style={{ paddingTop: 137 }}>
           <div className="h-[202px] w-[393px]"><Race /></div>
-          <div className="relative z-[1] h-[152px] w-[393px]"><Carrousel lastCall={entree === 'E1' ? onOpenLC : undefined} skeleton={skeleton} /></div>
+          <Carrousel lastCall={entree === 'E1' ? onOpenLC : undefined} skeleton={skeleton} masquees={masquees} />
           <div className="flex flex-col gap-[12px] px-[12px] pt-[16px] pb-[82px]">
             <div className="h-[96px] w-[369px] shrink-0">
               <MarketsSelection key={entree} lastCall={entree === 'E2' ? { active: lcOn, onToggle: toggle } : undefined} />
