@@ -12,10 +12,11 @@ export type Options = {
   da: 'noir-or' | 'smart-tipster'           // direction artistique des écrans plein écran (v4 noir nuit & or · DA d'origine)
   maxChevaux: 'plus2' | 'sept'              // Choix du pari v4 : jusqu'à 2 chevaux de plus que le pari (« 4 max » en Duo) ou jusqu'à 7 (« 7 max »)
   timer: 'chrono' | 'imminent'              // Choix du pari v4 : timer DS « Départ dans 01:58 » ou « Départ imminent »
+  noms?: 'normaux' | 'longs'                // cas de test (30 déc.) : nom d'entraîneur long (fictif) sur le 2e cheval
   cotes?: 'normales' | 'longues'            // cas de test (30 déc., Figma Last-Call-flow) : cotes à 3 chiffres (999, 120) calées à droite
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'h2', bouton: 'decouvrir', prise: 'B', da: 'noir-or', maxChevaux: 'plus2', timer: 'chrono', cotes: 'normales' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', chevaux: 4, cta: 'A', formatA: 'h2', bouton: 'decouvrir', prise: 'B', da: 'noir-or', maxChevaux: 'plus2', timer: 'chrono', cotes: 'normales', noms: 'normaux' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis' | 'live'
 

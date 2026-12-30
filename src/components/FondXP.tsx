@@ -18,9 +18,9 @@ export function DAProvider({ da, children }: { da: DA; children: ReactNode }) {
   )
 }
 
-/** Logo « LC / Logo Last Call » : tickets violets (d'origine) ou dégradé or #FFE272 → #D8B739 → #B08C00 (v4, Figma 359:73455). */
+/** Logo « LC / Logo Last Call » : nouveau logo officiel à l'éclair (30 déc., Figma 805:31426) en noir & or ; tickets violets dans la DA d'origine. */
 export const useLogo = (petit = false) => useDA() === 'noir-or'
-  ? (petit ? '/figma/fond-v4/lc-logo-or-34.svg' : '/figma/fond-v4/lc-logo-or.svg')
+  ? '/figma/fond-v4/lc-logo-2026.svg'
   : (petit ? '/figma/mesparis/lc-logo.svg' : '/figma/config/3c94f561fbb7725219b5e9915ce59583e8c73b29.svg')
 export function LogoLC({ petit, alt = 'Last Call', ...rest }: { petit?: boolean } & ImgHTMLAttributes<HTMLImageElement>) {
   return <img alt={alt} src={useLogo(petit)} {...rest} />

@@ -8,6 +8,7 @@
 @font-face { font-family: "Betclic"; src: url("/fonts/Betclic-BoldItalic.ttf"); font-weight: 700; font-style: italic; }
 @font-face { font-family: "Betclic"; src: url("/fonts/Betclic-ExtraBold.ttf"); font-weight: 800; }
 @font-face { font-family: "Betclic"; src: url("/fonts/Betclic-ExtraBoldItalic.ttf"); font-weight: 800; font-style: italic; }
+@font-face { font-family: "JetBrains Mono"; src: url("/fonts/JetBrainsMono-Bold.woff2") format("woff2"); font-weight: 700; }
 @font-face { font-family: "Betclic Condensed"; src: url("/fonts/Betclic-CondensedBoldItalic.ttf"); font-weight: 700; font-style: italic; }
 @font-face { font-family: "Betclic Condensed"; src: url("/fonts/Betclic-CondensedExtraBoldItalic.ttf"); font-weight: 800; font-style: italic; }
 

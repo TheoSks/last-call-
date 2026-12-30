@@ -34,7 +34,7 @@ export default function Valide({ pari, chevaux, mise, entree, onClose, onMesPari
         <p className="absolute left-[16px] top-[212px] w-[329px] text-center text-[16px] font-medium leading-[20px] text-[#555b69]">{t.label} · misés</p>
         <p className="absolute left-[16px] top-[240px] w-[329px] text-center font-['Betclic_Condensed'] text-[46px] font-bold italic leading-[50px] text-[#050512]">{eur(total)}</p>
         {/* v4 : bandeau noir et or (export 3× de Figma 359:74043 : scène, contour métal, fer à cheval or) */}
-        <img alt="Last Call · Lets go !" src={da === 'noir-or' ? '/figma/fond-v4/letsgo-or.png' : K + 'letsgo.png'} className="lc-letsgo absolute left-[20px] top-[298px] block h-[54px] w-[321px] max-w-none" />
+        <img alt="Last Call · Lets go !" src={da === 'noir-or' ? '/figma/fond-v4/letsgo-or-2026.png' : K + 'letsgo.png'} className="lc-letsgo absolute left-[20px] top-[298px] block h-[54px] w-[321px] max-w-none" />
 
         <div className="absolute left-[16px] top-[372px] h-px w-[329px] bg-[#eff0f1]" />
         <div className="absolute left-[16px] top-[384px] grid w-[329px] grid-cols-3 text-center text-[16px] leading-[20px]">

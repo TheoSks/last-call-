@@ -108,3 +108,9 @@ Corrigé dans le Figma (16 déc., demande user) : « séléction » → « séle
 - Les bottom sheets deviennent des modales centrées (361 px, rayon 24) : non-partant, « Les chevaux sont partis », pari validé (panier).
 - Textes sans le mot « IA » dans le panneau.
 - Alignement sur Figma Last-Call-flow (30 déc.) : numéros des lignes décalés à 32 px, cotes calées à droite à 16 px ; option panneau « Cotes (cas de test) » : cotes longues 999 / 120 (cas max).
+
+## v4-18 · Nouveau logo, hippodrome et noms longs (30 déc.)
+- Nouveau logo officiel à l'éclair (Figma 805:31426) partout en noir & or : accueil, choix du pari, tirage, ticket, tags panier / Mes paris, bandeau « Lets go ! ».
+- Tirage : l'hippodrome (Figma 665:62434) remplace la boule de cristal. Scène 3D du Figma redessinée dans un canvas ; le Figma est fixe, le mouvement est une proposition de code (données qui défilent, un trait de lumière par cheval, arrivée, voile). 1,4 s, 60 images/s. Textes des lices = vrais partants de la R1C4. Version calme si « réduire les animations » est activé.
+- Nom d'entraîneur long : coupé avec « … », jockey entier, cote fixe ; option panneau « Nom d'entraîneur (cas de test) ».
+- Anciennes images de la boule gardées dans public/figma/tirage (plus utilisées).

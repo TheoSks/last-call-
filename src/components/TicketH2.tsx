@@ -35,12 +35,13 @@ function Ligne({ p, i, np, base, pas }: { p: Partant; i: number; np: boolean; ba
       <img alt="" src={`${R}casaque-${p.num}.png`} className="block h-[32px] w-[28px] shrink-0 max-w-none" style={np ? { opacity: .4 } : undefined} />
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]" style={np ? { opacity: .5 } : undefined}>
         <p className={`${betclic} truncate text-[17px] leading-[20px] text-white`}>{p.nom}</p>
-        <div className={`${sf} flex h-[14px] items-center gap-[4px] whitespace-nowrap text-[12px] leading-[14px]`}>
-          <img alt="" src={R + 'jockey.png'} className="block size-[12px] max-w-none" />
-          <span className="font-bold text-white">{p.jockey}</span>
-          <span className="font-medium text-white/60">·</span>
-          <img alt="Entraîneur" src="/figma/fond-v4/jumelles.svg" className="block size-[12px] max-w-none" />
-          <span className="font-medium text-white/80">{np ? 'Non partant' : p.entr}</span>
+        {/* nom long (30 déc.) : le jockey reste entier, l'entraîneur prend la place restante et finit par « … » */}
+        <div className={`${sf} flex h-[14px] min-w-0 items-center gap-[4px] whitespace-nowrap text-[12px] leading-[14px]`}>
+          <img alt="" src={R + 'jockey.png'} className="block size-[12px] shrink-0 max-w-none" />
+          <span className="shrink-0 font-bold text-white">{p.jockey}</span>
+          <span className="shrink-0 font-medium text-white/60">·</span>
+          <img alt="Entraîneur" src="/figma/fond-v4/jumelles.svg" className="block size-[12px] shrink-0 max-w-none" />
+          <span className="min-w-0 truncate font-medium text-white/80">{np ? 'Non partant' : p.entr}</span>
         </div>
       </div>
       <p className={`${sf} shrink-0 text-right text-[18px] font-black italic leading-[20px] text-white`} style={np ? { opacity: .5 } : fav ? FAV : undefined}

@@ -171,7 +171,7 @@ function RaceCard({ race, onOpen }: { race: Race; onOpen?: () => void }) {
       <div className="content-stretch flex gap-[8px] items-center justify-center pt-[12px] px-[12px] relative shrink-0 w-full" data-name="Scoreboard / Match info">
         <League flag={race.flag} venue={race.venue} color="text-[#555b69]" />
         <div className="content-stretch flex gap-[4px] items-center justify-end relative shrink-0" data-name="Match info / Right">
-          {race.lastCall && <img alt="Last Call" src={`${A}/logo-last-call.svg`} className="block h-[20px] w-[33px] max-w-none shrink-0" />}
+          {race.lastCall && <img alt="Last Call" src="/figma/fond-v4/lc-logo-2026.svg" className="block h-[20px] w-[33px] max-w-none shrink-0" />}
           {'timer' in race.right ? <Timer label={race.right.timer} /> : <NeutralTag label={race.right.tag} />}
         </div>
       </div>
