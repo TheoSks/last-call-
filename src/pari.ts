@@ -22,11 +22,11 @@ export const BET_TYPES: BetInfo[] = [
 export const BET_TYPES_GRILLE = BET_TYPES.filter(b => b.k !== 'qui')
 export const betInfo = (k: BetType) => BET_TYPES.find(b => b.k === k)!
 
-/** Nombre de combinaisons jouées avec n chevaux (désordre : groupes ; ordre : tous les ordres). */
+/** Nombre de combinaisons jouées avec n chevaux : les groupes de chevaux possibles, y compris pour les paris « ordre »
+ *  (tableau du 30 déc. : Duo 1 / 3 / 6 · Tertio 1 / 4 / 10 · Quatrio 1 / 5 / 15 · Quinté 1 / 6 / 21, ordre ou non). */
 export function combinaisons(k: BetType, n: number): number {
   const t = betInfo(k)
   let r = 1
-  if (t.ordered) { for (let i = 0; i < t.n; i++) r *= n - i; return r }
   for (let i = 0; i < t.n; i++) r = (r * (n - i)) / (i + 1)
   return Math.round(r)
 }
