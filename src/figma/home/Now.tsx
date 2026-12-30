@@ -1,5 +1,6 @@
 // Figma « now » (Maintenant) — node I1344:150986;1:13705 (369×148)
 import type { KeyboardEvent } from 'react'
+import { COURSES, infosCourse, type Course as Donnees } from '../../courses'
 const A = '/figma/home/now'
 
 const FF = "font-[family-name:var(--font\\/family\\/bodytext)]"
@@ -21,7 +22,7 @@ function FlagFr() {
   )
 }
 
-function FlagCl() {
+export function FlagCl() {
   return (
     <div className="relative shrink-0 size-[16px]" data-node-id="521:52770">
       <img alt="" className="absolute block inset-0 max-w-none size-full" src={`${A}/flag-cl.svg`} />
@@ -149,41 +150,34 @@ function NeutralTag({ label }: { label: string }) {
   )
 }
 
-type Race = { id: string; flag: 'fr' | 'cl'; venue: string; right: { timer: string } | { tag: string }; code: string; name: string; infos?: string; lastCall?: boolean }
+/** Identifiants Figma des 4 cartes, dans l'ordre des courses. */
+const IDS = ['452:84599', 'I1344:150986;1:13712', 'I1344:150986;1:13713', 'I1344:150986;1:13714']
 
-const RACES: Race[] = [
-  // v4-16 (Figma 452:84599) : 1re carte = course avec Last Call (logo + « 3 min »), elle ouvre la page course
-  // 17 déc. : même course que tout le flow (R1C4 Prix Allez France, Saint-Cloud), infos de la page course
-  { id: '452:84599', flag: 'fr', venue: 'Saint-Cloud', right: { timer: '3 min' }, code: 'R1C4', name: 'Prix Allez France', infos: 'Plat • 2100m • 9 partants', lastCall: true },
-  { id: 'I1344:150986;1:13712', flag: 'fr', venue: 'Deauville', right: { timer: '00:00' }, code: 'R4C7', name: 'Prix De La Roque' },
-  { id: 'I1344:150986;1:13713', flag: 'fr', venue: 'Cagnes-Sur-Mer', right: { tag: 'Player name' }, code: 'R4C3', name: 'Prix de Syracuse' },
-  { id: 'I1344:150986;1:13714', flag: 'cl', venue: 'Santiago', right: { tag: '18h31' }, code: 'R4C2', name: 'Prix Imagina' },
-]
-
-/** Carte course blanche (Race) — cliquable quand onOpen est fourni (carte Last Call) */
-function RaceCard({ race, onOpen }: { race: Race; onOpen?: () => void }) {
-  const clic = onOpen ? {
+/** Carte course blanche (Race) — 30 déc. : les 4 courses s'ouvrent, toutes avec Last Call.
+ *  Minuteur rouge pour les deux prochains départs, heure pour les suivants. */
+function RaceCard({ race, id, minuteur, onOpen }: { race: Donnees; id: string; minuteur: boolean; onOpen: () => void }) {
+  const clic = {
     role: 'button', tabIndex: 0, onClick: onOpen,
     onKeyDown: (e: KeyboardEvent) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpen() } },
-  } : {}
+  }
   return (
-    <div {...clic} className={`bg-white content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-[320px]${onOpen ? ' cursor-pointer select-none outline-none transition-transform duration-100 active:scale-[0.98]' : ''}`} data-node-id={race.id} data-name="Race">
+    <div {...clic} className={`bg-white content-stretch flex flex-col items-start overflow-clip relative rounded-[16px] shrink-0 w-[320px] cursor-pointer select-none outline-none transition-transform duration-100 active:scale-[0.98]`} data-node-id={id} data-name="Race">
       <div className="content-stretch flex gap-[8px] items-center justify-center pt-[12px] px-[12px] relative shrink-0 w-full" data-name="Scoreboard / Match info">
-        <League flag={race.flag} venue={race.venue} color="text-[#555b69]" />
+        <League flag={race.pays} venue={race.hippodrome} color="text-[#555b69]" />
         <div className="content-stretch flex gap-[4px] items-center justify-end relative shrink-0" data-name="Match info / Right">
-          {race.lastCall && <img alt="Last Call" src="/figma/fond-v4/lc-logo-2026.svg" className="block h-[20px] w-[33px] max-w-none shrink-0" />}
-          {'timer' in race.right ? <Timer label={race.right.timer} /> : <NeutralTag label={race.right.tag} />}
+          <img alt="Last Call" src="/figma/fond-v4/lc-logo-2026.svg" className="block h-[20px] w-[33px] max-w-none shrink-0" />
+          {minuteur ? <Timer label={`${race.minutes} min`} /> : <NeutralTag label={race.heure} />}
         </div>
       </div>
       <div className="content-stretch flex flex-col gap-[8px] items-start justify-center p-[12px] relative shrink-0 w-full" data-name="content">
-        <Course code={race.code} name={race.name} nameColor="text-[#050512]" />
-        <Infos icon={`${A}/race-harness.svg`} text={race.infos ?? 'Attelé • 2925m • 14 partants'} color="text-[#555b69]" />
+        <Course code={race.code} name={race.nom} nameColor="text-[#050512]" />
+        <Infos icon={`${A}/race-harness.svg`} text={infosCourse(race, false)} color="text-[#555b69]" />
       </div>
     </div>
   )
 }
 
-export default function Now({ onOpenRace }: { onOpenRace?: () => void }) {
+export default function Now({ onOpenRace }: { onOpenRace: (id: string) => void }) {
   return (
     <div className="content-stretch flex flex-col gap-[8px] items-start relative size-full" data-node-id="I1344:150986;1:13705" data-name="now">
       <div className="content-stretch flex items-center justify-between relative shrink-0 w-full" data-node-id="I1344:150986;1:13706" data-name="title">
@@ -203,8 +197,8 @@ export default function Now({ onOpenRace }: { onOpenRace?: () => void }) {
         data-node-id="I1344:150986;1:13709"
         data-name="cards"
       >
-        {RACES.map((r) => (
-          <RaceCard key={r.id} race={r} onOpen={r.lastCall ? onOpenRace : undefined} />
+        {COURSES.map((r, i) => (
+          <RaceCard key={r.id} race={r} id={IDS[i]} minuteur={i < 2} onOpen={() => onOpenRace(r.id)} />
         ))}
       </div>
     </div>

@@ -10,7 +10,7 @@ import TabBar from '../figma/home/TabBar'
  *  P1 · Home turf — Figma 1344:150986 (instance DS « Turf / Home »).
  *  Header fixe (137 px), contenu défilant (12 px de marge, 16 px entre blocs,
  *  82 px en bas), tab bar flottante en bas (y = 770). */
-export default function Home({ onOpenRace }: { onOpenRace: () => void }) {
+export default function Home({ onOpenRace }: { onOpenRace: (id: string) => void }) {
   return (
     <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, #ffffff 11.54%, #eff0f1 63.94%)' }}>
       <div className="no-scrollbar absolute inset-0 overflow-y-auto overflow-x-hidden">

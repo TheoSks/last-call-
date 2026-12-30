@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { departForce, forcerDepart, relancerChrono, useSecondes } from './components/chrono'
 import { betInfo, type Pari } from './pari'
+import { COURSES, mmss, type Course } from './courses'
 import { parcours, RECOMMANDE, type Options, type StepId } from './state'
 import './panel.css'
 
@@ -10,8 +11,8 @@ import './panel.css'
 
 /** Nom court de chaque écran dans la liste, et son chemin dans l'app Betclic. */
 const COURT: Record<StepId, string> = { home: 'Accueil Turf', course: 'Page course', config: 'Choix du pari', tirage: 'Tirage', revelation: 'Sélection', relance: 'Rejouer', mise: 'Mise', panier: 'Panier', valide: 'Pari validé', 'valide-panier': 'Pari validé', mesparis: 'Mes paris', live: 'Course en live' }
-function chemin(id: StepId): string {
-  const course = 'Turf › Course R1C4', lc = course + ' › Last Call'
+function chemin(id: StepId, code: string): string {
+  const course = `Turf › Course ${code}`, lc = course + ' › Last Call'
   switch (id) {
     case 'home': return 'Turf › Accueil'
     case 'course': return course + ' › Carte du carrousel'
@@ -61,11 +62,11 @@ const REGLABLES: StepId[] = ['course', 'live', 'config', 'revelation', 'relance'
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
-export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onChevaux, onReco, np, onNonPartant }: { pari: Pari; onChevaux: (n: number) => void; onReco: () => void; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
+export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onChevaux, onReco, np, onNonPartant, course }: { course: Course; pari: Pari; onChevaux: (n: number) => void; onReco: () => void; o: Options; set: (p: Partial<Options>) => void; setAll: (o: Options) => void; step: StepId; goStep: (s: StepId) => void; onAide: () => void; np: { sheet: boolean } | null; onNonPartant: () => void }) {
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'carrousel', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'carrousel', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length + (course.id === COURSES[0].id ? 0 : 1)
   // flèches ← → du clavier : écran précédent / suivant (sauf pendant le tutorial ou sur un champ, un curseur)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -84,7 +85,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const depart = (
     <Ligne nom="Départ de la course" aide="Ouvre la modale de départ">
       <div className="pc-actions">
-        <button className="pc-action" onClick={relancerChrono} aria-label="Remettre le chrono à 1:58">1:58</button>
+        <button className="pc-action" onClick={() => relancerChrono()} aria-label={`Remettre le chrono à ${mmss(course.chrono)}`}>{mmss(course.chrono)}</button>
         <button className="pc-action" onClick={forcerDepart} disabled={departForce()}>Lancer</button>
       </div>
     </Ligne>
@@ -140,7 +141,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
         </div>
         <div className="pc-nav" data-tour="nav">
           {fleche(-1, '←', 'Écran précédent')}
-          <div><strong>{steps[i]?.label}</strong><small>{chemin(step)}</small></div>
+          <div><strong>{steps[i]?.label}</strong><small>{chemin(step, course.code)}</small></div>
           {fleche(1, '→', 'Écran suivant')}
         </div>
       </header>

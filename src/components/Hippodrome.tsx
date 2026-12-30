@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
-import { PARTANTS, cote } from '../partants'
+import { cote } from '../partants'
+import { COURSES, partant, useCourse, type Course } from '../courses'
 
 /** LC / Hippodrome · chargement (Figma 665:62434, écran 4a de Last-Call-flow 2:21064) — remplace la boule de cristal (30 déc.).
  *  Même scène 3D que le Figma (perspective 820, piste inclinée à 62°, lices à 7,4 / 14,8 / 22,2 px, poteaux), projetée
@@ -37,9 +38,9 @@ function projeter(c: Camera, x: number, y: number, z: number): [number, number, 
   return [DX + 195 + (54.4 + x - 195) * k, DY + 67 + (340 + v * c.cos - z * c.sin - 67) * k, k]
 }
 
-/** Données de la vraie course (R1C4), écrites le long des lices. Une boucle = un tour exact, donc sans raccord visible. */
-const FICHES = PARTANTS.map(p => `{"course":"R1C4","num":${p.num},"cheval":"${p.nom.toUpperCase()}","cote":${cote(p.cote).replace(',', '.')},"musique":"${p.musique.slice(0, 3).join('')}"} `)
-const LICES = [
+/** Données de la course ouverte, écrites le long des lices. Une boucle = un tour exact, donc sans raccord visible. */
+const fiches = (c: Course) => c.choix.map(n => partant(c, n)).map(p => `{"course":"${c.code}","num":${p.num},"cheval":"${p.nom.toUpperCase()}","cote":${cote(p.cote).replace(',', '.')},"musique":"${p.musique.slice(0, 3).join('')}"} `)
+const lices = (c: Course) => { const FICHES = fiches(c); return [
   { r: R_INT, z: 7.4, fs: 6.66, o: .55, c: OR, d: 0 }, { r: R_INT, z: 14.8, fs: 6.66, o: .8, c: OR, d: 2 }, { r: R_INT, z: 22.2, fs: 7.4, o: 1, c: OR_CLAIR, d: 4 },
   { r: R_EXT, z: 7.4, fs: 6.66, o: .55, c: OR, d: 1 }, { r: R_EXT, z: 14.8, fs: 6.66, o: .8, c: OR, d: 3 }, { r: R_EXT, z: 22.2, fs: 7.4, o: 1, c: OR_CLAIR, d: 5 },
 ].map(l => {
@@ -47,11 +48,12 @@ const LICES = [
   let s = ''
   for (let i = l.d; s.length < n; i++) s += FICHES[i % FICHES.length]
   return { ...l, txt: s.slice(0, n), pas: tour(l.r) / n }
-})
+}) }
+const LICES = Object.fromEntries(COURSES.map(c => [c.id, lices(c)]))
 /** Planche de lettres pré-dessinées (3 teintes) : recoller une image est bien plus rapide que redessiner 1 700 lettres
  *  déformées à chaque image. Une case = 20×32 px pour un corps de 24 px, ligne de base à 24. */
 const TEINTES = [OR, OR_CLAIR, '#fff6dc'], CASE_L = 20, CASE_H = 32, CORPS = 24
-const LETTRES = [...new Set(LICES.map(l => l.txt).join(''))].filter(c => c !== ' ')
+const LETTRES = [...new Set(Object.values(LICES).flat().map(l => l.txt).join(''))].filter(c => c !== ' ')
 const RANG = new Map(LETTRES.map((c, i) => [c, i]))
 let planche: HTMLCanvasElement | null = null
 function chargerPlanche() {
@@ -73,6 +75,7 @@ const course = (t: number, i: number) => {
 }
 
 export default function Hippodrome({ t, coureurs, calme = false }: { t: number; coureurs: number; calme?: boolean }) {
+  const ouverte = useCourse()
   const ref = useRef<HTMLCanvasElement>(null)
   const dpr = Math.min(3, Math.max(2, window.devicePixelRatio || 1))
 
@@ -133,7 +136,7 @@ export default function Hippodrome({ t, coureurs, calme = false }: { t: number; 
     // lices : le texte défile dans le sens de la course et s'éclaire au passage des coureurs
     const defile = calme ? 0 : 90 * t + 190 * clamp(t, 0, ARRIVEE) ** 2
     const lettres = chargerPlanche()
-    for (const l of LICES) {
+    for (const l of LICES[ouverte.id]) {
       const L = tour(l.r)
       const q = l.fs / CORPS, teinte = l.c === OR ? 0 : 1
       for (let i = 0; i < l.txt.length; i++) {
@@ -149,7 +152,7 @@ export default function Hippodrome({ t, coureurs, calme = false }: { t: number; 
       }
     }
     g.globalAlpha = 1
-  }, [t, coureurs, calme, dpr])
+  }, [t, coureurs, calme, dpr, ouverte])
 
   return (
     <div className="pointer-events-none absolute inset-0" data-node-id="665:62434" aria-hidden style={{ opacity: clamp(t / .2) * .999 + .001 }}>

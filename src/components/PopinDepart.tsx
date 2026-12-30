@@ -1,3 +1,4 @@
+import { useCourse } from '../courses'
 import { useEffect, useRef } from 'react'
 
 /** Pop-in « Les chevaux sont partis ! » (v4-8a, Figma 359:74485 / Bottom Sheet 359:74580) : s'ouvre dans l'XP
@@ -15,7 +16,8 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .lc-dep-voile, .lc-dep-sheet { animation: none } }
 `
 
-export default function PopinDepart({ course = 'Prix Allez France', onLive, onFermer }: { course?: string; onLive: () => void; onFermer: () => void }) {
+export default function PopinDepart({ onLive, onFermer }: { onLive: () => void; onFermer: () => void }) {
+  const course = useCourse().nom
   const live = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     live.current?.focus({ preventScroll: true })

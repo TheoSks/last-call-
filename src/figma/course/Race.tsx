@@ -1,3 +1,5 @@
+import { infosCourse, useCourse, type Course } from '../../courses'
+import { FlagCl } from '../home/Now'
 // P2 · bloc « Race » (Racepage) — Figma I1351:159796;1:14036 (393×202)
 const A = "/figma/course/race";
 const imgFlag = `${A}/flag-fr.svg`;
@@ -25,6 +27,8 @@ function FlagFrFrance({ className }: { className?: string }) {
   );
 }
 
+const Drapeau = ({ c }: { c: Course }) => c.pays === 'cl' ? <FlagCl /> : <FlagFrFrance className="relative shrink-0 size-[16px]" />
+
 function Separator({ id }: { id: string }) {
   return (
     <div className="h-0 relative shrink-0 w-full" data-node-id={id} data-name="separator">
@@ -38,22 +42,23 @@ function Separator({ id }: { id: string }) {
 }
 
 export default function Race() {
+  const c = useCourse()
   return (
     <div className="bg-white content-stretch flex flex-col items-center relative size-full" data-node-id="I1351:159796;1:14036" data-name="Race">
       <div className="content-stretch flex gap-[8px] h-[44px] items-center justify-center px-[12px] relative shrink-0 w-full" data-node-id="I1351:159796;1:14036;4613:59363" data-name="Scoreboard / Match info">
         <div className="content-stretch flex flex-[1_0_0] gap-[4px] items-center min-w-px py-[2px] relative" data-node-id="I1351:159796;1:14036;4613:59363;9543:7126" data-name="league">
           <div className="content-stretch flex items-start relative shrink-0" data-node-id="I1351:159796;1:14036;4613:59363;9543:7127" data-name="Match info / Icon competition">
-            <FlagFrFrance className="relative shrink-0 size-[16px]" />
+            <Drapeau c={c} />
           </div>
           <div className={`flex flex-[1_0_0] flex-col ${body} font-[var(--font\\/weight\\/medium)] h-[16px] justify-center leading-[0] min-w-px overflow-hidden relative text-[#050512] text-[12px] text-ellipsis whitespace-nowrap`} data-node-id="I1351:159796;1:14036;4613:59363;9543:7128" style={nums}>
-            <p className="leading-[16px] overflow-hidden text-[12px] text-ellipsis">Saint-Cloud</p>
+            <p className="leading-[16px] overflow-hidden text-[12px] text-ellipsis">{c.hippodrome}</p>
           </div>
         </div>
         <div className="content-stretch flex gap-[4px] items-center justify-end relative shrink-0" data-node-id="I1351:159796;1:14036;4613:59363;9543:7129" data-name="Match info / Right">
           <div className="bg-[#eff0f1] content-stretch flex gap-[2px] items-center min-h-[20px] px-[4px] py-[2px] relative rounded-[4px] shrink-0" data-node-id="I1351:159796;1:14036;4613:59363;9543:7129;9543:7201" data-name="Tag">
             <div className="content-stretch flex items-center justify-center overflow-clip px-[2px] relative shrink-0" data-name="Label-padding">
               <p className={`${body} font-[var(--font\\/weight\\/medium)] leading-[16px] relative shrink-0 text-[#555b69] text-[12px] text-center whitespace-nowrap`} data-node-id="I1351:159796;1:14036;4613:59363;9543:7129;9543:7201;19794:23502" style={nums}>
-                14h25
+                {c.heure}
               </p>
             </div>
           </div>
@@ -64,11 +69,11 @@ export default function Race() {
         <div className="content-stretch flex gap-[8px] items-center justify-center relative shrink-0 w-full" data-node-id="I1351:159796;1:14036;2225:5883;3005:22833" data-name="name_race">
           <div className="bg-[#555b69] content-stretch flex gap-[2px] items-center min-h-[24px] px-[4px] py-[2px] relative rounded-[4px] shrink-0" data-node-id="I1351:159796;1:14036;2225:5883;3005:22834" data-name="Tag">
             <p className={`${body} font-[var(--font\\/weight\\/bold)] leading-[20px] min-w-[14px] relative shrink-0 text-white text-[16px] tracking-[0.3px] text-center whitespace-nowrap`} data-node-id="I1351:159796;1:14036;2225:5883;3005:22834;19794:23652" style={nums}>
-              R1C4
+              {c.code}
             </p>
           </div>
           <div className={`flex flex-col ${body} font-[var(--font\\/weight\\/bold)] justify-center leading-[0] relative shrink-0 text-[#050512] text-[16px] tracking-[0.3px] whitespace-nowrap`} data-node-id="I1351:159796;1:14036;2225:5883;3005:22835" style={nums}>
-            <p className="leading-[20px]">Prix Allez France</p>
+            <p className="leading-[20px]">{c.nom}</p>
           </div>
         </div>
         <div className="content-stretch flex flex-col gap-[2px] items-center relative shrink-0" data-node-id="I1351:159796;1:14036;2225:5883;3005:22836" data-name="sublines">
@@ -77,12 +82,12 @@ export default function Race() {
               <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgRaceHarness} />
             </div>
             <div className={`flex flex-col ${body} font-[var(--font\\/weight\\/medium)] justify-center leading-[0] relative shrink-0 text-[#555b69] text-[12px] text-center whitespace-nowrap`} data-node-id="I1351:159796;1:14036;2225:5883;3005:22839" style={nums}>
-              <p className="leading-[16px]">Plat • 40 000€ • 2100m • 9 partants</p>
+              <p className="leading-[16px]">{infosCourse(c)}</p>
             </div>
           </div>
           <div className="content-stretch flex gap-[4px] items-center justify-center relative shrink-0 w-full" data-node-id="I1351:159796;1:14036;2225:5883;3005:22840" data-name="line-2">
             <div className={`flex flex-col ${body} font-[var(--font\\/weight\\/medium)] justify-center leading-[0] relative shrink-0 text-[#555b69] text-[12px] text-center whitespace-nowrap`} data-node-id="I1351:159796;1:14036;2225:5883;3005:22841" style={nums}>
-              <p className="leading-[16px]">Course D • Départ en stalles</p>
+              <p className="leading-[16px]">{c.conditions}</p>
             </div>
             <div className="content-stretch flex flex-col items-center justify-center p-[2px] relative rounded-[4px] shrink-0 size-[20px]" data-node-id="I1351:159796;1:14036;2225:5883;3005:22842" data-name="IconButtonGhostSecondary">
               <div className="relative shrink-0 size-[16px]" data-node-id="I1351:159796;1:14036;2225:5883;3005:22842;19792:7218" data-name="info_alt">
@@ -122,12 +127,13 @@ const masque = (src: string, couleur: string, taille: number) => (
 const SepLive = () => <div className="h-px w-full shrink-0 bg-[#2d3143]" />
 
 export function RaceLive({ chrono = '71’ • MT2' }: { chrono?: string }) {
+  const c = useCourse()
   return (
     <div className="flex size-full flex-col items-center bg-[#161a2e]" data-node-id="294:57723" data-name="Race · Live">
       <div className="flex h-[44px] w-full shrink-0 items-center gap-[8px] px-[12px]">
         <div className="flex min-w-px flex-1 items-center gap-[4px] py-[2px]">
-          <FlagFrFrance className="relative shrink-0 size-[16px]" />
-          <p className={`${body} truncate text-[12px] font-medium leading-[16px] text-white/70`} style={nums}>Saint-Cloud</p>
+          <Drapeau c={c} />
+          <p className={`${body} truncate text-[12px] font-medium leading-[16px] text-white/70`} style={nums}>{c.hippodrome}</p>
         </div>
         <div className="flex shrink-0 items-center gap-[4px]">
           <p className={`${body} whitespace-nowrap text-[12px] font-bold leading-[16px] text-[#ff4d59]`} style={nums}>{chrono}</p>
@@ -138,17 +144,18 @@ export function RaceLive({ chrono = '71’ • MT2' }: { chrono?: string }) {
       <div className="flex h-[98px] w-full shrink-0 flex-col items-center justify-center gap-[8px] py-[12px]">
         <div className="flex items-center justify-center gap-[8px]">
           <div className="flex min-h-[24px] items-center rounded-[4px] bg-[#555b69] px-[4px] py-[2px]">
-            <p className={`${body} text-[16px] font-bold leading-[20px] tracking-[0.3px] text-white`} style={nums}>R1C4</p>
+            <p className={`${body} text-[16px] font-bold leading-[20px] tracking-[0.3px] text-white`} style={nums}>{c.code}</p>
           </div>
-          <p className={`${body} whitespace-nowrap text-[16px] font-bold leading-[20px] tracking-[0.3px] text-white`} style={nums}>Prix Allez France</p>
+          <p className={`${body} whitespace-nowrap text-[16px] font-bold leading-[20px] tracking-[0.3px] text-white`} style={nums}>{c.nom}</p>
         </div>
         <div className="flex flex-col items-center gap-[2px]">
           <div className="flex items-center gap-[4px]">
-            <img alt="" src="/figma/course/live/race-sprint.png" className="block size-[20px] max-w-none" />
-            <p className={`${body} whitespace-nowrap text-[12px] font-medium leading-[16px] text-white/70`} style={nums}>Plat • 40 000€ • 2100m • 9 partants</p>
+            {c.discipline === 'Attelé' ? masque(imgRaceHarness, 'rgba(255,255,255,.7)', 20)
+              : <img alt="" src="/figma/course/live/race-sprint.png" className="block size-[20px] max-w-none" />}
+            <p className={`${body} whitespace-nowrap text-[12px] font-medium leading-[16px] text-white/70`} style={nums}>{infosCourse(c)}</p>
           </div>
           <div className="flex items-center gap-[4px]">
-            <p className={`${body} whitespace-nowrap text-[12px] font-bold leading-[16px] text-white/70`} style={nums}>Course D • Départ en stalles</p>
+            <p className={`${body} whitespace-nowrap text-[12px] font-bold leading-[16px] text-white/70`} style={nums}>{c.conditions}</p>
             <span className="flex size-[20px] items-center justify-center">{masque(imgInfoAlt, '#fff', 16)}</span>
           </div>
         </div>

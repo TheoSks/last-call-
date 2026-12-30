@@ -32,7 +32,7 @@ export default function Course({ entree, onBack, onOpenLC, onMesParis, skeleton 
               <MarketsSelection key={entree} lastCall={entree === 'E2' ? { active: lcOn, onToggle: toggle } : undefined} />
             </div>
             {entree === 'E2' && lcOn && <EncartLC onPlay={onOpenLC} />}
-            <div className="h-[1574px] w-[369px] shrink-0"><Betting /></div>
+            <div className="w-[369px] shrink-0"><Betting /></div>
           </div>
         </div>
       </div>

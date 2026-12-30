@@ -7,7 +7,8 @@ import { VOILE, teinte } from './Tirage'
 import { INK, titleStyle, useChrono } from '../components/chrono'
 import TimerDepart from '../components/TimerDepart'
 import { betInfo, type Pari } from '../pari'
-import { FAVORI, cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
+import { casaque, favori, useCourse } from '../courses'
+import { cote, nbCombinaisons, rapport, selection, type Partant } from '../partants'
 import SelectionH2, { TOP_TICKET, hauteurTicket } from '../components/TicketH2'
 
 /** Révélation (le joueur choisit ensuite sa mise dans Last Call). Depuis le 29 déc. : « ticket H2 » (Figma 760:24798), retenu le 28 déc.
@@ -96,7 +97,7 @@ function Ligne({ p, haute, i, simple }: { p: Partant; haute: boolean; i: number;
         <div className="flex size-[26px] items-center justify-center rounded-[7px] bg-white" style={{ boxShadow: `0 2px 0 ${INK}` }}>
           <p className={`${betclic} text-[15px] text-[var(--lc-ink)]`}>{p.num}</p>
         </div>
-        <img alt="" src={`${R}casaque-${p.num}.png`} className="block h-[34px] w-[30px] max-w-none" />
+        <img alt="" src={casaque(p)} className="block h-[34px] w-[30px] max-w-none" />
       </div>
       <Infos p={p} musique={haute} />
       <Cote c={p.cote} />
@@ -120,10 +121,10 @@ function Carte({ p, haute, i, np = false }: { p: Partant; haute: boolean; i: num
       <div className="lc-verre lc-verre-fin absolute left-0 top-0 h-[30px] w-[36px] overflow-hidden rounded-br-[12px] rounded-tl-[16px]" style={np ? { opacity: .45 } : undefined}>
         <img alt={String(p.num)} src={`${R}num-${p.num}.png`} className="absolute block h-[34.2px] w-[36px] max-w-none" style={{ left: NUM_DX[p.num] ?? 0, top: -5.1 }} />
       </div>
-      <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2, opacity: np ? .4 : 1 }} />
+      <img alt="" src={casaque(p)} className="absolute left-[4px] block h-[32px] w-[28px] max-w-none" style={{ top: 30 + (H_CARTE(haute) - 30 - 32) / 2, opacity: np ? .4 : 1 }} />
       <div className="flex min-w-0 flex-1 items-center gap-[12px] pl-[44px] pr-[12px]">
         <Infos p={p} musique np={np} />
-        <CoteInfo c={p.cote} np={np} fav={p.num === FAVORI} />
+        <CoteInfo c={p.cote} np={np} fav={p.num === favori(useCourse())} />
       </div>
     </div>
   )
@@ -173,13 +174,14 @@ export default function Revelation({ cotesLongues = false, nomsLongs = false, fo
 }) {
   const da = useDA()
   const chrono = useChrono()
+  const course = useCourse()
   const t = betInfo(pari.type)
   const fige = new URLSearchParams(location.search).get('rt')
   const v = fige && Number(fige) >= .4 ? 1 : tirage               // n° du tirage affiché
   const { r } = useRelance(relance, onRelanceFin, setTirage)
   const rel = r !== null
   // non-partant : grisé dans la sélection où il a été déclaré, retiré des sélections suivantes (relance)
-  const chevaux = selection(nChevaux, v, np && v > np.tirage ? [np.num] : [])
+  const chevaux = selection(course, nChevaux, v, np && v > np.tirage ? [np.num] : [])
   const npNum = np && v === np.tirage ? np.num : null
   const npCheval = chevaux.find(p => p.num === npNum)
   const sortie = rel && r < .4 ? 1 - .65 * clamp(r / .3) : 1           // anciennes lignes estompées
@@ -264,8 +266,8 @@ export default function Revelation({ cotesLongues = false, nomsLongs = false, fo
           <div className="relative h-[54px] shrink-0">
             <LogoLC className="absolute top-[12px] h-[32px] w-[57.33px] max-w-none" style={{ left: P }} />
             <div className={`${sf} absolute top-[13.5px] text-right`} style={{ right: P }}>
-              <p className="text-[12px] font-bold leading-[14px] text-white">R1C4 · Prix Allez France</p>
-              <p className="mt-[2px] text-[11px] font-medium leading-[13px] text-white/75">Saint-Cloud</p>
+              <p className="text-[12px] font-bold leading-[14px] text-white">{course.code} · {course.nom}</p>
+              <p className="mt-[2px] text-[11px] font-medium leading-[13px] text-white/75">{course.hippodrome}</p>
             </div>
           </div>
           <Filet m={P} />
@@ -405,7 +407,7 @@ function Tuile({ p, haute, i, w }: { p: Partant; haute: boolean; i: number; w: n
       </div>
       <div className="relative mt-px h-[48px] w-full shrink-0">
         <div className="absolute left-1/2 top-0 size-[48px] -translate-x-1/2 rounded-full" style={{ background: 'radial-gradient(closest-side, rgba(255,255,255,.3), rgba(255,255,255,0))' }} />
-        <img alt="" src={`${R}casaque-${p.num}.png`} className="absolute left-1/2 top-[4px] block h-[41px] w-[36px] max-w-none -translate-x-1/2" />
+        <img alt="" src={casaque(p)} className="absolute left-1/2 top-[4px] block h-[41px] w-[36px] max-w-none -translate-x-1/2" />
       </div>
       <div className="flex w-full flex-col items-center gap-[4px]">
         <p className={`${betclic} w-full truncate text-center leading-[20px] text-white`} style={{ fontSize: haute ? 17 : 15 }}>{p.nom}</p>

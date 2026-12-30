@@ -1,3 +1,4 @@
+import { useCourse } from '../courses'
 import { titleStyle, INK, useChrono } from './chrono'
 import { useDA } from './FondXP'
 
@@ -236,7 +237,7 @@ export function ChipLC({ onClick }: { onClick: () => void }) {
 /** E2 · « Encart Last Call » — Figma 21:23875 (369×217) : promesse, chrono, réassurance, JOUER.
  *  Visuel exporté @3x (image 417×269, encart à 24,24) ; chrono de la pastille en texte réel. */
 export function EncartLC({ onPlay }: { onPlay: () => void }) {
-  const chrono = useChrono()
+  const chrono = useChrono(), course = useCourse()
   return (
     <div className="relative h-[217px] w-[369px] shrink-0" data-node-id="21:23875" data-name="Encart Last Call"
       style={{ animation: 'lc-encart-in 320ms cubic-bezier(.32,.72,0,1) both' }}>
@@ -244,7 +245,7 @@ export function EncartLC({ onPlay }: { onPlay: () => void }) {
         draggable={false} className="pointer-events-none absolute left-[-24px] top-[-24px] block h-[269px] w-[417px] max-w-none" />
       <Etoiles items={ETOILES_ENCART} />
       <p className="absolute left-[129.5px] top-[66.5px] m-0 w-[161px] text-center whitespace-nowrap" style={{ font: '800 italic 12px/14px Betclic', color: INK }}>
-        R1C4 · Départ dans {chrono}
+        {course.code} · Départ dans {chrono}
       </p>
       <button type="button" onClick={onPlay} aria-label="Jouer" className="absolute left-[18px] top-[158px] h-[40px] w-[334px] cursor-pointer rounded-[20px] border-0 bg-transparent p-0" />
       <style>{`@keyframes lc-encart-in { from { opacity: 0; transform: translateY(-8px) scale(.98); } to { opacity: 1; transform: none; } }`}</style>

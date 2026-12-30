@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import IconePari from './IconePari'
 import type { BetType } from '../pari'
+import { casaque, partant, useCourse } from '../courses'
 
 /** Cartes du carrousel race page, construites en code — Figma « Live betting » 6002:87298 (cartes ×3) et composant
  *  « Turf / Carte carrousel race page » 3923:192887 (146×148 : badge hippodrome à cheval sur une carte de 146×124).
@@ -161,7 +162,7 @@ function Partant({ numero, casaque, fond, police = 14, x, grande, children }: { 
     <div className="-mr-[4px] flex h-[30px] items-center gap-[6px]">
       <span className="relative block h-[30px] w-[46px] shrink-0 overflow-hidden rounded-[8px]">
         <span className="absolute left-[18px] top-0 block h-[30px] w-[28px]" style={{ background: diagonale([['#2e3657', 0], ['#1b2038', 100]]) }}>
-          <img src={casaque} alt="" draggable={false} className={`absolute block max-w-none ${grande ? 'left-[7.06px] top-[4.41px] h-[23.82px] w-[19.41px] object-cover' : 'left-[6.85px] top-[4.22px] h-[21.56px] w-[18.18px]'}`} />
+          <img src={casaque} alt="" draggable={false} className={`absolute block max-w-none ${grande ? 'left-[7.06px] top-[4.41px] h-[23.82px] w-[19.41px] object-cover' : 'left-[6.85px] top-[4.22px] h-[21.56px] w-[18.18px] object-cover'}`} />
         </span>
         <span className="absolute left-0 top-0 block h-[30px] w-[26px]" style={{ filter: 'drop-shadow(1px 0 2px rgba(0,0,13,.35))' }}>
           <span className="absolute inset-0 block" style={{ background: fond, clipPath: 'polygon(0 0, 100% 0, 20px 100%, 0 100%)' }} />
@@ -173,12 +174,13 @@ function Partant({ numero, casaque, fond, police = 14, x, grande, children }: { 
   )
 }
 
-/** 3 · Smart Tipster — Figma 6002:85782 (composant 3923:192078), tag « Leader » du DS. */
-export function CarteSmartTipster({ numero = 1, cheval = 'Alpinista', casaque = `${A}/casaque-1.png` }: { numero?: number; cheval?: string; casaque?: string }) {
+/** 3 · Smart Tipster — Figma 6002:85782 (composant 3923:192078), tag « Leader » du DS. Le leader est un partant de la course ouverte. */
+export function CarteSmartTipster() {
+  const course = useCourse(), p = partant(course, course.leader), numero = p.num, cheval = p.nom
   return (
     <Coque id="6002:85782" theme={TIPSTER} label={`Smart Tipster, leader : ${numero} ${cheval}`} badge={<span className="relative">SMART TIPSTER</span>}>
       <div className="flex h-full flex-col gap-[10px] px-[6px] pt-[28px]">
-        <Partant numero={numero} casaque={casaque} fond={biseau('#9500ff', '#5c9cff')}>{cheval}</Partant>
+        <Partant numero={numero} casaque={casaque(p)} fond={biseau('#9500ff', '#5c9cff')}>{cheval}</Partant>
         <div className="flex h-[32px] items-center justify-center pl-[15.5px]">
           <span className="relative block h-[20px] w-[77px] rounded-[4px] pl-[18px] text-white" style={{ background: 'linear-gradient(90deg, #5c9cff, #9500ff)' }}>
             <span className="block whitespace-nowrap pt-[2.67px]" style={{ font: 'italic 800 14px/16px Betclic' }}>LEADER</span>
@@ -216,21 +218,23 @@ function Perf({ n, lettre }: { n: number; lettre: 'V' | 'P' }) {
   )
 }
 
-/** Les trois Top Jockey de la maquette : rouge (Figma 6002:88265), bleu (6002:87745), gris (6002:87299). */
+/** Les trois Top Jockey de la maquette : rouge (Figma 6002:88265), bleu (6002:87745), gris (6002:87299).
+ *  Les jockeys et leurs chiffres viennent de la course ouverte. */
 const JOCKEYS = {
-  rouge: { id: '6002:88265', theme: ROUGE, fond: biseau('#d61f2c', '#ff5a4e'), numero: 2, nom: 'Guyon M.', casaque: 2, classement: 5, victoires: 2, places: 5 },
-  bleu: { id: '6002:87745', theme: BLEU, fond: biseau('#1f5bff', '#4fb3ff'), numero: 3, nom: 'Soumillon C.', casaque: 1, classement: 2, victoires: 3, places: 6 },
-  gris: { id: '6002:87299', theme: GRIS, fond: biseau('#454961', '#6b7090'), numero: 2, nom: 'Guyon M.', casaque: 2, classement: 5, victoires: 2, places: 5 },
+  rouge: { id: '6002:88265', theme: ROUGE, fond: biseau('#d61f2c', '#ff5a4e') },
+  bleu: { id: '6002:87745', theme: BLEU, fond: biseau('#1f5bff', '#4fb3ff') },
+  gris: { id: '6002:87299', theme: GRIS, fond: biseau('#454961', '#6b7090') },
 } as const
 
 /** 4, 5, 6 · Top Jockey : partant, classement du jockey, victoires et places sur ses 20 dernières courses. */
 export function CarteTopJockey({ v }: { v: keyof typeof JOCKEYS }) {
-  const j = JOCKEYS[v], e = j.classement as number === 1 ? 'er' : 'e'
+  const course = useCourse(), s = course.jockeys[v], p = partant(course, s.num)
+  const j = { ...JOCKEYS[v], ...s, numero: p.num, nom: p.jockey }, e = j.classement === 1 ? 'er' : 'e'
   return (
     <Coque id={j.id} theme={j.theme} badge={<span className="relative">TOP JOCKEY</span>} badgeClass={`justify-center ${v === 'gris' ? 'w-[113px]' : 'w-[105px]'}`}
       label={`Top Jockey : ${j.nom}, numéro ${j.numero}, ${j.classement}${e} au classement, ${j.victoires} victoires et ${j.places} places sur ses 20 dernières courses`}>
       <div className="flex h-full flex-col gap-[10px] px-[6px] pt-[28px]">
-        <Partant numero={j.numero} {...(v === 'bleu' ? { x: 5, grande: true } : { police: 16 as const })} casaque={`${A}/casaque-${j.casaque}.png`} fond={j.fond}>{j.nom}</Partant>
+        <Partant numero={j.numero} {...(v === 'bleu' ? { x: 5, grande: true } : { police: 16 as const })} casaque={casaque(p)} fond={j.fond}>{j.nom}</Partant>
         <div className="flex h-[32px] items-center justify-between pr-[2px] text-white" style={{ font: `500 10px/12px ${SF}`, letterSpacing: -.08 }}>
           <div className="flex h-[32.67px] shrink-0 flex-col items-center gap-[1px] rounded-[8px] bg-white/10 px-[10px] pt-[2px]">
             <span className="relative top-[-.5px] block">Class.</span>
@@ -282,19 +286,25 @@ const VERT: Theme = {
   badge: [['#12e0a2', 0], ['#29eeb3', 50], ['#12e0a2', 100]], dedans: true,
 }
 
-/** 9 · Tes paris — Figma 6002:86857 (composant 5511:27405, « 1 pari »). */
+/** 9 · Tes paris — 3 paris (30 déc.) : variante « 2 à 4 paris, Mobile » du composant, Figma 5511:72354. */
+const TES_PARIS = [
+  { nom: 'Solo placé', chevaux: '1', couleur: '#6fd8ff', icone: <img src={`${A}/solo.svg`} alt="" draggable={false} className="block shrink-0" /> },
+  { nom: 'Tertio', chevaux: '1-2-3', couleur: '#ff8a90', icone: <IconePari k="ter" taille={16} couleur="#e81e2b" /> },
+  { nom: 'Duo gagnant', chevaux: '4-7', couleur: '#6beba6', icone: <IconePari k="duo" taille={16} couleur="#e38110" /> },
+]
 export function CarteTesParis() {
   return (
-    <Coque id="6002:86857" theme={VERT} label="Tes paris : 1 pari, Solo placé sur le 1" badge={<span className="relative">TES PARIS · 1</span>}>
-      <div className="px-[8px] pt-[19px]">
-        <div className="flex h-[22px] items-center justify-between rounded-[6px] pl-[5px] pr-[8px] text-white"
-          style={{ background: 'rgba(10,13,28,.75)', backdropFilter: 'blur(4px)', font: `700 10.5px/12.67px ${SF}`,
-            boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.28), 0 2px 6px rgba(0,0,0,.45)' }}>
-          <span className="flex items-center gap-[5px] whitespace-nowrap text-[#6fd8ff]">
-            <img src={`${A}/solo.svg`} alt="" draggable={false} className="block shrink-0" />Solo placé
-          </span>
-          <span>1</span>
-        </div>
+    <Coque id="5511:72354" theme={VERT} label={`Tes paris : 3 paris, ${TES_PARIS.map(p => `${p.nom} ${p.chevaux}`).join(', ')}`} badge={<span className="relative">TES PARIS · 3</span>}>
+      <div className="flex flex-col gap-[3px] px-[8px] pt-[19px]">
+        {TES_PARIS.map(p => (
+          <div key={p.nom} className="flex h-[22px] shrink-0 items-center justify-between rounded-[6px] pl-[5px] pr-[8px] text-white"
+            style={{ background: 'rgba(10,13,28,.75)', backdropFilter: 'blur(4px)', font: `700 10.5px/12.67px ${SF}`,
+              boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.22), inset 0 1px 0 rgba(255,255,255,.28), 0 2px 6px rgba(0,0,0,.45)' }}>
+            <span className="flex items-center gap-[5px] whitespace-nowrap" style={{ color: p.couleur }}>{p.icone}<span className="relative top-[-.4px]" style={{ letterSpacing: -.1 }}>{p.nom}</span></span>
+            <span className="relative top-[-.4px]">{p.chevaux}</span>
+          </div>
+        ))}
+        <span className="mt-[1px] block text-right text-white" style={{ font: `700 11px/13px ${SF}` }}>Voir plus ›</span>
       </div>
     </Coque>
   )

@@ -17,7 +17,7 @@ export default function CourseLive({ onBack, skeleton }: { onBack: () => void; s
           <div className="relative z-[1] h-[152px] w-[393px]"><Carrousel skeleton={skeleton} /></div>
           <div className="flex flex-col gap-[12px] px-[12px] pt-[16px] pb-[82px]">
             <div className="h-[96px] w-[369px] shrink-0"><MarketsSelection /></div>
-            <div className="h-[1574px] w-[369px] shrink-0"><Betting /></div>
+            <div className="w-[369px] shrink-0"><Betting /></div>
           </div>
         </div>
       </div>

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { LogoLC } from './FondXP'
 import IconePari from './IconePari'
 import { type BetType } from '../pari'
-import { FAVORI, cote, type Partant } from '../partants'
+import { cote, type Partant } from '../partants'
+import { casaque, favori, useCourse } from '../courses'
 
 /** Sélection · ticket H2 (retenu le 28 déc.) — Figma 760:24798 (flow mobile), template « Last Call / Sélection » 803:31391.
  *  Titre : icône du pari 22 px + « Duo gagnant » (30 déc., Figma Last-Call-flow 41:23945 ; typo/h1/bold, SF Pro Display Bold 22/28) + « 4 chevaux · 6 combinaisons »
@@ -28,13 +29,13 @@ const FAV: CSSProperties = { backgroundImage: 'radial-gradient(57px 48px at 52% 
 const entree = (i: number, base: number, pas: number) => ({ animationDelay: `${base + i * pas}s` } as CSSProperties)
 
 function Ligne({ p, i, np, base, pas }: { p: Partant; i: number; np: boolean; base: number; pas: number }) {
-  const fav = p.num === FAVORI
+  const fav = p.num === favori(useCourse())
   return <>
     <div className="lc-in flex h-[52px] items-center gap-[10px] pl-[32px] pr-[16px] py-[7px]" style={entree(i, base, pas)} aria-label={np ? `${p.nom}, non partant` : undefined}>
       <div className="flex size-[28px] shrink-0 items-center justify-center rounded-[8px] bg-white" style={np ? { opacity: .45 } : undefined}>
         <p className={`${betclic} text-[16px]`} style={{ color: NUM_INK }}>{p.num}</p>
       </div>
-      <img alt="" src={`${R}casaque-${p.num}.png`} className="block h-[32px] w-[28px] shrink-0 max-w-none" style={np ? { opacity: .4 } : undefined} />
+      <img alt="" src={casaque(p)} className="block h-[32px] w-[28px] shrink-0 max-w-none" style={np ? { opacity: .4 } : undefined} />
       <div className="flex min-w-0 flex-1 flex-col gap-[4px]" style={np ? { opacity: .5 } : undefined}>
         <p className={`${betclic} truncate text-[17px] leading-[20px] text-white`}>{p.nom}</p>
         {/* nom long (30 déc.) : le jockey reste entier, l'entraîneur prend la place restante et finit par « … » */}
@@ -55,6 +56,7 @@ function Ligne({ p, i, np, base, pas }: { p: Partant; i: number; np: boolean; ba
 
 /** Le ticket seul (verre, r18). `sortie` : opacité pendant la relance (0,35 au plus bas, Figma 5b). */
 export function Ticket({ chevaux, v, sortie = 1, npNum = null, base = .25, pas = .07 }: { chevaux: Partant[]; v: number; sortie?: number; npNum?: number | null; base?: number; pas?: number }) {
+  const course = useCourse()
   return (
     <div className="relative w-[361px] shrink-0 rounded-[18px] pb-[16px]"
       style={{ background: 'rgba(255,255,255,.16)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)', boxShadow: 'inset 0 1.5px 2px rgba(255,255,255,.45), 0 4px 10px rgba(43,26,3,.3)' }}>
@@ -64,7 +66,7 @@ export function Ticket({ chevaux, v, sortie = 1, npNum = null, base = .25, pas =
       <div className="relative flex flex-col" style={{ opacity: sortie }}>
         <div className="flex flex-col gap-[12px] p-[16px]">
           <div className="flex h-[32px] items-center justify-between">
-            <p className={`${betclic} text-[16px] text-white`}>R1C4 · SAINT-CLOUD</p>
+            <p className={`${betclic} text-[16px] text-white`}>{course.code} · {course.hippodrome.toUpperCase()}</p>
             <LogoLC className="block h-[32px] w-[57.33px] max-w-none" />
           </div>
           <div className="flex h-[40px] items-center justify-center gap-[8px]">

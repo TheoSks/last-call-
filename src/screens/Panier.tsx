@@ -2,6 +2,7 @@ import Header from '../figma/course/Header'
 import { LogoLC, useDA } from '../components/FondXP'
 import { betInfo, type BetType, type Pari } from '../pari'
 import { nbCombinaisons } from '../partants'
+import { useCourse } from '../courses'
 
 /** Panier (A) · pari Last Call · saisie de la mise — Figma 80:28462 (DS Turf / Betslip).
  *  La mise de base (compteur) est multipliée par le nombre de combinaisons. */
@@ -50,6 +51,7 @@ export const MARCHE: Record<BetType, { c: string; icon: string }> = {
 export default function Panier({ pari, nums, mise, setMise, onBack, onParier }: {
   pari: Pari; nums: number[]; mise: number; setMise: (n: number) => void; onBack: () => void; onParier: () => void
 }) {
+  const course = useCourse()
   const nChevaux = nums.length
   const m = MARCHE[pari.type]
   const t = betInfo(pari.type)
@@ -70,7 +72,7 @@ export default function Panier({ pari, nums, mise, setMise, onBack, onParier }: 
 
       {/* carte du pari */}
       <div className={`${sf} lc-in absolute left-[12px] top-[189px] h-[132px] w-[369px] rounded-[16px] border border-solid border-[#eff0f1] bg-white`}>
-        <p className="absolute left-[11px] top-[11px] whitespace-nowrap text-[14px] font-bold leading-[20px] text-[#050512]">R1C4 • Prix Allez France (14h25)</p>
+        <p className="absolute left-[11px] top-[11px] whitespace-nowrap text-[14px] font-bold leading-[20px] text-[#050512]">{course.code} • {course.nom} ({course.heure})</p>
         <TagLC className="absolute left-[268px] top-[11px]" />
         <button type="button" onClick={onBack} aria-label="Retirer" className="absolute left-[336px] top-[11px] flex size-[20px] cursor-pointer items-center justify-center">
           <img alt="" src={K + 'fermer-gris.png'} className="block size-[20px] max-w-none" />
