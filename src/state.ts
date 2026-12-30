@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 /** Les itérations du board Figma « Last-Call » (section v2), pilotées par le panneau de contrôle. */
 export type Options = {
-  entree: 'E1' | 'E2'                       // point d'entrée : carte carrousel / type de pari
+  entree: 'E1' | 'E2'                       // point d'entrée : carte du carrousel (retenue) ; E2 « type de pari » reste dans le code, hors panneau (30 déc.)
   config: 'A' | 'B'                         // A : type de pari seul · B : type + nombre de chevaux
   cta: 'A'                                  // le joueur mise dans le panier (l'option « tout de suite » est retirée)
   formatA: 'h2' | 'C3' | 'lignes' | 'tuiles' | 'ticket'  // 29 déc. : ticket H2 (retenu le 28 déc.) ; les autres restent dans le code, hors panneau
@@ -49,7 +49,7 @@ export function useOptions(): [Options, (p: Partial<Options>) => void, (o: Optio
     try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') } catch { /* rien */ }
     const o = { ...RECOMMANDE, ...saved, ...q } as Options
     // on ne garde que les options actuelles (anciennes sauvegardes : cta « tout de suite », formatB…)
-    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'h2', maxChevaux: o.maxChevaux === 'sept' ? 'sept' : 'plus2' }
+    return { ...(Object.fromEntries(Object.keys(RECOMMANDE).map(k => [k, o[k as keyof Options]])) as Options), cta: 'A', formatA: 'h2', entree: 'E1', maxChevaux: o.maxChevaux === 'sept' ? 'sept' : 'plus2' }
   })
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(o)) }, [o])
   return [o, (p) => setO(x => ({ ...x, ...p })), setO]

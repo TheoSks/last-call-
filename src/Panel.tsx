@@ -10,11 +10,11 @@ import './panel.css'
 
 /** Nom court de chaque écran dans la liste, et son chemin dans l'app Betclic. */
 const COURT: Record<StepId, string> = { home: 'Accueil Turf', course: 'Page course', config: 'Choix du pari', tirage: 'Tirage', revelation: 'Sélection', relance: 'Rejouer', mise: 'Mise', panier: 'Panier', valide: 'Pari validé', 'valide-panier': 'Pari validé', mesparis: 'Mes paris', live: 'Course en live' }
-function chemin(id: StepId, o: Options): string {
+function chemin(id: StepId): string {
   const course = 'Turf › Course R1C4', lc = course + ' › Last Call'
   switch (id) {
     case 'home': return 'Turf › Accueil'
-    case 'course': return course + (o.entree === 'E1' ? ' › Carte du carrousel' : ' › Type de pari')
+    case 'course': return course + ' › Carte du carrousel'
     case 'config': return lc + ' › Choix du pari'
     case 'tirage': return lc + ' › Tirage'
     case 'revelation': return lc + ' › Sélection'
@@ -63,7 +63,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['entree', 'config', 'bouton', 'prise', 'maxChevaux', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['config', 'bouton', 'prise', 'maxChevaux', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   const fleche = (d: number, txt: string, nom: string) => (
     <button className="pc-fleche" aria-label={nom} disabled={!steps[i + d]} onClick={() => goStep(steps[i + d].id)}>{txt}</button>
   )
@@ -88,13 +88,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
 
   // les réglages de l'écran affiché, et uniquement ceux-là
   const options =
-    step === 'course' ? (
-      <Groupe titre="Entrée vers Last Call">
-        <Cartes nom="Entrée vers Last Call" value={o.entree} onChange={v => set({ entree: v })} items={[
-          { v: 'E1', label: 'Carte dans le carrousel', desc: 'En haut de la page, avec les autres offres', reco: true },
-          { v: 'E2', label: 'Type de pari', desc: 'En premier dans « Choisis ton pari »' }]} />
-      </Groupe>
-    ) : step === 'config' ? (<>
+    step === 'config' ? (<>
       <Groupe titre="Ce que le joueur choisit">
         <Cartes nom="Ce que le joueur choisit" value={o.config} onChange={v => set({ config: v })} items={[
           { v: 'B', label: 'Le pari et le nombre de chevaux', desc: 'Plus de chevaux = plus de combinaisons', reco: true },
@@ -143,7 +137,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
         </div>
         <div className="pc-nav" data-tour="nav">
           {fleche(-1, '←', 'Écran précédent')}
-          <div><strong>{steps[i]?.label}</strong><small>{chemin(step, o)}</small></div>
+          <div><strong>{steps[i]?.label}</strong><small>{chemin(step)}</small></div>
           {fleche(1, '→', 'Écran suivant')}
         </div>
       </header>
