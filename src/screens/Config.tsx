@@ -69,13 +69,12 @@ export default function Config({ variante, bouton = 'decouvrir', timer = 'chrono
       </button>
       <BoutonAide />
 
-      <LogoLC className="absolute left-[108.5px] top-[124px] h-[98.233px] w-[176px] max-w-none" />
+      <LogoLC className="absolute left-[108.5px] top-[134px] h-[98.233px] w-[176px] max-w-none" />
 
-      {/* v4 : timer du DS (même composant que la race page) à la place de la pastille course — Figma 359:73462 (top 234) */}
-      <TimerDepart top={234} imminent={timer === 'imminent'} />
-      <div className={`absolute left-[196.5px] top-[266px] w-[362px] -translate-x-1/2 text-center text-[14px] text-white ${sfMed}`}>
-        <p className="mb-0 leading-[19px]">Choisis ton pari, ta sélection d’expert arrive en 1 clic.</p>
-        <p className="leading-[19px]">Modifiable jusqu’à ta validation</p>
+      {/* v4 : timer du DS (même composant que la race page) à la place de la pastille course — Figma 359:73462 (top 244) */}
+      <TimerDepart top={244} imminent={timer === 'imminent'} />
+      <div className={`absolute left-[196.5px] top-[276px] w-[362px] -translate-x-1/2 text-center text-[14px] text-white ${sfMed}`}>
+        <p className="leading-[19px]">Choisis ton pari, ta sélection d’expert arrive en 1 clic.</p>
       </div>
 
       {variante === 'A' ? (<>

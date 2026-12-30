@@ -43,7 +43,7 @@ function Coque({ theme, label, badge, badgeFond, badgeClass = 'px-[16px]', id, c
   { theme: Theme; label: string; badge: ReactNode; badgeFond?: ReactNode; badgeClass?: string; id: string; children: ReactNode }) {
   const bord = diagonale(theme.bord)
   return (
-    <div role="img" aria-label={label} data-node-id={id} className="relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px]">
+    <article aria-label={label} data-node-id={id} className="relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px]">
       <div className="absolute inset-x-0 bottom-0 top-[24px] isolate overflow-hidden rounded-[12px] bg-[#161a2e]">
         {/* flou sur le parent : en CSS, un filtre posé sur l'élément masqué passe avant le masque */}
         <span aria-hidden className="absolute left-[-174px] top-[-233px] block h-[772px] w-[772px]" style={{ opacity: .42, filter: 'blur(.5px)' }}>
@@ -66,7 +66,7 @@ function Coque({ theme, label, badge, badgeFond, badgeClass = 'px-[16px]', id, c
         <Lisere bg={bord} r={12} />
         {badge}
       </div>
-    </div>
+    </article>
   )
 }
 
@@ -79,7 +79,7 @@ const LIVE: Theme = {
 export function CarteParisLive() {
   const ombre = { textShadow: '0 1px 1.5px rgba(0,0,0,.45)' }
   return (
-    <Coque id="6002:88563" theme={LIVE} label="Paris Live : 55 s pour parier pendant la course" badgeClass="w-[106px] pl-[13px]"
+    <Coque id="6002:88563" theme={LIVE} label="Paris Live" badgeClass="w-[106px] pl-[13px]"
       badge={<>
         <span className="relative">PARIS <span className="text-[#f00]">LIVE</span></span>
         <img src={`${A}/live.svg`} alt="" draggable={false} className="absolute left-[76.5px] top-[-2px] block max-w-none" />
