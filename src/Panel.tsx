@@ -57,7 +57,7 @@ function Groupe({ titre, children }: { titre: string; children: ReactNode }) {
 }
 
 /** Écrans qui ont des réglages (repère ◆ dans la liste). */
-const REGLABLES: StepId[] = ['config', 'revelation', 'relance']
+const REGLABLES: StepId[] = ['course', 'live', 'config', 'revelation', 'relance']
 /** Écrans plein écran Last Call (ceux qui changent avec la direction artistique). */
 const XP: StepId[] = ['config', 'tirage', 'revelation', 'relance', 'mise', 'valide']
 
@@ -65,7 +65,7 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
   const steps = parcours(o)
   useSecondes() // abonnement au chrono : le panneau suit le départ forcé
   const i = steps.findIndex(s => s.id === step)
-  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
+  const ecarts = (['config', 'bouton', 'timer', 'cotes', 'noms', 'carrousel', 'da'] as const).filter(k => o[k] !== RECOMMANDE[k]).length
   // flèches ← → du clavier : écran précédent / suivant (sauf pendant le tutorial ou sur un champ, un curseur)
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
@@ -121,6 +121,12 @@ export default function Panel({ o, set, setAll, step, goStep, onAide, pari, onCh
         </Ligne>
         <Ligne nom="Nom d'entraîneur" aide="Long : coupé avec « … »">
           <Seg nom="Nom d'entraîneur" value={o.noms ?? 'normaux'} onChange={v => set({ noms: v })} items={[['normaux', 'Normal'], ['longs', 'Long']]} />
+        </Ligne>
+      </Groupe>
+    ) : (step === 'course' || step === 'live') ? (
+      <Groupe titre="Carrousel">
+        <Ligne nom="Affichage" aide="Skeleton : chargement">
+          <Seg nom="Affichage du carrousel" value={o.carrousel ?? 'cartes'} onChange={v => set({ carrousel: v })} items={[['cartes', 'Cartes'], ['skeleton', 'Skeleton']]} />
         </Ligne>
       </Groupe>
     ) : <p className="pc-vide">Rien à régler sur cet écran.</p>

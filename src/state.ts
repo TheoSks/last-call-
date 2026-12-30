@@ -12,9 +12,10 @@ export type Options = {
   timer: 'chrono' | 'imminent'              // Choix du pari v4 : timer DS « Départ dans 01:58 » ou « Départ imminent »
   noms?: 'normaux' | 'longs'                // cas de test (30 déc.) : nom d'entraîneur long (fictif) sur le 2e cheval
   cotes?: 'normales' | 'longues'            // cas de test (30 déc., Figma Last-Call-flow) : cotes à 3 chiffres (999, 120) calées à droite
+  carrousel?: 'cartes' | 'skeleton'         // page course : cartes du carrousel, ou skeleton de chargement forcé (30 déc.)
 }
 
-export const RECOMMANDE: Options = { entree: 'E1', config: 'B', cta: 'A', formatA: 'h2', bouton: 'decouvrir', prise: 'B', da: 'noir-or', timer: 'chrono', cotes: 'normales', noms: 'normaux' }
+export const RECOMMANDE: Options = { entree: 'E1', config: 'B', cta: 'A', formatA: 'h2', bouton: 'decouvrir', prise: 'B', da: 'noir-or', timer: 'chrono', cotes: 'normales', noms: 'normaux', carrousel: 'cartes' }
 
 export type StepId = 'home' | 'course' | 'config' | 'tirage' | 'revelation' | 'relance' | 'mise' | 'panier' | 'valide' | 'valide-panier' | 'mesparis' | 'live'
 
