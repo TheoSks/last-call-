@@ -12,7 +12,9 @@ const A = '/figma/course/carrousel'
 type Stops = [string, number][]
 type Theme = {
   bord: Stops          // liseré de la carte et du badge, teinte du motif
+  motif?: Stops        // teinte du motif si elle diffère du liseré
   lueurs: [string, string] // grande lueur (150 px), petite lueur (70 px)
+  lueursBas?: [string, string] // idem en bas à droite, si la couleur change
   halo: string         // halo de la carte (35 %)
   haloBadge: string    // halo du badge (50 %)
   badge?: Stops        // liseré du badge propre à la carte : horizontal, 2 px (sinon le même que la carte)
@@ -46,17 +48,18 @@ function Lueur({ taille, coin, couleur }: { taille: 150 | 70; coin: 'hg' | 'bd';
 function Coque({ theme, label, badge, badgeFond, badgeClass = 'px-[16px]', id, children }:
   { theme: Theme; label: string; badge: ReactNode; badgeFond?: ReactNode; badgeClass?: string; id: string; children: ReactNode }) {
   const bord = diagonale(theme.bord)
+  const bas = theme.lueursBas ?? theme.lueurs
   return (
     <article aria-label={label} data-node-id={id} className="relative h-[148px] w-[146px] shrink-0 snap-start scroll-ml-[12px]">
       <div className="absolute inset-x-0 bottom-0 top-[24px] isolate overflow-hidden rounded-[12px] bg-[#161a2e]">
         {/* flou sur le parent : en CSS, un filtre posé sur l'élément masqué passe avant le masque */}
         <span aria-hidden className="absolute left-[-174px] top-[-233px] block h-[772px] w-[772px]" style={{ opacity: .42, filter: 'blur(.5px)' }}>
-          <span className="absolute inset-0 block" style={{ background: `linear-gradient(90deg, ${css(theme.bord)})`, WebkitMask: `url(${A}/motif.svg)`, mask: `url(${A}/motif.svg)` }} />
+          <span className="absolute inset-0 block" style={{ background: `linear-gradient(90deg, ${css(theme.motif ?? theme.bord)})`, WebkitMask: `url(${A}/motif.svg)`, mask: `url(${A}/motif.svg)` }} />
         </span>
         <Lueur taille={150} coin="hg" couleur={theme.lueurs[0]} />
         <Lueur taille={70} coin="hg" couleur={theme.lueurs[1]} />
-        <Lueur taille={150} coin="bd" couleur={theme.lueurs[0]} />
-        <Lueur taille={70} coin="bd" couleur={theme.lueurs[1]} />
+        <Lueur taille={150} coin="bd" couleur={bas[0]} />
+        <Lueur taille={70} coin="bd" couleur={bas[1]} />
         <div className="absolute inset-[3px]">{children}</div>
       </div>
       <span aria-hidden className="absolute inset-x-0 bottom-0 top-[24px] block" style={{ filter: `drop-shadow(0 0 8px ${theme.halo})` }}>
@@ -135,6 +138,47 @@ export function CarteBoost({ niveau = 'Mega Boost', pourcent = '+20 %', k = 'duo
           <Montant de="#fde241" a="#fe8000">{pourcent}</Montant>
         </div>
         <Marche k={k}>{pari}</Marche>
+      </div>
+    </Coque>
+  )
+}
+
+const TIPSTER: Theme = {
+  bord: [['#c59cff', 0], ['#9500ff', 25], ['#5c9cff', 50], ['#b9d4ff', 75], ['#5c9cff', 100]],
+  motif: [['#c59cff', 0], ['#9500ff', 24.4], ['#5c9cff', 31.9], ['#b9d4ff', 37.6], ['#5c9cff', 100]],
+  lueurs: ['#9500ff', '#b07cff'], lueursBas: ['#3b6ff5', '#5c9cff'], halo: 'rgba(149,0,255,.35)', haloBadge: 'rgba(149,0,255,.5)',
+}
+
+/** Partant : numéro sur fond biseauté + casaque (46×30), puis nom du cheval (coupé par « … » s'il est trop long). */
+function Partant({ numero, casaque, fond, children }: { numero: number; casaque: string; fond: string; children: ReactNode }) {
+  return (
+    <div className="flex h-[30px] items-center gap-[6px]">
+      <span className="relative block h-[30px] w-[46px] shrink-0 overflow-hidden rounded-[8px]">
+        <span className="absolute left-[18px] top-0 block h-[30px] w-[28px]" style={{ background: diagonale([['#2e3657', 0], ['#1b2038', 100]]) }}>
+          <img src={casaque} alt="" draggable={false} className="absolute left-[6.85px] top-[4.22px] block h-[21.56px] w-[18.18px] max-w-none" />
+        </span>
+        <span className="absolute left-0 top-0 block h-[30px] w-[26px]" style={{ filter: 'drop-shadow(1px 0 2px rgba(0,0,13,.35))' }}>
+          <span className="absolute inset-0 block" style={{ background: fond, clipPath: 'polygon(0 0, 100% 0, 20px 100%, 0 100%)' }} />
+        </span>
+        <span className="absolute left-0 top-[6px] block w-[26px] pr-[1px] text-center text-white" style={{ font: 'italic 800 14px/16px Betclic' }}>{numero}</span>
+      </span>
+      <span className="block min-w-0 truncate text-white" style={{ font: '700 12px/14px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif' }}>{children}</span>
+    </div>
+  )
+}
+
+/** 3 · Smart Tipster — Figma 6002:85782 (composant 3923:192078), tag « Leader » du DS. */
+export function CarteSmartTipster({ numero = 1, cheval = 'Alpinista', casaque = `${A}/casaque-1.png` }: { numero?: number; cheval?: string; casaque?: string }) {
+  return (
+    <Coque id="6002:85782" theme={TIPSTER} label={`Smart Tipster, leader : ${numero} ${cheval}`} badge={<span className="relative">SMART TIPSTER</span>}>
+      <div className="flex h-full flex-col gap-[10px] px-[6px] pt-[28px]">
+        <Partant numero={numero} casaque={casaque} fond="linear-gradient(124.7deg, #9500ff 7.4%, #5c9cff 81.5%)">{cheval}</Partant>
+        <div className="flex h-[32px] items-center justify-center pl-[15.5px]">
+          <span className="relative block h-[20px] w-[77px] rounded-[4px] pl-[18px] text-white" style={{ background: 'linear-gradient(90deg, #5c9cff, #9500ff)' }}>
+            <span className="block whitespace-nowrap pt-[2.67px]" style={{ font: 'italic 800 14px/16px Betclic' }}>LEADER</span>
+            <img src={`${A}/leader.svg`} alt="" draggable={false} className="absolute left-[-19.5px] top-[-8.9px] block max-w-none" />
+          </span>
+        </div>
       </div>
     </Coque>
   )
